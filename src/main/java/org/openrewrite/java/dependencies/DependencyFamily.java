@@ -50,9 +50,11 @@ final class DependencyFamily {
     }
 
     /**
-     * The version of {@code groupId:artifactId} that lines up with the family in a Maven module, written as the
-     * family writes it: the version property of the family member's declaration, or of the dependency management
-     * entry that manages it, when the module can read that property, and the resolved version otherwise.
+     * The version of {@code groupId:artifactId} that lines up with the family in a Maven module: that of the
+     * family member the module declares at the highest version, which may be {@code groupId:artifactId} itself.
+     * It is written as the family writes it: the version property of the family member's declaration, or of the
+     * dependency management entry that manages it, when the module can read that property, and the resolved
+     * version otherwise.
      * When {@code groupId:artifactId} has no release at the family's version, the newest release of the same
      * major and minor version, such as {@code 2.21} beside {@code 2.21.0}.
      *
@@ -68,7 +70,7 @@ final class DependencyFamily {
         String expression = null;
         for (List<ResolvedDependency> dependencies : mrr.getDependencies().values()) {
             for (ResolvedDependency d : dependencies) {
-                if (!d.isDirect() || !isMember(d.getGroupId(), d.getArtifactId(), family, groupId, artifactId, excluded) ||
+                if (!d.isDirect() || !isMember(d.getGroupId(), d.getArtifactId(), family, excluded) ||
                     resolved != null && new Version(d.getVersion()).compareTo(new Version(resolved)) <= 0) {
                     continue;
                 }
@@ -77,16 +79,6 @@ final class DependencyFamily {
                 expression = requested == null ?
                         managedVersionExpression(pom, d.getGroupId(), d.getArtifactId()) :
                         readable(pom, requested);
-            }
-        }
-        if (resolved == null) {
-            for (ResolvedManagedDependency m : pom.getDependencyManagement()) {
-                if (m.getVersion() == null || !isMember(m.getGroupId(), m.getArtifactId(), family, groupId, artifactId, excluded) ||
-                    resolved != null && new Version(m.getVersion()).compareTo(new Version(resolved)) <= 0) {
-                    continue;
-                }
-                resolved = m.getVersion();
-                expression = m.getRequestedBom() == null ? readable(pom, m.getRequested().getVersion()) : null;
             }
         }
         if (resolved == null) {
@@ -102,7 +94,8 @@ final class DependencyFamily {
 
     /**
      * The version of {@code groupId:artifactId} that lines up with the family in a Gradle project: the highest
-     * version any configuration resolves for a family member it declares, or, when {@code groupId:artifactId}
+     * version any configuration resolves for a family member it declares, which may be {@code groupId:artifactId}
+     * itself, or, when {@code groupId:artifactId}
      * has no release at that version, the newest release of the same major and minor version.
      *
      * @return {@code null} when the project has no family member, or the artifact has no release in the
@@ -116,7 +109,7 @@ final class DependencyFamily {
                 continue;
             }
             for (ResolvedDependency d : configuration.getDirectResolved()) {
-                if (isMember(d.getGroupId(), d.getArtifactId(), family, groupId, artifactId, excluded) &&
+                if (isMember(d.getGroupId(), d.getArtifactId(), family, excluded) &&
                     (resolved == null || new Version(d.getVersion()).compareTo(new Version(resolved)) > 0)) {
                     resolved = d.getVersion();
                 }
@@ -129,10 +122,9 @@ final class DependencyFamily {
     }
 
     private static boolean isMember(@Nullable String memberGroupId, String memberArtifactId, Pattern family,
-                                    String groupId, String artifactId, BiPredicate<String, String> excluded) {
+                                    BiPredicate<String, String> excluded) {
         return memberGroupId != null &&
                family.matcher(memberGroupId).matches() &&
-               !(groupId.equals(memberGroupId) && artifactId.equals(memberArtifactId)) &&
                !excluded.test(memberGroupId, memberArtifactId);
     }
 

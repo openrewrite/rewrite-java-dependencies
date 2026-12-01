@@ -28,6 +28,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.openrewrite.gradle.Assertions.buildGradle;
 import static org.openrewrite.gradle.Assertions.buildGradleKts;
 import static org.openrewrite.gradle.toolingapi.Assertions.withToolingApi;
+import static org.openrewrite.java.Assertions.mavenProject;
 import static org.openrewrite.maven.Assertions.pomXml;
 
 class ChangeDependencyTest implements RewriteTest {
@@ -596,6 +597,88 @@ class ChangeDependencyTest implements RewriteTest {
         }
 
         @Test
+        void mavenTakesVersionPropertyThatParentManagesFamilyMemberAt() {
+            rewriteRun(
+              spec -> spec.recipe(toReload4j()),
+              mavenProject("parent",
+                //language=xml
+                pomXml(
+                  """
+                    <project>
+                        <groupId>com.mycompany.app</groupId>
+                        <artifactId>parent</artifactId>
+                        <version>1</version>
+                        <packaging>pom</packaging>
+                        <modules>
+                            <module>my-app</module>
+                        </modules>
+                        <properties>
+                            <logging-api.version>1.7.36</logging-api.version>
+                        </properties>
+                        <dependencyManagement>
+                            <dependencies>
+                                <dependency>
+                                    <groupId>org.slf4j</groupId>
+                                    <artifactId>slf4j-api</artifactId>
+                                    <version>${logging-api.version}</version>
+                                </dependency>
+                            </dependencies>
+                        </dependencyManagement>
+                    </project>
+                    """
+                ),
+                mavenProject("my-app",
+                  //language=xml
+                  pomXml(
+                    """
+                      <project>
+                          <parent>
+                              <groupId>com.mycompany.app</groupId>
+                              <artifactId>parent</artifactId>
+                              <version>1</version>
+                          </parent>
+                          <artifactId>my-app</artifactId>
+                          <dependencies>
+                              <dependency>
+                                  <groupId>org.slf4j</groupId>
+                                  <artifactId>slf4j-api</artifactId>
+                              </dependency>
+                              <dependency>
+                                  <groupId>org.slf4j</groupId>
+                                  <artifactId>slf4j-log4j12</artifactId>
+                                  <version>1.7.30</version>
+                              </dependency>
+                          </dependencies>
+                      </project>
+                      """,
+                    """
+                      <project>
+                          <parent>
+                              <groupId>com.mycompany.app</groupId>
+                              <artifactId>parent</artifactId>
+                              <version>1</version>
+                          </parent>
+                          <artifactId>my-app</artifactId>
+                          <dependencies>
+                              <dependency>
+                                  <groupId>org.slf4j</groupId>
+                                  <artifactId>slf4j-api</artifactId>
+                              </dependency>
+                              <dependency>
+                                  <groupId>org.slf4j</groupId>
+                                  <artifactId>slf4j-reload4j</artifactId>
+                                  <version>${logging-api.version}</version>
+                              </dependency>
+                          </dependencies>
+                      </project>
+                      """
+                  )
+                )
+              )
+            );
+        }
+
+        @Test
         void mavenTakesNewVersionWithoutFamilyMember() {
             rewriteRun(
               spec -> spec.recipe(new ChangeDependency("org.slf4j", "slf4j-log4j12", null, "slf4j-reload4j", "1.7.36",
@@ -622,6 +705,59 @@ class ChangeDependencyTest implements RewriteTest {
                       <artifactId>my-app</artifactId>
                       <version>1</version>
                       <dependencies>
+                          <dependency>
+                              <groupId>org.slf4j</groupId>
+                              <artifactId>slf4j-reload4j</artifactId>
+                              <version>1.7.36</version>
+                          </dependency>
+                      </dependencies>
+                  </project>
+                  """
+              )
+            );
+        }
+
+        @Test
+        void mavenKeepsVersionOfNewDependencyDeclaredAlready() {
+            rewriteRun(
+              spec -> spec.recipe(toReload4j()),
+              //language=xml
+              pomXml(
+                """
+                  <project>
+                      <groupId>com.mycompany.app</groupId>
+                      <artifactId>my-app</artifactId>
+                      <version>1</version>
+                      <dependencies>
+                          <dependency>
+                              <groupId>org.slf4j</groupId>
+                              <artifactId>slf4j-api</artifactId>
+                              <version>1.7.30</version>
+                          </dependency>
+                          <dependency>
+                              <groupId>org.slf4j</groupId>
+                              <artifactId>slf4j-log4j12</artifactId>
+                              <version>1.7.30</version>
+                          </dependency>
+                          <dependency>
+                              <groupId>org.slf4j</groupId>
+                              <artifactId>slf4j-reload4j</artifactId>
+                              <version>1.7.36</version>
+                          </dependency>
+                      </dependencies>
+                  </project>
+                  """,
+                """
+                  <project>
+                      <groupId>com.mycompany.app</groupId>
+                      <artifactId>my-app</artifactId>
+                      <version>1</version>
+                      <dependencies>
+                          <dependency>
+                              <groupId>org.slf4j</groupId>
+                              <artifactId>slf4j-api</artifactId>
+                              <version>1.7.30</version>
+                          </dependency>
                           <dependency>
                               <groupId>org.slf4j</groupId>
                               <artifactId>slf4j-reload4j</artifactId>

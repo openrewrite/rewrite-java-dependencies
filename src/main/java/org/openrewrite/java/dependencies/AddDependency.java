@@ -22,12 +22,16 @@ import lombok.Getter;
 import lombok.Value;
 import org.jspecify.annotations.Nullable;
 import org.openrewrite.*;
+import org.openrewrite.gradle.marker.GradleProject;
 import org.openrewrite.gradle.trait.GradleDependency;
 import org.openrewrite.maven.table.MavenMetadataFailures;
 import org.openrewrite.maven.tree.MavenResolutionResult;
+import org.openrewrite.maven.tree.ResolvedDependency;
 import org.openrewrite.maven.tree.ResolvedPom;
+import org.openrewrite.maven.tree.Version;
 import org.openrewrite.maven.tree.Scope;
 
+import java.nio.file.Path;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicReference;
@@ -86,7 +90,9 @@ public class AddDependency extends ScanningRecipe<AddDependency.Accumulator> {
                           "Where the module declares or manages one, the dependency takes the version of the highest: the version property " +
                           "of its declaration or of the dependency management entry that manages it, when the module can read that property, " +
                           "and its resolved version otherwise. Where the dependency has no release at that version, it takes its newest " +
-                          "release of the same major and minor version. Accepts `*` as a wildcard character.",
+                          "release of the same major and minor version. With `acceptTransitive`, a transitive copy older than that version " +
+                          "doesn't count, unless dependency management sets its version, so the dependency is declared at the family's " +
+                          "version. Accepts `*` as a wildcard character.",
             example = "com.fasterxml.jackson*",
             required = false)
     @Nullable
@@ -213,7 +219,7 @@ public class AddDependency extends ScanningRecipe<AddDependency.Accumulator> {
 
     @Override
     public Accumulator getInitialValue(ExecutionContext ctx) {
-        return new Accumulator(gradleAddDep().getInitialValue(ctx), mavenAddDep().getInitialValue(ctx));
+        return new Accumulator(gradleAddDep().getInitialValue(ctx), mavenAddDep().getInitialValue(ctx), new ConcurrentHashMap<>());
     }
 
     @Override
@@ -226,6 +232,13 @@ public class AddDependency extends ScanningRecipe<AddDependency.Accumulator> {
             public @Nullable Tree visit(@Nullable Tree tree, ExecutionContext ctx) {
                 gradleAddDep.visit(tree, ctx);
                 mavenAddDep.visit(tree, ctx);
+                if (scopeFrom != null && configuration == null && scope == null && tree instanceof SourceFile) {
+                    // Read before any recipe changes the build, as one earlier in a recipe list may change the declaration
+                    String scopeOrConfiguration = scopeOrConfigurationFrom((SourceFile) tree, ctx);
+                    if (scopeOrConfiguration != null) {
+                        acc.scopeFromByBuildFile.put(((SourceFile) tree).getSourcePath(), scopeOrConfiguration);
+                    }
+                }
                 return tree;
             }
         };
@@ -251,22 +264,66 @@ public class AddDependency extends ScanningRecipe<AddDependency.Accumulator> {
                 Tree t = tree;
                 if (gradleAddDep.isAcceptable((SourceFile) t, ctx)) {
                     String gradleConfiguration = configuration == null && scope == null && scopeFrom != null ?
-                            gradleConfigurationFrom((SourceFile) t, ctx) : null;
+                            scopeOrConfigurationFrom((SourceFile) t, acc, ctx) : null;
                     t = (gradleConfiguration == null ? gradleAddDep :
                             gradleVariant(gradleConfiguration).getVisitor(acc.gradleAccumulator)).visitNonNull(t, ctx);
                 }
                 if (mavenAddDep.isAcceptable((SourceFile) t, ctx)) {
                     MavenResolutionResult mrr = t.getMarkers().findFirst(MavenResolutionResult.class).orElse(null);
-                    String mavenScope = scope == null && scopeFrom != null && mrr != null ? mavenScopeFrom(mrr.getPom()) : null;
+                    String mavenScope = scope == null && scopeFrom != null && mrr != null ?
+                            scopeOrConfigurationFrom((SourceFile) t, acc, ctx) : null;
                     String familyVersion = family != null && mrr != null ?
                             DependencyFamily.mavenVersion(mrr, family, groupId, artifactId, (g, a) -> false, ctx) : null;
+                    boolean olderTransitive = familyVersion != null && hasTransitiveOlderThan(requireNonNull(mrr), familyVersion);
                     t = (mavenScope == null && familyVersion == null ? mavenAddDep :
-                            mavenVariant(mavenScope == null ? scope : mavenScope, familyVersion).getVisitor(acc.mavenAccumulator))
+                            mavenVariant(mavenScope == null ? scope : mavenScope, familyVersion, olderTransitive)
+                                    .getVisitor(acc.mavenAccumulator))
                             .visitNonNull(t, ctx);
                 }
                 return t;
             }
         };
+    }
+
+    /**
+     * The scope or configuration of the declarations matching {@code scopeFrom} in a build file, as they were when
+     * scanned, or as they are now when the build file declared none then.
+     */
+    private @Nullable String scopeOrConfigurationFrom(SourceFile buildFile, Accumulator acc, ExecutionContext ctx) {
+        String scanned = acc.scopeFromByBuildFile.get(buildFile.getSourcePath());
+        return scanned != null ? scanned : scopeOrConfigurationFrom(buildFile, ctx);
+    }
+
+    private @Nullable String scopeOrConfigurationFrom(SourceFile buildFile, ExecutionContext ctx) {
+        if (buildFile.getMarkers().findFirst(GradleProject.class).isPresent()) {
+            return gradleConfigurationFrom(buildFile, ctx);
+        }
+        MavenResolutionResult mrr = buildFile.getMarkers().findFirst(MavenResolutionResult.class).orElse(null);
+        return mrr == null ? null : mavenScopeFrom(mrr.getPom());
+    }
+
+    /**
+     * Whether the dependency arrives transitively at a version older than its family's, so that accepting that copy
+     * would leave it out of line with the family.
+     */
+    private boolean hasTransitiveOlderThan(MavenResolutionResult mrr, String familyVersion) {
+        if (!Boolean.TRUE.equals(acceptTransitive)) {
+            return false;
+        }
+        String resolvedFamilyVersion = mrr.getPom().getValue(familyVersion);
+        // A version that dependency management sets is left to it
+        if (resolvedFamilyVersion == null || mrr.getPom().getManagedVersion(groupId, artifactId, type, classifier) != null) {
+            return false;
+        }
+        for (List<ResolvedDependency> dependencies : mrr.getDependencies().values()) {
+            for (ResolvedDependency d : dependencies) {
+                if (d.isTransitive() && groupId.equals(d.getGroupId()) && artifactId.equals(d.getArtifactId()) &&
+                    new Version(d.getVersion()).compareTo(new Version(resolvedFamilyVersion)) < 0) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     private @Nullable String mavenScopeFrom(ResolvedPom pom) {
@@ -357,6 +414,11 @@ public class AddDependency extends ScanningRecipe<AddDependency.Accumulator> {
     public static class Accumulator {
         org.openrewrite.gradle.AddDependency.Scanned gradleAccumulator;
         org.openrewrite.maven.AddDependency.Scanned mavenAccumulator;
+
+        /**
+         * The scope or configuration {@code scopeFrom} takes in each build file, as the build file was when scanned.
+         */
+        Map<Path, String> scopeFromByBuildFile;
     }
 
     @Getter(AccessLevel.NONE)
@@ -382,15 +444,17 @@ public class AddDependency extends ScanningRecipe<AddDependency.Accumulator> {
 
     /**
      * The Maven delegate adding in a scope taken from {@code scopeFrom}, or at a version taken from the dependency's
-     * family. Its scanner records the same as that of the delegate without them, so it reads that one's accumulator.
+     * family, declaring it even where it arrives transitively when that copy is older than the family's.
+     * Its scanner records the same as that of the delegate without them, so it reads that one's accumulator.
      */
-    private org.openrewrite.maven.AddDependency mavenVariant(@Nullable String mavenScope, @Nullable String familyVersion) {
-        return mavenVariants.computeIfAbsent(Arrays.asList(mavenScope, familyVersion), k -> new org.openrewrite.maven.AddDependency(
+    private org.openrewrite.maven.AddDependency mavenVariant(@Nullable String mavenScope, @Nullable String familyVersion,
+                                                             boolean olderTransitive) {
+        return mavenVariants.computeIfAbsent(Arrays.asList(mavenScope, familyVersion, String.valueOf(olderTransitive)), k -> new org.openrewrite.maven.AddDependency(
                 groupId, artifactId,
                 familyVersion != null ? familyVersion : version != null ? version : "latest.release",
                 familyVersion != null ? null : versionPattern,
                 mavenScope, releasesOnly, onlyIfUsing, type, classifier, optional,
-                familyVersion != null ? null : familyPattern, acceptTransitive));
+                familyVersion != null ? null : familyPattern, olderTransitive ? Boolean.FALSE : acceptTransitive));
     }
 
     private org.openrewrite.gradle.AddDependency gradleAddDep() {

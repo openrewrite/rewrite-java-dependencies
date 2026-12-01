@@ -20,16 +20,19 @@ import lombok.AccessLevel;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
+import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.Nullable;
 import org.openrewrite.*;
 import org.openrewrite.gradle.marker.GradleDependencyConfiguration;
 import org.openrewrite.gradle.marker.GradleProject;
 import org.openrewrite.maven.ChangeDependencyGroupIdAndArtifactId;
+import org.openrewrite.maven.MavenIsoVisitor;
 import org.openrewrite.maven.table.MavenMetadataFailures;
 import org.openrewrite.maven.tree.Dependency;
 import org.openrewrite.maven.tree.ManagedDependency;
 import org.openrewrite.maven.tree.MavenResolutionResult;
 import org.openrewrite.maven.tree.ResolvedPom;
+import org.openrewrite.xml.tree.Xml;
 
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -224,8 +227,18 @@ public class ChangeDependency extends ScanningRecipe<ChangeDependency.Accumulato
                 }
                 if (mavenVisitor.isAcceptable(s, ctx)) {
                     String familyVersion = family == null ? null : mavenFamilyVersion(s, family, ctx);
-                    s = (SourceFile) (familyVersion == null ? mavenVisitor : familyVisitor(mavenVariant(familyVersion), s, ctx))
-                            .visitNonNull(s, ctx);
+                    if (familyVersion == null) {
+                        s = (SourceFile) mavenVisitor.visitNonNull(s, ctx);
+                    } else {
+                        // The delegate takes a version, not a property, so write the property in place of the version it resolves to
+                        String resolved = requireNonNull(s.getMarkers().findFirst(MavenResolutionResult.class).orElseThrow(IllegalStateException::new)
+                                .getPom().getValue(familyVersion));
+                        SourceFile changed = (SourceFile) familyVisitor(mavenVariant(resolved), s, ctx).visitNonNull(s, ctx);
+                        if (changed != s && !familyVersion.equals(resolved)) {
+                            changed = (SourceFile) new WriteVersionProperty(resolved, familyVersion).visitNonNull(changed, ctx);
+                        }
+                        s = changed;
+                    }
                 }
                 return s;
             }
@@ -239,7 +252,7 @@ public class ChangeDependency extends ScanningRecipe<ChangeDependency.Accumulato
         A acc = variant.getInitialValue(ctx);
         TreeVisitor<?, ExecutionContext> scanner = variant.getScanner(acc);
         if (scanner.isAcceptable(s, ctx)) {
-            scanner.visit(s, ctx);
+            scanner.visit(s, ctx, new Cursor(null, Cursor.ROOT_VALUE));
         }
         return variant.getVisitor(acc);
     }
@@ -262,21 +275,43 @@ public class ChangeDependency extends ScanningRecipe<ChangeDependency.Accumulato
         if (gp == null) {
             return null;
         }
+        String newGroup = newGroupId == null ? oldGroupId : newGroupId;
+        String newArtifact = newArtifactId == null ? oldArtifactId : newArtifactId;
+        if (isGlob(newGroup) || isGlob(newArtifact)) {
+            return null;
+        }
         boolean declaresOld = false;
         for (GradleDependencyConfiguration configuration : gp.getConfigurations()) {
             for (Dependency d : configuration.getRequested()) {
-                if (isOldDependency(d.getGroupId(), d.getArtifactId())) {
-                    declaresOld = true;
-                    break;
-                }
+                declaresOld |= isOldDependency(d.getGroupId(), d.getArtifactId());
             }
         }
-        String newGroup = newGroupId == null ? oldGroupId : newGroupId;
-        String newArtifact = newArtifactId == null ? oldArtifactId : newArtifactId;
-        if (!declaresOld || isGlob(newGroup) || isGlob(newArtifact)) {
+        if (!declaresOld) {
             return null;
         }
         return DependencyFamily.gradleVersion(gp, family, newGroup, newArtifact, this::isOldDependency, ctx);
+    }
+
+    /**
+     * Writes a version property in place of the version it resolves to, on the declarations of the new dependency.
+     */
+    @RequiredArgsConstructor
+    private class WriteVersionProperty extends MavenIsoVisitor<ExecutionContext> {
+        private final String version;
+        private final String property;
+
+        @Override
+        public Xml.Tag visitTag(Xml.Tag tag, ExecutionContext ctx) {
+            Xml.Tag t = super.visitTag(tag, ctx);
+            String newGroup = newGroupId == null ? oldGroupId : newGroupId;
+            String newArtifact = newArtifactId == null ? oldArtifactId : newArtifactId;
+            if ((isDependencyTag(newGroup, newArtifact) || isManagedDependencyTag(newGroup, newArtifact)) &&
+                version.equals(t.getChildValue("version").orElse(null))) {
+                t = t.withChildValue("version", property);
+                maybeUpdateModel();
+            }
+            return t;
+        }
     }
 
     private boolean declaresOldDependency(ResolvedPom pom) {

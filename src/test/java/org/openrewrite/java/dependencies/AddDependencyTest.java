@@ -315,6 +315,62 @@ class AddDependencyTest implements RewriteTest {
         }
 
         @Test
+        void takesScopeOfDeclarationAnEarlierRecipeChanged() {
+            rewriteRun(
+              spec -> spec.recipes(
+                new ChangeDependency("com.google.guava", "failureaccess", "com.google.code.findbugs", "jsr305", "3.0.2",
+                  null, null, null),
+                new AddDependency("com.google.guava", "guava", "29.0-jre", null,
+                  "com.google.common.math.IntMath", null, null, null, null, null, null, null, null, null,
+                  "com.google.guava:failureaccess")),
+              mavenProject("project",
+                srcMainJava(
+                  java(usingGuavaIntMath)
+                ),
+                //language=xml
+                pomXml(
+                  """
+                    <project>
+                        <groupId>com.mycompany.app</groupId>
+                        <artifactId>my-app</artifactId>
+                        <version>1</version>
+                        <dependencies>
+                            <dependency>
+                                <groupId>com.google.guava</groupId>
+                                <artifactId>failureaccess</artifactId>
+                                <version>1.0.1</version>
+                                <scope>provided</scope>
+                            </dependency>
+                        </dependencies>
+                    </project>
+                    """,
+                  """
+                    <project>
+                        <groupId>com.mycompany.app</groupId>
+                        <artifactId>my-app</artifactId>
+                        <version>1</version>
+                        <dependencies>
+                            <dependency>
+                                <groupId>com.google.code.findbugs</groupId>
+                                <artifactId>jsr305</artifactId>
+                                <version>3.0.2</version>
+                                <scope>provided</scope>
+                            </dependency>
+                            <dependency>
+                                <groupId>com.google.guava</groupId>
+                                <artifactId>guava</artifactId>
+                                <version>29.0-jre</version>
+                                <scope>provided</scope>
+                            </dependency>
+                        </dependencies>
+                    </project>
+                    """
+                )
+              )
+            );
+        }
+
+        @Test
         void mavenInfersScopeWithoutMatchingDeclaration() {
             rewriteRun(
               spec -> spec.recipe(new AddDependency("com.google.guava", "guava", "29.0-jre", null,
@@ -520,10 +576,10 @@ class AddDependencyTest implements RewriteTest {
         }
 
         @Test
-        void takesVersionPropertyOfFamilyManagementOnly() {
+        void declaresWhereTransitiveCopyIsOlderThanFamily() {
             rewriteRun(
-              spec -> spec.recipe(new AddDependency("com.fasterxml.jackson.core", "jackson-databind", "2.x", null,
-                null, null, "com.fasterxml.jackson*", null, null, null, null, null, null, null, null)),
+              spec -> spec.recipe(new AddDependency("com.fasterxml.jackson.core", "jackson-core", "2.x", null,
+                null, null, "com.fasterxml.jackson*", null, null, null, null, null, null, true, null)),
               //language=xml
               pomXml(
                 """
@@ -531,18 +587,18 @@ class AddDependencyTest implements RewriteTest {
                       <groupId>com.mycompany.app</groupId>
                       <artifactId>my-app</artifactId>
                       <version>1</version>
-                      <properties>
-                          <jackson.version>2.17.2</jackson.version>
-                      </properties>
-                      <dependencyManagement>
-                          <dependencies>
-                              <dependency>
-                                  <groupId>com.fasterxml.jackson.core</groupId>
-                                  <artifactId>jackson-core</artifactId>
-                                  <version>${jackson.version}</version>
-                              </dependency>
-                          </dependencies>
-                      </dependencyManagement>
+                      <dependencies>
+                          <dependency>
+                              <groupId>com.fasterxml.jackson.datatype</groupId>
+                              <artifactId>jackson-datatype-joda</artifactId>
+                              <version>2.8.11</version>
+                          </dependency>
+                          <dependency>
+                              <groupId>com.fasterxml.jackson.core</groupId>
+                              <artifactId>jackson-databind</artifactId>
+                              <version>2.9.9</version>
+                          </dependency>
+                      </dependencies>
                   </project>
                   """,
                 """
@@ -550,15 +606,47 @@ class AddDependencyTest implements RewriteTest {
                       <groupId>com.mycompany.app</groupId>
                       <artifactId>my-app</artifactId>
                       <version>1</version>
-                      <properties>
-                          <jackson.version>2.17.2</jackson.version>
-                      </properties>
+                      <dependencies>
+                          <dependency>
+                              <groupId>com.fasterxml.jackson.core</groupId>
+                              <artifactId>jackson-core</artifactId>
+                              <version>2.9.9</version>
+                          </dependency>
+                          <dependency>
+                              <groupId>com.fasterxml.jackson.datatype</groupId>
+                              <artifactId>jackson-datatype-joda</artifactId>
+                              <version>2.8.11</version>
+                          </dependency>
+                          <dependency>
+                              <groupId>com.fasterxml.jackson.core</groupId>
+                              <artifactId>jackson-databind</artifactId>
+                              <version>2.9.9</version>
+                          </dependency>
+                      </dependencies>
+                  </project>
+                  """
+              )
+            );
+        }
+
+        @Test
+        void leavesOlderTransitiveCopyToDependencyManagement() {
+            rewriteRun(
+              spec -> spec.recipe(new AddDependency("com.fasterxml.jackson.core", "jackson-core", "2.x", null,
+                null, null, "com.fasterxml.jackson*", null, null, null, null, null, null, true, null)),
+              //language=xml
+              pomXml(
+                """
+                  <project>
+                      <groupId>com.mycompany.app</groupId>
+                      <artifactId>my-app</artifactId>
+                      <version>1</version>
                       <dependencyManagement>
                           <dependencies>
                               <dependency>
                                   <groupId>com.fasterxml.jackson.core</groupId>
                                   <artifactId>jackson-core</artifactId>
-                                  <version>${jackson.version}</version>
+                                  <version>2.8.11</version>
                               </dependency>
                           </dependencies>
                       </dependencyManagement>
@@ -566,7 +654,32 @@ class AddDependencyTest implements RewriteTest {
                           <dependency>
                               <groupId>com.fasterxml.jackson.core</groupId>
                               <artifactId>jackson-databind</artifactId>
-                              <version>${jackson.version}</version>
+                              <version>2.9.9</version>
+                          </dependency>
+                      </dependencies>
+                  </project>
+                  """
+              )
+            );
+        }
+
+        @Test
+        void acceptsTransitiveCopyAtFamilyVersion() {
+            rewriteRun(
+              spec -> spec.recipe(new AddDependency("com.fasterxml.jackson.core", "jackson-core", "2.x", null,
+                null, null, "com.fasterxml.jackson*", null, null, null, null, null, null, true, null)),
+              //language=xml
+              pomXml(
+                """
+                  <project>
+                      <groupId>com.mycompany.app</groupId>
+                      <artifactId>my-app</artifactId>
+                      <version>1</version>
+                      <dependencies>
+                          <dependency>
+                              <groupId>com.fasterxml.jackson.core</groupId>
+                              <artifactId>jackson-databind</artifactId>
+                              <version>2.9.9</version>
                           </dependency>
                       </dependencies>
                   </project>

@@ -15,16 +15,26 @@
  */
 package org.openrewrite.java.dependencies;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
 import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Value;
 import org.jspecify.annotations.Nullable;
 import org.openrewrite.*;
+import org.openrewrite.gradle.trait.GradleDependency;
 import org.openrewrite.maven.table.MavenMetadataFailures;
+import org.openrewrite.maven.tree.MavenResolutionResult;
+import org.openrewrite.maven.tree.ResolvedPom;
 import org.openrewrite.maven.tree.Scope;
 
+import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.regex.Pattern;
+
+import static java.util.Objects.requireNonNull;
+import static org.openrewrite.internal.StringUtils.matchesGlob;
 
 @EqualsAndHashCode(callSuper = false)
 @Value
@@ -73,7 +83,10 @@ public class AddDependency extends ScanningRecipe<AddDependency.Accumulator> {
 
     @Option(displayName = "Family pattern",
             description = "For Maven only, a pattern, applied to group IDs, used to determine which other dependencies should have aligned version numbers. " +
-                          "Accepts `*` as a wildcard character.",
+                          "Where the module declares or manages one, the dependency takes the version of the highest: the version property " +
+                          "of its declaration or of the dependency management entry that manages it, when the module can read that property, " +
+                          "and its resolved version otherwise. Where the dependency has no release at that version, it takes its newest " +
+                          "release of the same major and minor version. Accepts `*` as a wildcard character.",
             example = "com.fasterxml.jackson*",
             required = false)
     @Nullable
@@ -131,6 +144,48 @@ public class AddDependency extends ScanningRecipe<AddDependency.Accumulator> {
     @Nullable
     Boolean acceptTransitive;
 
+    @Option(displayName = "Scope from",
+            description = "A glob of the dependencies, as `groupId` or `groupId:artifactId`, whose Maven scope or Gradle configuration the " +
+                          "dependency takes. Where the module declares a matching dependency, the dependency is added in that " +
+                          "scope or configuration rather than one determined from `onlyIfUsing`. When several match, the widest " +
+                          "wins, and a scope or configuration given explicitly takes precedence.",
+            example = "org.codehaus.jackson*",
+            required = false)
+    @Nullable
+    String scopeFrom;
+
+    public AddDependency(String groupId, String artifactId, @Nullable String version, @Nullable String versionPattern,
+                         @Nullable String onlyIfUsing, @Nullable String classifier, @Nullable String familyPattern,
+                         @Nullable String extension, @Nullable String configuration, @Nullable String scope,
+                         @Nullable Boolean releasesOnly, @Nullable String type, @Nullable Boolean optional,
+                         @Nullable Boolean acceptTransitive) {
+        this(groupId, artifactId, version, versionPattern, onlyIfUsing, classifier, familyPattern, extension,
+                configuration, scope, releasesOnly, type, optional, acceptTransitive, null);
+    }
+
+    @JsonCreator
+    public AddDependency(String groupId, String artifactId, @Nullable String version, @Nullable String versionPattern,
+                         @Nullable String onlyIfUsing, @Nullable String classifier, @Nullable String familyPattern,
+                         @Nullable String extension, @Nullable String configuration, @Nullable String scope,
+                         @Nullable Boolean releasesOnly, @Nullable String type, @Nullable Boolean optional,
+                         @Nullable Boolean acceptTransitive, @Nullable String scopeFrom) {
+        this.groupId = groupId;
+        this.artifactId = artifactId;
+        this.version = version;
+        this.versionPattern = versionPattern;
+        this.onlyIfUsing = onlyIfUsing;
+        this.classifier = classifier;
+        this.familyPattern = familyPattern;
+        this.extension = extension;
+        this.configuration = configuration;
+        this.scope = scope;
+        this.releasesOnly = releasesOnly;
+        this.type = type;
+        this.optional = optional;
+        this.acceptTransitive = acceptTransitive;
+        this.scopeFrom = scopeFrom;
+    }
+
     String displayName = "Add Gradle or Maven dependency";
 
     String description = "For a Gradle project, add a dependency to a `build.gradle` or `build.gradle.kts` file in the correct " +
@@ -181,6 +236,7 @@ public class AddDependency extends ScanningRecipe<AddDependency.Accumulator> {
         return new TreeVisitor<Tree, ExecutionContext>() {
             final TreeVisitor<?, ExecutionContext> gradleAddDep = gradleAddDep().getVisitor(acc.gradleAccumulator);
             final TreeVisitor<?, ExecutionContext> mavenAddDep = mavenAddDep().getVisitor(acc.mavenAccumulator);
+            final @Nullable Pattern family = familyPattern == null ? null : DependencyFamily.compile(familyPattern);
 
             @Override
             public boolean isAcceptable(SourceFile sourceFile, ExecutionContext ctx) {
@@ -194,14 +250,107 @@ public class AddDependency extends ScanningRecipe<AddDependency.Accumulator> {
                 }
                 Tree t = tree;
                 if (gradleAddDep.isAcceptable((SourceFile) t, ctx)) {
-                    t = gradleAddDep.visitNonNull(tree, ctx);
+                    String gradleConfiguration = configuration == null && scope == null && scopeFrom != null ?
+                            gradleConfigurationFrom((SourceFile) t, ctx) : null;
+                    t = (gradleConfiguration == null ? gradleAddDep :
+                            gradleVariant(gradleConfiguration).getVisitor(acc.gradleAccumulator)).visitNonNull(t, ctx);
                 }
                 if (mavenAddDep.isAcceptable((SourceFile) t, ctx)) {
-                    t = mavenAddDep.visitNonNull(t, ctx);
+                    MavenResolutionResult mrr = t.getMarkers().findFirst(MavenResolutionResult.class).orElse(null);
+                    String mavenScope = scope == null && scopeFrom != null && mrr != null ? mavenScopeFrom(mrr.getPom()) : null;
+                    String familyVersion = family != null && mrr != null ?
+                            DependencyFamily.mavenVersion(mrr, family, groupId, artifactId, (g, a) -> false, ctx) : null;
+                    t = (mavenScope == null && familyVersion == null ? mavenAddDep :
+                            mavenVariant(mavenScope == null ? scope : mavenScope, familyVersion).getVisitor(acc.mavenAccumulator))
+                            .visitNonNull(t, ctx);
                 }
                 return t;
             }
         };
+    }
+
+    private @Nullable String mavenScopeFrom(ResolvedPom pom) {
+        Scope widest = null;
+        for (org.openrewrite.maven.tree.Dependency d : pom.getRequestedDependencies()) {
+            if (matchesScopeFrom(pom.getValue(d.getGroupId()), pom.getValue(d.getArtifactId()))) {
+                Scope declared = Scope.fromName(pom.getValue(d.getScope()));
+                if (mavenRank(declared) < mavenRank(widest)) {
+                    widest = declared;
+                }
+            }
+        }
+        return widest == null ? null : widest.name().toLowerCase();
+    }
+
+    /**
+     * How wide a Maven scope is, lowest first. A scope a dependency is not added in ranks last.
+     */
+    private static int mavenRank(@Nullable Scope s) {
+        if (s == null) {
+            return Integer.MAX_VALUE;
+        }
+        switch (s) {
+            case Compile:
+                return 0;
+            case Provided:
+                return 1;
+            case Runtime:
+                return 2;
+            case Test:
+                return 3;
+            default:
+                return Integer.MAX_VALUE;
+        }
+    }
+
+    private @Nullable String gradleConfigurationFrom(SourceFile buildFile, ExecutionContext ctx) {
+        String[] glob = scopeFromGlob();
+        List<String> configurations = new ArrayList<>();
+        new GradleDependency.Matcher().groupId(glob[0]).artifactId(glob[1]).asVisitor((dependency, p) -> {
+            configurations.add(dependency.getConfigurationName());
+            return dependency.getTree();
+        }).visit(buildFile, ctx);
+        String widest = null;
+        for (String c : configurations) {
+            if (widest == null || gradleRank(c) < gradleRank(widest)) {
+                widest = c;
+            }
+        }
+        return widest;
+    }
+
+    /**
+     * How wide a Gradle configuration is, lowest first: compile and runtime classpaths, then compile classpath
+     * only, then runtime classpath only, then those of other source sets, such as tests.
+     */
+    private static int gradleRank(String configuration) {
+        switch (configuration) {
+            case "api":
+            case "implementation":
+            case "compile":
+                return 0;
+            case "compileOnlyApi":
+            case "compileOnly":
+            case "provided":
+                return 1;
+            case "runtimeOnly":
+            case "runtime":
+                return 2;
+            default:
+                return 3;
+        }
+    }
+
+    private boolean matchesScopeFrom(@Nullable String depGroupId, @Nullable String depArtifactId) {
+        String[] glob = scopeFromGlob();
+        return matchesGlob(depGroupId, glob[0]) && matchesGlob(depArtifactId, glob[1]);
+    }
+
+    private String[] scopeFromGlob() {
+        String pattern = requireNonNull(scopeFrom);
+        int colon = pattern.indexOf(':');
+        return colon < 0 ? new String[]{pattern, "*"} :
+                new String[]{pattern.substring(0, colon), pattern.substring(colon + 1)};
     }
 
     @Value
@@ -215,6 +364,34 @@ public class AddDependency extends ScanningRecipe<AddDependency.Accumulator> {
 
     @Getter(AccessLevel.NONE)
     transient AtomicReference<org.openrewrite.maven.AddDependency> mavenDelegate = new AtomicReference<>();
+
+    @Getter(AccessLevel.NONE)
+    transient Map<String, org.openrewrite.gradle.AddDependency> gradleVariants = new ConcurrentHashMap<>();
+
+    @Getter(AccessLevel.NONE)
+    transient Map<List<@Nullable String>, org.openrewrite.maven.AddDependency> mavenVariants = new ConcurrentHashMap<>();
+
+    /**
+     * The Gradle delegate adding to a configuration taken from {@code scopeFrom}. Its scanner records the same as
+     * that of the delegate without one, so it reads that one's accumulator.
+     */
+    private org.openrewrite.gradle.AddDependency gradleVariant(String configurationName) {
+        return gradleVariants.computeIfAbsent(configurationName, c -> new org.openrewrite.gradle.AddDependency(
+                groupId, artifactId, version, versionPattern, c, onlyIfUsing, classifier, extension, familyPattern, acceptTransitive));
+    }
+
+    /**
+     * The Maven delegate adding in a scope taken from {@code scopeFrom}, or at a version taken from the dependency's
+     * family. Its scanner records the same as that of the delegate without them, so it reads that one's accumulator.
+     */
+    private org.openrewrite.maven.AddDependency mavenVariant(@Nullable String mavenScope, @Nullable String familyVersion) {
+        return mavenVariants.computeIfAbsent(Arrays.asList(mavenScope, familyVersion), k -> new org.openrewrite.maven.AddDependency(
+                groupId, artifactId,
+                familyVersion != null ? familyVersion : version != null ? version : "latest.release",
+                familyVersion != null ? null : versionPattern,
+                mavenScope, releasesOnly, onlyIfUsing, type, classifier, optional,
+                familyVersion != null ? null : familyPattern, acceptTransitive));
+    }
 
     private org.openrewrite.gradle.AddDependency gradleAddDep() {
         org.openrewrite.gradle.AddDependency recipe = gradleDelegate.get();

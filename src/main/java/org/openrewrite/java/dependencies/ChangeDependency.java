@@ -22,12 +22,22 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import org.jspecify.annotations.Nullable;
 import org.openrewrite.*;
+import org.openrewrite.gradle.marker.GradleDependencyConfiguration;
+import org.openrewrite.gradle.marker.GradleProject;
 import org.openrewrite.maven.ChangeDependencyGroupIdAndArtifactId;
 import org.openrewrite.maven.table.MavenMetadataFailures;
+import org.openrewrite.maven.tree.Dependency;
+import org.openrewrite.maven.tree.ManagedDependency;
+import org.openrewrite.maven.tree.MavenResolutionResult;
+import org.openrewrite.maven.tree.ResolvedPom;
 
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.regex.Pattern;
 
 import static java.util.Objects.requireNonNull;
+import static org.openrewrite.internal.StringUtils.matchesGlob;
 
 @EqualsAndHashCode(callSuper = false)
 @Getter
@@ -95,17 +105,37 @@ public class ChangeDependency extends ScanningRecipe<ChangeDependency.Accumulato
     @Nullable
     private final Boolean changePluginDependencies;
 
+    @Option(displayName = "Family pattern",
+            description = "A pattern, applied to group IDs, used to determine which other dependencies of the build the new " +
+                          "dependency should have its version aligned with. Where the build declares one, the new dependency " +
+                          "takes the version of the highest in place of `newVersion`. In Maven, that is the version property " +
+                          "of its declaration or of the dependency management entry that manages it, when the module can read " +
+                          "that property. Where the new artifact has no release at that version, it takes its newest release " +
+                          "of the same major and minor version. Accepts `*` as a wildcard character.",
+            example = "com.fasterxml.jackson*",
+            required = false)
+    @Nullable
+    private final String familyPattern;
+
     public ChangeDependency(String oldGroupId, String oldArtifactId, @Nullable String newGroupId, @Nullable String newArtifactId,
                             @Nullable String newVersion, @Nullable String versionPattern, @Nullable Boolean overrideManagedVersion,
                             @Nullable Boolean changeManagedDependency) {
         this(oldGroupId, oldArtifactId, newGroupId, newArtifactId, newVersion, versionPattern,
-                overrideManagedVersion, changeManagedDependency, null);
+                overrideManagedVersion, changeManagedDependency, null, null);
+    }
+
+    public ChangeDependency(String oldGroupId, String oldArtifactId, @Nullable String newGroupId, @Nullable String newArtifactId,
+                            @Nullable String newVersion, @Nullable String versionPattern, @Nullable Boolean overrideManagedVersion,
+                            @Nullable Boolean changeManagedDependency, @Nullable Boolean changePluginDependencies) {
+        this(oldGroupId, oldArtifactId, newGroupId, newArtifactId, newVersion, versionPattern,
+                overrideManagedVersion, changeManagedDependency, changePluginDependencies, null);
     }
 
     @JsonCreator
     public ChangeDependency(String oldGroupId, String oldArtifactId, @Nullable String newGroupId, @Nullable String newArtifactId,
                             @Nullable String newVersion, @Nullable String versionPattern, @Nullable Boolean overrideManagedVersion,
-                            @Nullable Boolean changeManagedDependency, @Nullable Boolean changePluginDependencies) {
+                            @Nullable Boolean changeManagedDependency, @Nullable Boolean changePluginDependencies,
+                            @Nullable String familyPattern) {
         this.oldGroupId = oldGroupId;
         this.oldArtifactId = oldArtifactId;
         this.newGroupId = newGroupId;
@@ -115,6 +145,7 @@ public class ChangeDependency extends ScanningRecipe<ChangeDependency.Accumulato
         this.overrideManagedVersion = overrideManagedVersion;
         this.changeManagedDependency = changeManagedDependency;
         this.changePluginDependencies = changePluginDependencies;
+        this.familyPattern = familyPattern;
     }
 
     final String displayName = "Change Gradle or Maven dependency";
@@ -173,6 +204,7 @@ public class ChangeDependency extends ScanningRecipe<ChangeDependency.Accumulato
     public TreeVisitor<?, ExecutionContext> getVisitor(Accumulator acc) {
         TreeVisitor<?, ExecutionContext> mavenVisitor = getMavenChangeDependency().getVisitor(acc.mavenAccumulator);
         TreeVisitor<?, ExecutionContext> gradleVisitor = getGradleChangeDependency().getVisitor(acc.gradleAccumulator);
+        Pattern family = familyPattern == null ? null : DependencyFamily.compile(familyPattern);
         return new TreeVisitor<Tree, ExecutionContext>() {
             @Override
             public boolean isAcceptable(SourceFile sourceFile, ExecutionContext ctx) {
@@ -186,14 +218,105 @@ public class ChangeDependency extends ScanningRecipe<ChangeDependency.Accumulato
                 }
                 SourceFile s = (SourceFile) tree;
                 if (gradleVisitor.isAcceptable(s, ctx)) {
-                    s = (SourceFile) gradleVisitor.visitNonNull(s, ctx);
+                    String familyVersion = family == null ? null : gradleFamilyVersion(s, family, ctx);
+                    s = (SourceFile) (familyVersion == null ? gradleVisitor : familyVisitor(gradleVariant(familyVersion), s, ctx))
+                            .visitNonNull(s, ctx);
                 }
                 if (mavenVisitor.isAcceptable(s, ctx)) {
-                    s = (SourceFile) mavenVisitor.visitNonNull(s, ctx);
+                    String familyVersion = family == null ? null : mavenFamilyVersion(s, family, ctx);
+                    s = (SourceFile) (familyVersion == null ? mavenVisitor : familyVisitor(mavenVariant(familyVersion), s, ctx))
+                            .visitNonNull(s, ctx);
                 }
                 return s;
             }
         };
+    }
+
+    /**
+     * The visitor of a delegate that writes the family's version, having scanned the build file it is about to visit.
+     */
+    private static <A> TreeVisitor<?, ExecutionContext> familyVisitor(ScanningRecipe<A> variant, SourceFile s, ExecutionContext ctx) {
+        A acc = variant.getInitialValue(ctx);
+        TreeVisitor<?, ExecutionContext> scanner = variant.getScanner(acc);
+        if (scanner.isAcceptable(s, ctx)) {
+            scanner.visit(s, ctx);
+        }
+        return variant.getVisitor(acc);
+    }
+
+    private @Nullable String mavenFamilyVersion(SourceFile s, Pattern family, ExecutionContext ctx) {
+        MavenResolutionResult mrr = s.getMarkers().findFirst(MavenResolutionResult.class).orElse(null);
+        if (mrr == null || !declaresOldDependency(mrr.getPom())) {
+            return null;
+        }
+        String newGroup = newGroupId == null ? oldGroupId : newGroupId;
+        String newArtifact = newArtifactId == null ? oldArtifactId : newArtifactId;
+        if (isGlob(newGroup) || isGlob(newArtifact)) {
+            return null;
+        }
+        return DependencyFamily.mavenVersion(mrr, family, newGroup, newArtifact, this::isOldDependency, ctx);
+    }
+
+    private @Nullable String gradleFamilyVersion(SourceFile s, Pattern family, ExecutionContext ctx) {
+        GradleProject gp = s.getMarkers().findFirst(GradleProject.class).orElse(null);
+        if (gp == null) {
+            return null;
+        }
+        boolean declaresOld = false;
+        for (GradleDependencyConfiguration configuration : gp.getConfigurations()) {
+            for (Dependency d : configuration.getRequested()) {
+                if (isOldDependency(d.getGroupId(), d.getArtifactId())) {
+                    declaresOld = true;
+                    break;
+                }
+            }
+        }
+        String newGroup = newGroupId == null ? oldGroupId : newGroupId;
+        String newArtifact = newArtifactId == null ? oldArtifactId : newArtifactId;
+        if (!declaresOld || isGlob(newGroup) || isGlob(newArtifact)) {
+            return null;
+        }
+        return DependencyFamily.gradleVersion(gp, family, newGroup, newArtifact, this::isOldDependency, ctx);
+    }
+
+    private boolean declaresOldDependency(ResolvedPom pom) {
+        for (Dependency d : pom.getRequestedDependencies()) {
+            if (isOldDependency(pom.getValue(d.getGroupId()), pom.getValue(d.getArtifactId()))) {
+                return true;
+            }
+        }
+        for (ManagedDependency m : pom.getRequested().getDependencyManagement()) {
+            if (isOldDependency(pom.getValue(m.getGroupId()), pom.getValue(m.getArtifactId()))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean isOldDependency(@Nullable String groupId, @Nullable String artifactId) {
+        return matchesGlob(groupId, oldGroupId) && matchesGlob(artifactId, oldArtifactId);
+    }
+
+    private static boolean isGlob(String s) {
+        return s.contains("*") || s.contains("?");
+    }
+
+    @Getter(AccessLevel.NONE)
+    private final transient Map<String, ChangeDependencyGroupIdAndArtifactId> mavenVariants = new ConcurrentHashMap<>();
+
+    @Getter(AccessLevel.NONE)
+    private final transient Map<String, org.openrewrite.gradle.ChangeDependency> gradleVariants = new ConcurrentHashMap<>();
+
+    private ChangeDependencyGroupIdAndArtifactId mavenVariant(String version) {
+        return mavenVariants.computeIfAbsent(version, v -> new ChangeDependencyGroupIdAndArtifactId(
+                oldGroupId, oldArtifactId, newGroupId, newArtifactId,
+                v, null, overrideManagedVersion, changeManagedDependency, changePluginDependencies));
+    }
+
+    private org.openrewrite.gradle.ChangeDependency gradleVariant(String version) {
+        return gradleVariants.computeIfAbsent(version, v -> new org.openrewrite.gradle.ChangeDependency(
+                oldGroupId, oldArtifactId, newGroupId, newArtifactId,
+                v, null, overrideManagedVersion, changeManagedDependency));
     }
 
     @Getter(AccessLevel.NONE)

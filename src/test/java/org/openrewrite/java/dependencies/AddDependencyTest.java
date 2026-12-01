@@ -17,6 +17,7 @@ package org.openrewrite.java.dependencies;
 
 import org.intellij.lang.annotations.Language;
 import org.jspecify.annotations.Nullable;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -191,6 +192,433 @@ class AddDependencyTest implements RewriteTest {
         assertThat(recipe.getInstanceName()).isEqualTo(recipe.getDisplayName());
     }
 
+
+    @Nested
+    class ScopeFrom {
+
+        @Test
+        void mavenTakesScopeOfMatchingDeclaration() {
+            rewriteRun(
+              spec -> spec.recipe(new AddDependency("com.google.guava", "guava", "29.0-jre", null,
+                "com.google.common.math.IntMath", null, null, null, null, null, null, null, null, null,
+                "com.google.guava:failureaccess")),
+              mavenProject("project",
+                srcMainJava(
+                  java(usingGuavaIntMath)
+                ),
+                //language=xml
+                pomXml(
+                  """
+                    <project>
+                        <groupId>com.mycompany.app</groupId>
+                        <artifactId>my-app</artifactId>
+                        <version>1</version>
+                        <dependencies>
+                            <dependency>
+                                <groupId>com.google.guava</groupId>
+                                <artifactId>failureaccess</artifactId>
+                                <version>1.0.1</version>
+                                <scope>provided</scope>
+                            </dependency>
+                        </dependencies>
+                    </project>
+                    """,
+                  """
+                    <project>
+                        <groupId>com.mycompany.app</groupId>
+                        <artifactId>my-app</artifactId>
+                        <version>1</version>
+                        <dependencies>
+                            <dependency>
+                                <groupId>com.google.guava</groupId>
+                                <artifactId>failureaccess</artifactId>
+                                <version>1.0.1</version>
+                                <scope>provided</scope>
+                            </dependency>
+                            <dependency>
+                                <groupId>com.google.guava</groupId>
+                                <artifactId>guava</artifactId>
+                                <version>29.0-jre</version>
+                                <scope>provided</scope>
+                            </dependency>
+                        </dependencies>
+                    </project>
+                    """
+                )
+              )
+            );
+        }
+
+        @Test
+        void mavenTakesWidestScopeOfMatchingDeclarations() {
+            rewriteRun(
+              spec -> spec.recipe(new AddDependency("com.google.guava", "guava", "29.0-jre", null,
+                "com.google.common.math.IntMath", null, null, null, null, null, null, null, null, null,
+                "com.google.*")),
+              mavenProject("project",
+                srcMainJava(
+                  java(usingGuavaIntMath)
+                ),
+                //language=xml
+                pomXml(
+                  """
+                    <project>
+                        <groupId>com.mycompany.app</groupId>
+                        <artifactId>my-app</artifactId>
+                        <version>1</version>
+                        <dependencies>
+                            <dependency>
+                                <groupId>com.google.code.findbugs</groupId>
+                                <artifactId>jsr305</artifactId>
+                                <version>3.0.2</version>
+                                <scope>test</scope>
+                            </dependency>
+                            <dependency>
+                                <groupId>com.google.guava</groupId>
+                                <artifactId>failureaccess</artifactId>
+                                <version>1.0.1</version>
+                                <scope>provided</scope>
+                            </dependency>
+                        </dependencies>
+                    </project>
+                    """,
+                  """
+                    <project>
+                        <groupId>com.mycompany.app</groupId>
+                        <artifactId>my-app</artifactId>
+                        <version>1</version>
+                        <dependencies>
+                            <dependency>
+                                <groupId>com.google.code.findbugs</groupId>
+                                <artifactId>jsr305</artifactId>
+                                <version>3.0.2</version>
+                                <scope>test</scope>
+                            </dependency>
+                            <dependency>
+                                <groupId>com.google.guava</groupId>
+                                <artifactId>failureaccess</artifactId>
+                                <version>1.0.1</version>
+                                <scope>provided</scope>
+                            </dependency>
+                            <dependency>
+                                <groupId>com.google.guava</groupId>
+                                <artifactId>guava</artifactId>
+                                <version>29.0-jre</version>
+                                <scope>provided</scope>
+                            </dependency>
+                        </dependencies>
+                    </project>
+                    """
+                )
+              )
+            );
+        }
+
+        @Test
+        void mavenInfersScopeWithoutMatchingDeclaration() {
+            rewriteRun(
+              spec -> spec.recipe(new AddDependency("com.google.guava", "guava", "29.0-jre", null,
+                "com.google.common.math.IntMath", null, null, null, null, null, null, null, null, null,
+                "com.google.guava:failureaccess")),
+              mavenProject("project",
+                srcMainJava(
+                  java(usingGuavaIntMath)
+                ),
+                //language=xml
+                pomXml(
+                  """
+                    <project>
+                        <groupId>com.mycompany.app</groupId>
+                        <artifactId>my-app</artifactId>
+                        <version>1</version>
+                    </project>
+                    """,
+                  """
+                    <project>
+                        <groupId>com.mycompany.app</groupId>
+                        <artifactId>my-app</artifactId>
+                        <version>1</version>
+                        <dependencies>
+                            <dependency>
+                                <groupId>com.google.guava</groupId>
+                                <artifactId>guava</artifactId>
+                                <version>29.0-jre</version>
+                            </dependency>
+                        </dependencies>
+                    </project>
+                    """
+                )
+              )
+            );
+        }
+
+        @Test
+        void explicitScopeTakesPrecedence() {
+            rewriteRun(
+              spec -> spec.recipe(new AddDependency("com.google.guava", "guava", "29.0-jre", null,
+                "com.google.common.math.IntMath", null, null, null, null, "runtime", null, null, null, null,
+                "com.google.guava:failureaccess")),
+              mavenProject("project",
+                srcMainJava(
+                  java(usingGuavaIntMath)
+                ),
+                //language=xml
+                pomXml(
+                  """
+                    <project>
+                        <groupId>com.mycompany.app</groupId>
+                        <artifactId>my-app</artifactId>
+                        <version>1</version>
+                        <dependencies>
+                            <dependency>
+                                <groupId>com.google.guava</groupId>
+                                <artifactId>failureaccess</artifactId>
+                                <version>1.0.1</version>
+                                <scope>provided</scope>
+                            </dependency>
+                        </dependencies>
+                    </project>
+                    """,
+                  """
+                    <project>
+                        <groupId>com.mycompany.app</groupId>
+                        <artifactId>my-app</artifactId>
+                        <version>1</version>
+                        <dependencies>
+                            <dependency>
+                                <groupId>com.google.guava</groupId>
+                                <artifactId>failureaccess</artifactId>
+                                <version>1.0.1</version>
+                                <scope>provided</scope>
+                            </dependency>
+                            <dependency>
+                                <groupId>com.google.guava</groupId>
+                                <artifactId>guava</artifactId>
+                                <version>29.0-jre</version>
+                                <scope>runtime</scope>
+                            </dependency>
+                        </dependencies>
+                    </project>
+                    """
+                )
+              )
+            );
+        }
+
+        @Test
+        void gradleTakesConfigurationOfMatchingDeclaration() {
+            rewriteRun(
+              spec -> spec.beforeRecipe(withToolingApi()).recipe(new AddDependency("com.google.guava", "guava", "29.0-jre", null,
+                "com.google.common.math.IntMath", null, null, null, null, null, null, null, null, null,
+                "com.google.guava:failureaccess")),
+              mavenProject("project",
+                srcMainJava(
+                  java(usingGuavaIntMath)
+                ),
+                //language=groovy
+                buildGradle(
+                  """
+                    plugins {
+                        id "java-library"
+                    }
+
+                    repositories {
+                        mavenCentral()
+                    }
+
+                    dependencies {
+                        compileOnly "com.google.guava:failureaccess:1.0.1"
+                    }
+                    """,
+                  """
+                    plugins {
+                        id "java-library"
+                    }
+
+                    repositories {
+                        mavenCentral()
+                    }
+
+                    dependencies {
+                        compileOnly "com.google.guava:failureaccess:1.0.1"
+                        compileOnly "com.google.guava:guava:29.0-jre"
+                    }
+                    """
+                )
+              )
+            );
+        }
+    }
+
+    @Nested
+    class FamilyPattern {
+
+        @Test
+        void takesVersionPropertyOfManagedFamilyMember() {
+            rewriteRun(
+              spec -> spec.recipe(new AddDependency("com.fasterxml.jackson.core", "jackson-databind", "2.x", null,
+                null, null, "com.fasterxml.jackson*", null, null, null, null, null, null, null, null)),
+              //language=xml
+              pomXml(
+                """
+                  <project>
+                      <groupId>com.mycompany.app</groupId>
+                      <artifactId>my-app</artifactId>
+                      <version>1</version>
+                      <properties>
+                          <jackson.version>2.17.2</jackson.version>
+                      </properties>
+                      <dependencyManagement>
+                          <dependencies>
+                              <dependency>
+                                  <groupId>com.fasterxml.jackson.core</groupId>
+                                  <artifactId>jackson-core</artifactId>
+                                  <version>${jackson.version}</version>
+                              </dependency>
+                          </dependencies>
+                      </dependencyManagement>
+                      <dependencies>
+                          <dependency>
+                              <groupId>com.fasterxml.jackson.core</groupId>
+                              <artifactId>jackson-core</artifactId>
+                          </dependency>
+                      </dependencies>
+                  </project>
+                  """,
+                """
+                  <project>
+                      <groupId>com.mycompany.app</groupId>
+                      <artifactId>my-app</artifactId>
+                      <version>1</version>
+                      <properties>
+                          <jackson.version>2.17.2</jackson.version>
+                      </properties>
+                      <dependencyManagement>
+                          <dependencies>
+                              <dependency>
+                                  <groupId>com.fasterxml.jackson.core</groupId>
+                                  <artifactId>jackson-core</artifactId>
+                                  <version>${jackson.version}</version>
+                              </dependency>
+                          </dependencies>
+                      </dependencyManagement>
+                      <dependencies>
+                          <dependency>
+                              <groupId>com.fasterxml.jackson.core</groupId>
+                              <artifactId>jackson-core</artifactId>
+                          </dependency>
+                          <dependency>
+                              <groupId>com.fasterxml.jackson.core</groupId>
+                              <artifactId>jackson-databind</artifactId>
+                              <version>${jackson.version}</version>
+                          </dependency>
+                      </dependencies>
+                  </project>
+                  """
+              )
+            );
+        }
+
+        @Test
+        void takesVersionPropertyOfFamilyManagementOnly() {
+            rewriteRun(
+              spec -> spec.recipe(new AddDependency("com.fasterxml.jackson.core", "jackson-databind", "2.x", null,
+                null, null, "com.fasterxml.jackson*", null, null, null, null, null, null, null, null)),
+              //language=xml
+              pomXml(
+                """
+                  <project>
+                      <groupId>com.mycompany.app</groupId>
+                      <artifactId>my-app</artifactId>
+                      <version>1</version>
+                      <properties>
+                          <jackson.version>2.17.2</jackson.version>
+                      </properties>
+                      <dependencyManagement>
+                          <dependencies>
+                              <dependency>
+                                  <groupId>com.fasterxml.jackson.core</groupId>
+                                  <artifactId>jackson-core</artifactId>
+                                  <version>${jackson.version}</version>
+                              </dependency>
+                          </dependencies>
+                      </dependencyManagement>
+                  </project>
+                  """,
+                """
+                  <project>
+                      <groupId>com.mycompany.app</groupId>
+                      <artifactId>my-app</artifactId>
+                      <version>1</version>
+                      <properties>
+                          <jackson.version>2.17.2</jackson.version>
+                      </properties>
+                      <dependencyManagement>
+                          <dependencies>
+                              <dependency>
+                                  <groupId>com.fasterxml.jackson.core</groupId>
+                                  <artifactId>jackson-core</artifactId>
+                                  <version>${jackson.version}</version>
+                              </dependency>
+                          </dependencies>
+                      </dependencyManagement>
+                      <dependencies>
+                          <dependency>
+                              <groupId>com.fasterxml.jackson.core</groupId>
+                              <artifactId>jackson-databind</artifactId>
+                              <version>${jackson.version}</version>
+                          </dependency>
+                      </dependencies>
+                  </project>
+                  """
+              )
+            );
+        }
+
+        @Test
+        void alignsOnMajorMinorWhereVersionSchemesDiffer() {
+            rewriteRun(
+              spec -> spec.recipe(new AddDependency("com.fasterxml.jackson.core", "jackson-annotations", "2.x", null,
+                null, null, "com.fasterxml.jackson*", null, null, null, null, null, null, null, null)),
+              //language=xml
+              pomXml(
+                """
+                  <project>
+                      <groupId>com.mycompany.app</groupId>
+                      <artifactId>my-app</artifactId>
+                      <version>1</version>
+                      <dependencies>
+                          <dependency>
+                              <groupId>com.fasterxml.jackson.core</groupId>
+                              <artifactId>jackson-core</artifactId>
+                              <version>2.20.0</version>
+                          </dependency>
+                      </dependencies>
+                  </project>
+                  """,
+                """
+                  <project>
+                      <groupId>com.mycompany.app</groupId>
+                      <artifactId>my-app</artifactId>
+                      <version>1</version>
+                      <dependencies>
+                          <dependency>
+                              <groupId>com.fasterxml.jackson.core</groupId>
+                              <artifactId>jackson-annotations</artifactId>
+                              <version>2.20</version>
+                          </dependency>
+                          <dependency>
+                              <groupId>com.fasterxml.jackson.core</groupId>
+                              <artifactId>jackson-core</artifactId>
+                              <version>2.20.0</version>
+                          </dependency>
+                      </dependencies>
+                  </project>
+                  """
+              )
+            );
+        }
+    }
 
     private AddDependency addDependency(String gav, String onlyIfUsing, @Nullable String scope) {
         String[] gavParts = gav.split(":");

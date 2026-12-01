@@ -462,4 +462,214 @@ class ChangeDependencyTest implements RewriteTest {
             );
         }
     }
+
+    @Nested
+    class FamilyPattern {
+
+        private ChangeDependency toReload4j() {
+            return new ChangeDependency("org.slf4j", "slf4j-log4j12", null, "slf4j-reload4j", "2.x",
+              null, null, null, null, "org.slf4j*");
+        }
+
+        @Test
+        void mavenTakesVersionPropertyOfFamilyMember() {
+            rewriteRun(
+              spec -> spec.recipe(toReload4j()),
+              //language=xml
+              pomXml(
+                """
+                  <project>
+                      <groupId>com.mycompany.app</groupId>
+                      <artifactId>my-app</artifactId>
+                      <version>1</version>
+                      <properties>
+                          <slf4j.version>1.7.36</slf4j.version>
+                      </properties>
+                      <dependencies>
+                          <dependency>
+                              <groupId>org.slf4j</groupId>
+                              <artifactId>slf4j-api</artifactId>
+                              <version>${slf4j.version}</version>
+                          </dependency>
+                          <dependency>
+                              <groupId>org.slf4j</groupId>
+                              <artifactId>slf4j-log4j12</artifactId>
+                              <version>1.7.30</version>
+                          </dependency>
+                      </dependencies>
+                  </project>
+                  """,
+                """
+                  <project>
+                      <groupId>com.mycompany.app</groupId>
+                      <artifactId>my-app</artifactId>
+                      <version>1</version>
+                      <properties>
+                          <slf4j.version>1.7.36</slf4j.version>
+                      </properties>
+                      <dependencies>
+                          <dependency>
+                              <groupId>org.slf4j</groupId>
+                              <artifactId>slf4j-api</artifactId>
+                              <version>${slf4j.version}</version>
+                          </dependency>
+                          <dependency>
+                              <groupId>org.slf4j</groupId>
+                              <artifactId>slf4j-reload4j</artifactId>
+                              <version>${slf4j.version}</version>
+                          </dependency>
+                      </dependencies>
+                  </project>
+                  """
+              )
+            );
+        }
+
+        @Test
+        void mavenTakesVersionPropertyOfManagedFamilyMember() {
+            rewriteRun(
+              spec -> spec.recipe(toReload4j()),
+              //language=xml
+              pomXml(
+                """
+                  <project>
+                      <groupId>com.mycompany.app</groupId>
+                      <artifactId>my-app</artifactId>
+                      <version>1</version>
+                      <properties>
+                          <slf4j.version>1.7.36</slf4j.version>
+                      </properties>
+                      <dependencyManagement>
+                          <dependencies>
+                              <dependency>
+                                  <groupId>org.slf4j</groupId>
+                                  <artifactId>slf4j-api</artifactId>
+                                  <version>${slf4j.version}</version>
+                              </dependency>
+                          </dependencies>
+                      </dependencyManagement>
+                      <dependencies>
+                          <dependency>
+                              <groupId>org.slf4j</groupId>
+                              <artifactId>slf4j-api</artifactId>
+                          </dependency>
+                          <dependency>
+                              <groupId>org.slf4j</groupId>
+                              <artifactId>slf4j-log4j12</artifactId>
+                              <version>1.7.30</version>
+                          </dependency>
+                      </dependencies>
+                  </project>
+                  """,
+                """
+                  <project>
+                      <groupId>com.mycompany.app</groupId>
+                      <artifactId>my-app</artifactId>
+                      <version>1</version>
+                      <properties>
+                          <slf4j.version>1.7.36</slf4j.version>
+                      </properties>
+                      <dependencyManagement>
+                          <dependencies>
+                              <dependency>
+                                  <groupId>org.slf4j</groupId>
+                                  <artifactId>slf4j-api</artifactId>
+                                  <version>${slf4j.version}</version>
+                              </dependency>
+                          </dependencies>
+                      </dependencyManagement>
+                      <dependencies>
+                          <dependency>
+                              <groupId>org.slf4j</groupId>
+                              <artifactId>slf4j-api</artifactId>
+                          </dependency>
+                          <dependency>
+                              <groupId>org.slf4j</groupId>
+                              <artifactId>slf4j-reload4j</artifactId>
+                              <version>${slf4j.version}</version>
+                          </dependency>
+                      </dependencies>
+                  </project>
+                  """
+              )
+            );
+        }
+
+        @Test
+        void mavenTakesNewVersionWithoutFamilyMember() {
+            rewriteRun(
+              spec -> spec.recipe(new ChangeDependency("org.slf4j", "slf4j-log4j12", null, "slf4j-reload4j", "1.7.36",
+                null, null, null, null, "org.slf4j*")),
+              //language=xml
+              pomXml(
+                """
+                  <project>
+                      <groupId>com.mycompany.app</groupId>
+                      <artifactId>my-app</artifactId>
+                      <version>1</version>
+                      <dependencies>
+                          <dependency>
+                              <groupId>org.slf4j</groupId>
+                              <artifactId>slf4j-log4j12</artifactId>
+                              <version>1.7.30</version>
+                          </dependency>
+                      </dependencies>
+                  </project>
+                  """,
+                """
+                  <project>
+                      <groupId>com.mycompany.app</groupId>
+                      <artifactId>my-app</artifactId>
+                      <version>1</version>
+                      <dependencies>
+                          <dependency>
+                              <groupId>org.slf4j</groupId>
+                              <artifactId>slf4j-reload4j</artifactId>
+                              <version>1.7.36</version>
+                          </dependency>
+                      </dependencies>
+                  </project>
+                  """
+              )
+            );
+        }
+
+        @Test
+        void gradleTakesVersionOfFamilyMember() {
+            rewriteRun(
+              spec -> spec.beforeRecipe(withToolingApi()).recipe(toReload4j()),
+              //language=groovy
+              buildGradle(
+                """
+                  plugins {
+                      id "java-library"
+                  }
+
+                  repositories {
+                      mavenCentral()
+                  }
+
+                  dependencies {
+                      implementation "org.slf4j:slf4j-api:1.7.36"
+                      implementation "org.slf4j:slf4j-log4j12:1.7.30"
+                  }
+                  """,
+                """
+                  plugins {
+                      id "java-library"
+                  }
+
+                  repositories {
+                      mavenCentral()
+                  }
+
+                  dependencies {
+                      implementation "org.slf4j:slf4j-api:1.7.36"
+                      implementation "org.slf4j:slf4j-reload4j:1.7.36"
+                  }
+                  """
+              )
+            );
+        }
+    }
 }

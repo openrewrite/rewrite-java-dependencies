@@ -882,4 +882,22 @@ class ModuleHasDependencyTest implements RewriteTest {
             );
         }
     }
+
+    @Test
+    void instanceNameShowsWhatIsBeingSearchedFor() {
+        assertThat(new ModuleHasDependency("org.springframework.boot", "spring-boot-*grpc*", null, null, null, null).getInstanceName())
+          .isEqualTo("Module has dependency `org.springframework.boot:spring-boot-*grpc*`");
+    }
+
+    @Test
+    void instanceNameIncludesVersionWhenGiven() {
+        assertThat(new ModuleHasDependency("com.fasterxml.jackson*", "jackson-*", null, "2.x", null, null).getInstanceName())
+          .isEqualTo("Module has dependency `com.fasterxml.jackson*:jackson-*:2.x`");
+    }
+
+    @Test
+    void instanceNameOmitsTheSuffixWhenUnconfigured() {
+        var recipe = new ModuleHasDependency(null, null, null, null, null, null);
+        assertThat(recipe.getInstanceName()).isEqualTo(recipe.getDisplayName());
+    }
 }

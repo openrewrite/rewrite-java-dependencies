@@ -81,6 +81,18 @@ public class ModuleHasDependency extends ScanningRecipe<Set<JavaProject>> {
     Boolean invertMarking;
 
     @Override
+    public String getInstanceNameSuffix() {
+        // Null when rendering the descriptor of an unconfigured recipe
+        if (groupIdPattern == null || artifactIdPattern == null) {
+            return "";
+        }
+        if (version == null) {
+            return String.format("`%s:%s`", groupIdPattern, artifactIdPattern);
+        }
+        return String.format("`%s:%s:%s`", groupIdPattern, artifactIdPattern, version);
+    }
+
+    @Override
     public Validated<Object> validate() {
         Validated<Object> validated = super.validate()
                 .and(Validated.test("scope", "scope is a valid Maven scope", scope,

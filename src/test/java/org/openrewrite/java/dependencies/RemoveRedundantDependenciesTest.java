@@ -22,6 +22,7 @@ import org.openrewrite.Issue;
 import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.openrewrite.gradle.Assertions.buildGradle;
 import static org.openrewrite.gradle.Assertions.buildGradleKts;
 import static org.openrewrite.gradle.toolingapi.Assertions.withToolingApi;
@@ -1852,5 +1853,17 @@ class RemoveRedundantDependenciesTest implements RewriteTest {
               )
             );
         }
+    }
+
+    @Test
+    void instanceNameShowsTheProvidingDependency() {
+        var recipe = new RemoveRedundantDependencies("org.springframework.boot", "spring-boot-starter*");
+        assertThat(recipe.getInstanceName()).isEqualTo(recipe.getDisplayName() + " `org.springframework.boot:spring-boot-starter*`");
+    }
+
+    @Test
+    void instanceNameOmitsTheSuffixWhenUnconfigured() {
+        var recipe = new RemoveRedundantDependencies(null, null);
+        assertThat(recipe.getInstanceName()).isEqualTo(recipe.getDisplayName());
     }
 }

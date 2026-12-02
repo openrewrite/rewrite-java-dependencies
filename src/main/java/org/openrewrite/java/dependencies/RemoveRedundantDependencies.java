@@ -48,6 +48,15 @@ public class RemoveRedundantDependencies extends ScanningRecipe<RemoveRedundantD
 
     String displayName = "Remove redundant explicit dependencies";
 
+    @Override
+    public String getInstanceNameSuffix() {
+        // Null when rendering the descriptor of an unconfigured recipe
+        if (groupId == null || artifactId == null) {
+            return "";
+        }
+        return String.format("`%s:%s`", groupId, artifactId);
+    }
+
     String description = "Remove explicit dependencies that are already provided transitively by a specified dependency. " +
                 "This recipe downloads and resolves the parent dependency's POM to determine its true transitive " +
                 "dependencies, allowing it to detect redundancies even when both dependencies are explicitly declared. " +

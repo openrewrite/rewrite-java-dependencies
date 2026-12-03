@@ -115,7 +115,7 @@ public class DependencyResolutionDiagnostic extends ScanningRecipe<DependencyRes
                 tree.getMarkers().findFirst(GradleProject.class).ifPresent(gp -> {
                     acc.foundGradle = true;
                     acc.repositoriesFromGradle.addAll(gp.getMavenRepositories());
-                    acc.repositoriesFromGradle.addAll(gp.getMavenPluginRepositories());
+                    acc.repositoriesFromGradle.addAll(gp.getBuildscript().getMavenRepositories());
                 });
                 tree.getMarkers().findFirst(MavenResolutionResult.class).ifPresent(mrr -> {
                     acc.foundMaven = true;

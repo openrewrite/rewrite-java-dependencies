@@ -21,6 +21,7 @@ import org.openrewrite.DocumentExample;
 import org.openrewrite.config.DataTableDescriptor;
 import org.openrewrite.gradle.marker.GradleDependencyConfiguration;
 import org.openrewrite.gradle.marker.GradleProject;
+import org.openrewrite.maven.table.DependencyVersionDecisions;
 import org.openrewrite.maven.table.MavenMetadataFailures;
 import org.openrewrite.test.RewriteTest;
 
@@ -175,10 +176,18 @@ class UpgradeDependencyVersionTest implements RewriteTest {
     }
 
     @Test
-    void declaresMavenMetadataFailuresDataTable() {
+    void declaresDelegateDataTables() {
         assertThat(new UpgradeDependencyVersion("com.google.guava", "guava", "30.x", "-jre", null, null).getDataTableDescriptors())
           .extracting(DataTableDescriptor::getName)
-          .contains(MavenMetadataFailures.class.getName());
+          .contains(MavenMetadataFailures.class.getName(), DependencyVersionDecisions.class.getName());
+    }
+
+    @Test
+    void retainsExistingOptions() {
+        assertThat(new UpgradeDependencyVersion("com.google.guava", "guava", "30.x", "-jre", null, null)
+          .getDescriptor().getOptions())
+          .extracting(option -> option.getName())
+          .containsExactly("groupId", "artifactId", "newVersion", "versionPattern", "overrideManagedVersion", "retainVersions");
     }
 
     @Test

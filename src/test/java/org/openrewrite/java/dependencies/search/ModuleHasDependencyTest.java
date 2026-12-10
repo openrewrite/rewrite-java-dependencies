@@ -350,6 +350,32 @@ class ModuleHasDependencyTest implements RewriteTest {
         );
     }
 
+    @SuppressWarnings("deprecation")
+    @Test
+    void deprecatedConstructorTreatsFifthArgumentAsInvertMarking() {
+        rewriteRun(
+          spec -> spec.recipe(new ModuleHasDependency(GROUP_ID, ARTIFACT_ID, null, null, true)),
+          mavenProject("project-maven",
+            pomXml(
+              MAVEN_NONE,
+              spec -> spec.after(actual ->
+                assertThat(actual)
+                  .startsWith(MAVEN_MARKER_NEGATIVE)
+                  .actual()
+              )
+            ),
+            java(
+              MAVEN_JAVA,
+              spec -> spec.after(actual ->
+                assertThat(actual)
+                  .startsWith(JAVA_MARKER_NEGATIVE)
+                  .actual()
+              )
+            )
+          )
+        );
+    }
+
     @Nested
     class WhenDependencyIsRequestedButNotResolved {
 
@@ -827,6 +853,46 @@ class ModuleHasDependencyTest implements RewriteTest {
                       .actual()
                   )
                 )
+              ),
+              mavenProject("project-maven",
+                pomXml(
+                  MAVEN_TRANSITIVE,
+                  spec -> spec.after(actual ->
+                    assertThat(actual)
+                      .startsWith(MAVEN_MARKER_NEGATIVE)
+                      .actual()
+                  )
+                ),
+                java(
+                  MAVEN_JAVA,
+                  spec -> spec.after(actual ->
+                    assertThat(actual)
+                      .startsWith(JAVA_MARKER_NEGATIVE)
+                      .actual()
+                  )
+                )
+              )
+            );
+        }
+
+        @Test
+        void declarativeRecipeBindsOnlyDirectAndInvertMarking() {
+            rewriteRun(
+              spec -> spec.recipeFromYaml(
+                //language=yaml
+                """
+                  type: specs.openrewrite.org/v1beta/recipe
+                  name: org.openrewrite.test.ModuleHasDependencyOnlyDirectInverted
+                  displayName: Module has dependency, only direct, inverted
+                  description: Test.
+                  recipeList:
+                    - org.openrewrite.java.dependencies.search.ModuleHasDependency:
+                        groupIdPattern: %s
+                        artifactIdPattern: %s
+                        onlyDirect: true
+                        invertMarking: true
+                  """.formatted(GROUP_ID, ARTIFACT_ID),
+                "org.openrewrite.test.ModuleHasDependencyOnlyDirectInverted"
               ),
               mavenProject("project-maven",
                 pomXml(

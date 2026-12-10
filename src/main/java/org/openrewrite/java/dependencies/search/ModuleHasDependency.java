@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.dependencies.search;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
 import lombok.EqualsAndHashCode;
 import lombok.Value;
 import org.jspecify.annotations.Nullable;
@@ -79,6 +80,23 @@ public class ModuleHasDependency extends ScanningRecipe<Set<JavaProject>> {
             required = false)
     @Nullable
     Boolean invertMarking;
+
+    @Deprecated
+    public ModuleHasDependency(String groupIdPattern, String artifactIdPattern, @Nullable String scope,
+                               @Nullable String version, @Nullable Boolean invertMarking) {
+        this(groupIdPattern, artifactIdPattern, scope, version, null, invertMarking);
+    }
+
+    @JsonCreator
+    public ModuleHasDependency(String groupIdPattern, String artifactIdPattern, @Nullable String scope,
+                               @Nullable String version, @Nullable Boolean onlyDirect, @Nullable Boolean invertMarking) {
+        this.groupIdPattern = groupIdPattern;
+        this.artifactIdPattern = artifactIdPattern;
+        this.scope = scope;
+        this.version = version;
+        this.onlyDirect = onlyDirect;
+        this.invertMarking = invertMarking;
+    }
 
     @Override
     public String getInstanceNameSuffix() {

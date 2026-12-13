@@ -17,10 +17,12 @@ package org.openrewrite.java.dependencies.search;
 
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.Nullable;
+import org.openrewrite.ExecutionContext;
 import org.openrewrite.Tree;
 import org.openrewrite.gradle.marker.GradleDependencyConfiguration;
 import org.openrewrite.gradle.marker.GradleProject;
 import org.openrewrite.internal.StringUtils;
+import org.openrewrite.maven.MavenExecutionContextView;
 import org.openrewrite.maven.tree.Dependency;
 import org.openrewrite.maven.tree.MavenResolutionResult;
 import org.openrewrite.maven.tree.ResolvedDependency;
@@ -44,8 +46,9 @@ class HasDependencyMatcher {
     private final @Nullable String version;
     private final boolean onlyDirect;
 
-    boolean hasDependency(Tree tree) {
-        MavenResolutionResult mavenResult = tree.getMarkers().findFirst(MavenResolutionResult.class).orElse(null);
+    boolean hasDependency(Tree tree, ExecutionContext ctx) {
+        MavenResolutionResult mavenResult = tree.getMarkers().findFirst(MavenResolutionResult.class)
+                .map(mrr -> MavenExecutionContextView.view(ctx).getResolutionResult(mrr)).orElse(null);
         if (mavenResult != null) {
             return hasMavenDependency(mavenResult, versionComparator());
         }

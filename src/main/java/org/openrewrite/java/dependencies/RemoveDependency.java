@@ -21,6 +21,7 @@ import org.jspecify.annotations.Nullable;
 import org.openrewrite.*;
 import org.openrewrite.java.marker.JavaProject;
 import org.openrewrite.java.search.UsesType;
+import org.openrewrite.maven.MavenExecutionContextView;
 import org.openrewrite.maven.tree.Dependency;
 import org.openrewrite.maven.tree.MavenResolutionResult;
 import org.openrewrite.maven.tree.Scope;
@@ -110,7 +111,7 @@ public class RemoveDependency extends ScanningRecipe<RemoveDependency.Accumulato
                 tree.getMarkers().findFirst(JavaProject.class).ifPresent(javaProject -> {
                     acc.projectToInUse.compute(javaProject, (jp, foundSoFar) ->
                             Boolean.TRUE.equals(foundSoFar) || tree != usesType.visit(tree, ctx));
-                    tree.getMarkers().findFirst(MavenResolutionResult.class).ifPresent(mrr ->
+                    tree.getMarkers().findFirst(MavenResolutionResult.class).map(currentMrr -> MavenExecutionContextView.view(ctx).getResolutionResult(currentMrr)).ifPresent(mrr ->
                             acc.mavenIdToProject.put(mrr.getId(), javaProject));
                 });
                 return tree;
@@ -134,7 +135,7 @@ public class RemoveDependency extends ScanningRecipe<RemoveDependency.Accumulato
                     if (jp == null || Boolean.TRUE.equals(acc.projectToInUse.get(jp))) {
                         return tree;
                     }
-                    MavenResolutionResult mrr = tree.getMarkers().findFirst(MavenResolutionResult.class).orElse(null);
+                    MavenResolutionResult mrr = tree.getMarkers().findFirst(MavenResolutionResult.class).map(currentMrr -> MavenExecutionContextView.view(ctx).getResolutionResult(currentMrr)).orElse(null);
                     if (mrr != null && anyDescendantPreservesDependency(mrr, acc)) {
                         return tree;
                     }

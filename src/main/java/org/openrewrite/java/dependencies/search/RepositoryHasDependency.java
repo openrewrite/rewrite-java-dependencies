@@ -94,7 +94,7 @@ public class RepositoryHasDependency extends ScanningRecipe<AtomicBoolean> {
                 tree.getMarkers()
                         .findFirst(JavaProject.class)
                         .ifPresent(jp -> {
-                            if (matcher.hasDependency(tree)) {
+                            if (matcher.hasDependency(tree, ctx)) {
                                 acc.set(true);
                             }
                         });

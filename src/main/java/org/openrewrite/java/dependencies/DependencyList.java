@@ -102,7 +102,7 @@ public class DependencyList extends Recipe {
                                 }
                             }
                         });
-                m.findFirst(MavenResolutionResult.class).ifPresent(maven -> {
+                m.findFirst(MavenResolutionResult.class).map(currentMrr -> MavenExecutionContextView.view(ctx).getResolutionResult(currentMrr)).ifPresent(maven -> {
                     for (ResolvedDependency dep : maven.getDependencies().get(scope().asMavenScope())) {
                         if (dep.getDepth() > 0) {
                             continue;

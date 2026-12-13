@@ -25,6 +25,7 @@ import org.openrewrite.internal.ListUtils;
 import org.openrewrite.internal.StringUtils;
 import org.openrewrite.maven.MavenDownloadingException;
 import org.openrewrite.maven.MavenDownloadingExceptions;
+import org.openrewrite.maven.MavenExecutionContextView;
 import org.openrewrite.maven.internal.MavenPomDownloader;
 import org.openrewrite.maven.tree.*;
 
@@ -123,7 +124,7 @@ public class RemoveRedundantDependencies extends ScanningRecipe<RemoveRedundantD
                     }
                 });
 
-                tree.getMarkers().findFirst(MavenResolutionResult.class).ifPresent(maven -> {
+                tree.getMarkers().findFirst(MavenResolutionResult.class).map(currentMrr -> MavenExecutionContextView.view(ctx).getResolutionResult(currentMrr)).ifPresent(maven -> {
                     String projectId = maven.getPom().getGroupId() + ":" + maven.getPom().getArtifactId();
                     MavenPomDownloader downloader = new MavenPomDownloader(ctx);
 
@@ -324,7 +325,7 @@ public class RemoveRedundantDependencies extends ScanningRecipe<RemoveRedundantD
                     return handleGradle(ctx, gradle, tree);
                 }
 
-                Optional<MavenResolutionResult> mavenOpt = tree.getMarkers().findFirst(MavenResolutionResult.class);
+                Optional<MavenResolutionResult> mavenOpt = tree.getMarkers().findFirst(MavenResolutionResult.class).map(currentMrr -> MavenExecutionContextView.view(ctx).getResolutionResult(currentMrr));
                 if (mavenOpt.isPresent()) {
                     MavenResolutionResult maven = mavenOpt.get();
                     return handleMaven(ctx, maven, tree);

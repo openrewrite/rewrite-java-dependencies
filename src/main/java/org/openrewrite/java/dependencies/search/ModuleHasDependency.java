@@ -138,7 +138,7 @@ public class ModuleHasDependency extends ScanningRecipe<Set<JavaProject>> {
                 tree.getMarkers()
                         .findFirst(JavaProject.class)
                         .ifPresent(jp -> {
-                            if (!acc.contains(jp) && matcher.hasDependency(tree)) {
+                            if (!acc.contains(jp) && matcher.hasDependency(tree, ctx)) {
                                 acc.add(jp);
                             }
                         });

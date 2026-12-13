@@ -26,6 +26,7 @@ import org.openrewrite.internal.StringUtils;
 import org.openrewrite.java.marker.JavaSourceSet;
 import org.openrewrite.marker.Markers;
 import org.openrewrite.marker.SearchResult;
+import org.openrewrite.maven.MavenExecutionContextView;
 import org.openrewrite.maven.search.FindMavenProject;
 import org.openrewrite.maven.table.DependenciesInUse;
 import org.openrewrite.maven.tree.*;
@@ -105,7 +106,7 @@ public class FindMinimumDependencyVersion extends ScanningRecipe<Map<GroupArtifa
                         collectMinimumVersions(conf.getResolved(), acc);
                     }
                 });
-                m.findFirst(MavenResolutionResult.class).ifPresent(maven -> {
+                m.findFirst(MavenResolutionResult.class).map(currentMrr -> MavenExecutionContextView.view(ctx).getResolutionResult(currentMrr)).ifPresent(maven -> {
                     for (List<ResolvedDependency> resolved : maven.getDependencies().values()) {
                         collectMinimumVersions(resolved, acc);
                     }
@@ -158,7 +159,7 @@ public class FindMinimumDependencyVersion extends ScanningRecipe<Map<GroupArtifa
                     return t2;
                 }).orElse(t);
 
-                return m.findFirst(MavenResolutionResult.class).map(maven -> {
+                return m.findFirst(MavenResolutionResult.class).map(currentMrr -> MavenExecutionContextView.view(ctx).getResolutionResult(currentMrr)).map(maven -> {
                     Tree t2 = tree;
                     for (Map.Entry<Scope, List<ResolvedDependency>> resolved : maven.getDependencies().entrySet()) {
                         t2 = recordMinimumDependencyUse(ctx, maven.getPom().getArtifactId(),

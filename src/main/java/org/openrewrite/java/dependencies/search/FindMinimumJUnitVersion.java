@@ -22,6 +22,7 @@ import org.openrewrite.*;
 import org.openrewrite.gradle.marker.GradleDependencyConfiguration;
 import org.openrewrite.gradle.marker.GradleProject;
 import org.openrewrite.marker.Markers;
+import org.openrewrite.maven.MavenExecutionContextView;
 import org.openrewrite.maven.table.DependenciesInUse;
 import org.openrewrite.maven.tree.GroupArtifact;
 import org.openrewrite.maven.tree.MavenResolutionResult;
@@ -72,7 +73,7 @@ public class FindMinimumJUnitVersion extends Recipe {
                 if (tree == null) {
                     return null;
                 }
-                ResolvedGroupArtifactVersion minimum = findMinimumJUnit(tree.getMarkers());
+                ResolvedGroupArtifactVersion minimum = findMinimumJUnit(tree.getMarkers(), ctx);
                 if (minimum == null || !isRequestedMajorVersion(minimum)) {
                     return tree;
                 }
@@ -90,14 +91,15 @@ public class FindMinimumJUnitVersion extends Recipe {
         return minimumVersion.equals(gav.getVersion().split("\\D", 2)[0]);
     }
 
-    private static @Nullable ResolvedGroupArtifactVersion findMinimumJUnit(Markers markers) {
+    private static @Nullable ResolvedGroupArtifactVersion findMinimumJUnit(Markers markers, ExecutionContext ctx) {
         List<List<ResolvedDependency>> resolved = new ArrayList<>();
         markers.findFirst(GradleProject.class).ifPresent(gradle -> {
             for (GradleDependencyConfiguration conf : gradle.getConfigurations()) {
                 resolved.add(conf.getResolved());
             }
         });
-        markers.findFirst(MavenResolutionResult.class).ifPresent(maven -> resolved.addAll(maven.getDependencies().values()));
+        markers.findFirst(MavenResolutionResult.class)
+                .map(mrr -> MavenExecutionContextView.view(ctx).getResolutionResult(mrr)).ifPresent(maven -> resolved.addAll(maven.getDependencies().values()));
 
         ResolvedGroupArtifactVersion minimum = null;
         for (List<ResolvedDependency> dependencies : resolved) {

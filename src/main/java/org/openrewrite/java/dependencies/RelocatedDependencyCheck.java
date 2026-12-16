@@ -198,10 +198,10 @@ public class RelocatedDependencyCheck extends ScanningRecipe<RelocatedDependency
                     return tree;
                 }
                 if (declaration.isManaged()) {
-                    acc.getManagedInRepository().add(usage.getFrom());
+                    acc.managedInRepository.add(usage.getFrom());
                 }
                 Hop hop = furthestAvailable(declaration, chain);
-                (declaration.isVersionless() ? acc.getVersionlessTargets() : acc.getTargets())
+                (declaration.isVersionless() ? acc.versionlessTargets : acc.targets)
                         .computeIfAbsent(usage, k -> new HashSet<>())
                         .add(hop == null ? null : hop.getTo());
                 return tree;
@@ -366,9 +366,9 @@ public class RelocatedDependencyCheck extends ScanningRecipe<RelocatedDependency
             visited.add(current);
             while (true) {
                 String currentArtifactId = requireNonNull(current.getArtifactId());
-                Relocation relocation = acc.getMigrations().get(current);
+                Relocation relocation = acc.migrations.get(current);
                 if (relocation == null) {
-                    relocation = acc.getMigrations().get(new GroupArtifact(current.getGroupId(), null));
+                    relocation = acc.migrations.get(new GroupArtifact(current.getGroupId(), null));
                 }
                 if (relocation == null) {
                     return chain;

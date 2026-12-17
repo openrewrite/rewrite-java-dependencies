@@ -16,6 +16,8 @@
 package org.openrewrite.java.dependencies;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
 import org.openrewrite.java.dependencies.table.DependencyListReport;
@@ -29,6 +31,7 @@ import java.util.List;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 import static org.openrewrite.Tree.randomId;
 import static org.openrewrite.gradle.Assertions.buildGradle;
 import static org.openrewrite.gradle.Assertions.settingsGradle;
@@ -199,5 +202,163 @@ class DependencyListTest implements RewriteTest {
             }
           )
         );
+    }
+
+    @ParameterizedTest
+    @EnumSource(DependencyList.Scope.class)
+    void mavenModuleWithoutTheRequestedScope(DependencyList.Scope scope) {
+        rewriteRun(
+          spec -> spec.recipe(new DependencyList(scope, true, false))
+            .dataTable(DependencyListReport.Row.class, rows -> assertThat(rows)
+              .extracting(DependencyListReport.Row::getDependencyArtifactId)
+              .containsExactly("resolved")),
+          xml(
+            //language=xml
+            """
+              <project>
+                  <groupId>com.test</groupId>
+                  <artifactId>partially-resolved</artifactId>
+                  <version>1.0.0</version>
+              </project>
+              """,
+            spec -> spec.path(Path.of("partially-resolved/pom.xml"))
+              .markers(resolutionResult("partially-resolved", Map.of(Scope.Provided, List.of())))
+          ),
+          xml(
+            //language=xml
+            """
+              <project>
+                  <groupId>com.test</groupId>
+                  <artifactId>complete</artifactId>
+                  <version>1.0.0</version>
+              </project>
+              """,
+            spec -> {
+                var dependency = new ResolvedDependency(
+                  MavenRepository.MAVEN_CENTRAL,
+                  new ResolvedGroupArtifactVersion(null, "com.test", "resolved", "1.0.0", null),
+                  Dependency.builder().gav(new GroupArtifactVersion("com.test", "resolved", "1.0.0")).build(),
+                  List.of(), List.of(), null, null, null, 0, null);
+                spec.path(Path.of("complete/pom.xml"))
+                  .markers(resolutionResult("complete", Map.of(scope.asMavenScope(), List.of(dependency))));
+            }
+          )
+        );
+    }
+
+    @Test
+    void directDependencyAlsoBroughtInTransitively() {
+        rewriteRun(
+          spec -> spec.recipe(new DependencyList(DependencyList.Scope.Compile, true, false))
+            .beforeRecipe(withToolingApi())
+            .dataTable(DependencyListReport.Row.class, rows -> {
+                assertThat(rows)
+                  .filteredOn(it -> "jackson-core".equals(it.getDependencyArtifactId()))
+                  .extracting(DependencyListReport.Row::getBuildTool, DependencyListReport.Row::isDirect)
+                  .containsExactlyInAnyOrder(tuple("Gradle", true), tuple("Maven", true));
+                assertThat(rows)
+                  .filteredOn(it -> "jackson-annotations".equals(it.getDependencyArtifactId()))
+                  .extracting(DependencyListReport.Row::getBuildTool, DependencyListReport.Row::isDirect)
+                  .containsExactlyInAnyOrder(tuple("Gradle", false), tuple("Maven", false));
+            }),
+          buildGradle(
+            //language=groovy
+            """
+              plugins {
+                  id 'java'
+              }
+              repositories {
+                  mavenCentral()
+              }
+              dependencies {
+                  implementation('com.fasterxml.jackson.core:jackson-databind:2.15.2')
+                  implementation('com.fasterxml.jackson.core:jackson-core:2.15.2')
+              }
+              """
+          ),
+          pomXml(
+            //language=xml
+            """
+              <project>
+                  <groupId>com.test</groupId>
+                  <artifactId>test</artifactId>
+                  <version>1.0.0</version>
+                  <dependencies>
+                      <dependency>
+                          <groupId>com.fasterxml.jackson.core</groupId>
+                          <artifactId>jackson-databind</artifactId>
+                          <version>2.15.2</version>
+                      </dependency>
+                      <dependency>
+                          <groupId>com.fasterxml.jackson.core</groupId>
+                          <artifactId>jackson-core</artifactId>
+                          <version>2.15.2</version>
+                      </dependency>
+                  </dependencies>
+              </project>
+              """
+          )
+        );
+    }
+
+    @Test
+    void validatesTheDependencyRatherThanTheProject() {
+        rewriteRun(
+          spec -> spec.recipe(new DependencyList(DependencyList.Scope.Compile, false, true))
+            .beforeRecipe(withToolingApi())
+            .dataTable(DependencyListReport.Row.class, rows -> assertThat(rows)
+              .extracting(DependencyListReport.Row::getBuildTool, DependencyListReport.Row::getDependencyArtifactId, DependencyListReport.Row::getResolutionFailure)
+              .containsExactlyInAnyOrder(
+                tuple("Gradle", "jackson-core", ""),
+                tuple("Maven", "jackson-core", ""))),
+          buildGradle(
+            //language=groovy
+            """
+              plugins {
+                  id 'java'
+              }
+              repositories {
+                  mavenCentral()
+              }
+              dependencies {
+                  implementation('com.fasterxml.jackson.core:jackson-core:2.15.2')
+              }
+              """
+          ),
+          pomXml(
+            //language=xml
+            """
+              <project>
+                  <groupId>com.test</groupId>
+                  <artifactId>test</artifactId>
+                  <version>1.0.0</version>
+                  <dependencies>
+                      <dependency>
+                          <groupId>com.fasterxml.jackson.core</groupId>
+                          <artifactId>jackson-core</artifactId>
+                          <version>2.15.2</version>
+                      </dependency>
+                  </dependencies>
+              </project>
+              """
+          )
+        );
+    }
+
+    private static MavenResolutionResult resolutionResult(String artifactId, Map<Scope, List<ResolvedDependency>> dependencies) {
+        return new MavenResolutionResult(
+          randomId(),
+          null,
+          ResolvedPom.builder()
+            .requested(Pom.builder()
+              .gav(new ResolvedGroupArtifactVersion(null, "com.test", artifactId, "1.0.0", null))
+              .build())
+            .build(),
+          List.of(),
+          null,
+          dependencies,
+          null,
+          List.of(),
+          Map.of());
     }
 }

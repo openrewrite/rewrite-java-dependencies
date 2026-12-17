@@ -32,10 +32,14 @@ import org.openrewrite.maven.table.MavenMetadataFailures;
 import org.openrewrite.maven.tree.*;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
+import static java.util.Collections.emptyList;
 import static java.util.Collections.emptyMap;
+import static java.util.stream.Collectors.toList;
+import static java.util.stream.Collectors.toSet;
 import static org.openrewrite.PathUtils.separatorsToUnix;
 
 @EqualsAndHashCode(callSuper = false)
@@ -94,20 +98,18 @@ public class DependencyList extends Recipe {
                         .ifPresent(gradle -> {
                             GradleDependencyConfiguration conf = gradle.getConfiguration(scope().asGradleConfigurationName());
                             if (conf != null) {
-                                for (ResolvedDependency dep : conf.getResolved()) {
-                                    if (dep.getDepth() > 0) {
-                                        continue;
-                                    }
-                                    insertDependency(ctx, gradle, path, seen, dep, true);
+                                List<ResolvedDependency> direct = directDependencies(conf.getResolved());
+                                Set<ResolvedGroupArtifactVersion> directGavs = gavs(direct);
+                                for (ResolvedDependency dep : direct) {
+                                    insertDependency(ctx, gradle, path, seen, dep, directGavs);
                                 }
                             }
                         });
                 m.findFirst(MavenResolutionResult.class).map(currentMrr -> MavenExecutionContextView.view(ctx).getResolutionResult(currentMrr)).ifPresent(maven -> {
-                    for (ResolvedDependency dep : maven.getDependencies().get(scope().asMavenScope())) {
-                        if (dep.getDepth() > 0) {
-                            continue;
-                        }
-                        insertDependency(ctx, maven, path, seen, dep, true);
+                    List<ResolvedDependency> direct = directDependencies(maven.getDependencies().getOrDefault(scope().asMavenScope(), emptyList()));
+                    Set<ResolvedGroupArtifactVersion> directGavs = gavs(direct);
+                    for (ResolvedDependency dep : direct) {
+                        insertDependency(ctx, maven, path, seen, dep, directGavs);
                     }
                 });
                 return tree;
@@ -119,7 +121,15 @@ public class DependencyList extends Recipe {
         return scope == null ? Scope.Compile : scope;
     }
 
-    private void insertDependency(ExecutionContext ctx, GradleProject gradle, String path, Set<ResolvedGroupArtifactVersion> seen, ResolvedDependency dep, boolean direct) {
+    private static List<ResolvedDependency> directDependencies(List<ResolvedDependency> dependencies) {
+        return dependencies.stream().filter(dep -> dep.getDepth() == 0).collect(toList());
+    }
+
+    private static Set<ResolvedGroupArtifactVersion> gavs(List<ResolvedDependency> dependencies) {
+        return dependencies.stream().map(ResolvedDependency::getGav).collect(toSet());
+    }
+
+    private void insertDependency(ExecutionContext ctx, GradleProject gradle, String path, Set<ResolvedGroupArtifactVersion> seen, ResolvedDependency dep, Set<ResolvedGroupArtifactVersion> directGavs) {
         if (!seen.add(dep.getGav())) {
             return;
         }
@@ -130,7 +140,7 @@ public class DependencyList extends Recipe {
                         emptyMap(), ctx,
                         null,
                         null)
-                        .downloadMetadata(new GroupArtifact(gradle.getGroup(), gradle.getName()), null, gradle.getMavenRepositories()));
+                        .downloadMetadata(new GroupArtifact(dep.getGroupId(), dep.getArtifactId()), null, gradle.getMavenRepositories()));
             } catch (MavenDownloadingException e) {
                 resolutionFailure = ExceptionUtils.sanitizeStackTrace(e, RecipeScheduler.class);
             }
@@ -144,17 +154,17 @@ public class DependencyList extends Recipe {
                 dep.getGroupId(),
                 dep.getArtifactId(),
                 dep.getVersion(),
-                direct,
+                directGavs.contains(dep.getGav()),
                 resolutionFailure
         ));
         if (includeTransitive) {
             for (ResolvedDependency transitive : dep.getDependencies()) {
-                insertDependency(ctx, gradle, path, seen, transitive, false);
+                insertDependency(ctx, gradle, path, seen, transitive, directGavs);
             }
         }
     }
 
-    private void insertDependency(ExecutionContext ctx, MavenResolutionResult maven, String path, Set<ResolvedGroupArtifactVersion> seen, ResolvedDependency dep, boolean direct) {
+    private void insertDependency(ExecutionContext ctx, MavenResolutionResult maven, String path, Set<ResolvedGroupArtifactVersion> seen, ResolvedDependency dep, Set<ResolvedGroupArtifactVersion> directGavs) {
         if (!seen.add(dep.getGav())) {
             return;
         }
@@ -171,7 +181,7 @@ public class DependencyList extends Recipe {
                                 .map(MavenSettings::getActiveProfiles)
                                 .map(MavenSettings.ActiveProfiles::getActiveProfiles)
                                 .orElse(maven.getActiveProfiles()))
-                        .downloadMetadata(new GroupArtifact(maven.getPom().getGroupId(), maven.getPom().getArtifactId()), null, maven.getPom().getRepositories()));
+                        .downloadMetadata(new GroupArtifact(dep.getGroupId(), dep.getArtifactId()), null, maven.getPom().getRepositories()));
             } catch (MavenDownloadingException e) {
                 resolutionFailure = ExceptionUtils.sanitizeStackTrace(e, RecipeScheduler.class);
             }
@@ -185,12 +195,12 @@ public class DependencyList extends Recipe {
                 dep.getGroupId(),
                 dep.getArtifactId(),
                 dep.getVersion(),
-                direct,
+                directGavs.contains(dep.getGav()),
                 resolutionFailure
         ));
         if (includeTransitive) {
             for (ResolvedDependency transitive : dep.getDependencies()) {
-                insertDependency(ctx, maven, path, seen, transitive, false);
+                insertDependency(ctx, maven, path, seen, transitive, directGavs);
             }
         }
     }

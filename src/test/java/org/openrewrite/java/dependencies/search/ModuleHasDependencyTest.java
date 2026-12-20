@@ -354,7 +354,7 @@ class ModuleHasDependencyTest implements RewriteTest {
     @Test
     void deprecatedConstructorTreatsFifthArgumentAsInvertMarking() {
         rewriteRun(
-          spec -> spec.recipe(new ModuleHasDependency(GROUP_ID, ARTIFACT_ID, null, null, true)),
+          spec -> spec.recipe(new ModuleHasDependency(GROUP_ID, ARTIFACT_ID, null, null, null, true)),
           mavenProject("project-maven",
             pomXml(
               MAVEN_NONE,

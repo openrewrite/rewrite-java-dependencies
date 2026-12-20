@@ -32,6 +32,7 @@ import org.openrewrite.maven.internal.MavenPomDownloader;
 import org.openrewrite.maven.tree.*;
 
 import java.io.UncheckedIOException;
+import java.net.URI;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -92,11 +93,10 @@ public class DependencyResolutionDiagnostic extends ScanningRecipe<DependencyRes
     String version;
 
     public static class Accumulator {
-        boolean foundGradle;
-        Set<MavenRepository> repositoriesFromGradle = new HashSet<>();
+        Set<MavenRepository> repositoriesFromGradle = new LinkedHashSet<>();
 
         boolean foundMaven;
-        Set<MavenRepository> repositoriesFromMaven = new HashSet<>();
+        Set<MavenRepository> repositoriesFromMaven = new LinkedHashSet<>();
     }
 
     @Override
@@ -113,7 +113,6 @@ public class DependencyResolutionDiagnostic extends ScanningRecipe<DependencyRes
                     return null;
                 }
                 tree.getMarkers().findFirst(GradleProject.class).ifPresent(gp -> {
-                    acc.foundGradle = true;
                     acc.repositoriesFromGradle.addAll(gp.getMavenRepositories());
                     acc.repositoriesFromGradle.addAll(gp.getBuildscript().getMavenRepositories());
                 });
@@ -129,16 +128,16 @@ public class DependencyResolutionDiagnostic extends ScanningRecipe<DependencyRes
     @Override
     public Collection<? extends SourceFile> generate(Accumulator acc, ExecutionContext ctx) {
         Set<String> seen = new HashSet<>();
+        Map<String, Throwable> failures = new HashMap<>();
         if (acc.foundMaven) {
-            record(true, acc.repositoriesFromMaven, seen, ctx);
+            record(true, acc.repositoriesFromMaven, seen, failures, ctx);
         }
-        if (acc.foundGradle) {
-            record(false, acc.repositoriesFromGradle, seen, ctx);
-        }
+        record(false, acc.repositoriesFromGradle, seen, failures, ctx);
         return emptyList();
     }
 
-    private void record(boolean addMavenDefaultRepositories, Collection<MavenRepository> repos, Set<String> seen, ExecutionContext ctx) {
+    private void record(boolean addMavenDefaultRepositories, Collection<MavenRepository> repos, Set<String> seen,
+                        Map<String, Throwable> failures, ExecutionContext ctx) {
         // Use MavenPomDownloader without any default repositories, so we can test exactly one repository at a time
         MavenPomDownloader mpd = new MavenPomDownloader(ctx);
         Collection<MavenRepository> effectiveRepos = repos;
@@ -164,6 +163,14 @@ public class DependencyResolutionDiagnostic extends ScanningRecipe<DependencyRes
                     @Override
                     public void repositoryAccessFailed(String uri, Throwable e) {
                         nullReason.set(e);
+                        failures.putIfAbsent(endpoint(uri), e);
+                    }
+
+                    @Override
+                    public void repositoryAccessFailedPreviously(String uri) {
+                        // Core doesn't probe a repository again once it, or another one on its host, failed in this run
+                        nullReason.set(failures.getOrDefault(endpoint(uri),
+                                new RuntimeException("Repository unreachable earlier in this run")));
                     }
                 });
                 MavenRepository normalized = mpd.normalizeRepository(repo, mctx, null);
@@ -200,6 +207,18 @@ public class DependencyResolutionDiagnostic extends ScanningRecipe<DependencyRes
             }
         } finally {
             mctx.setResolutionListener(resolutionListener);
+        }
+    }
+
+    /**
+     * The host and port core remembers as unreachable, or the URI itself if it has no host.
+     */
+    private static String endpoint(String uri) {
+        try {
+            URI parsed = URI.create(uri);
+            return parsed.getHost() == null ? uri : parsed.getHost() + ':' + parsed.getPort();
+        } catch (IllegalArgumentException e) {
+            return uri;
         }
     }
 

@@ -463,7 +463,7 @@ public class RemoveRedundantDependencies extends ScanningRecipe<RemoveRedundantD
                         GroupArtifact directGa = new GroupArtifact(direct.getGroupId(), direct.getArtifactId());
                         if (directGa.equals(ga)) {
                             declared = direct;
-                        } else if (exported.contains(directGa) && isProvider(direct)) {
+                        } else if (exported.contains(directGa) && isProvider(direct) && resolvesAsDeclared(direct)) {
                             exportedProviders.add(direct);
                         }
                     }
@@ -472,6 +472,12 @@ public class RemoveRedundantDependencies extends ScanningRecipe<RemoveRedundantD
                     }
                 }
                 return false;
+            }
+
+            // A dependency that is not exported can raise a provider's version here, but not for consumers
+            private boolean resolvesAsDeclared(ResolvedDependency provider) {
+                String declared = provider.getRequested().getVersion();
+                return declared == null || declared.equals(provider.getVersion()) || isDynamic(declared);
             }
 
             private boolean isProvider(ResolvedDependency dep) {

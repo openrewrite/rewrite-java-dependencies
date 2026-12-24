@@ -16,9 +16,11 @@
 package org.openrewrite.java.dependencies;
 
 import lombok.EqualsAndHashCode;
+import lombok.RequiredArgsConstructor;
 import lombok.Value;
 import org.jspecify.annotations.Nullable;
 import org.openrewrite.*;
+import org.openrewrite.gradle.internal.SharedDeclarations;
 import org.openrewrite.java.marker.JavaProject;
 import org.openrewrite.java.search.UsesType;
 import org.openrewrite.maven.MavenExecutionContextView;
@@ -88,20 +90,23 @@ public class RemoveDependency extends ScanningRecipe<RemoveDependency.Accumulato
                 s -> Scope.fromName(s) != Scope.Invalid));
     }
 
+    @RequiredArgsConstructor
     public static class Accumulator {
+        final SharedDeclarations gradleAccumulator;
         final Map<JavaProject, Boolean> projectToInUse = new HashMap<>();
         final Map<UUID, JavaProject> mavenIdToProject = new HashMap<>();
     }
 
     @Override
     public Accumulator getInitialValue(ExecutionContext ctx) {
-        return new Accumulator();
+        return new Accumulator(gradleRemoveDependency().getInitialValue(ctx));
     }
 
     @Override
     public TreeVisitor<?, ExecutionContext> getScanner(Accumulator acc) {
         if (unlessUsing == null) {
-            return TreeVisitor.noop();
+            // With `unlessUsing` a file may keep the dependency, which the Gradle recipe's scan does not expect
+            return gradleRemoveDependency().getScanner(acc.gradleAccumulator);
         }
         UsesType<ExecutionContext> usesType = new UsesType<>(unlessUsing, true);
         return new TreeVisitor<Tree, ExecutionContext>() {
@@ -122,7 +127,7 @@ public class RemoveDependency extends ScanningRecipe<RemoveDependency.Accumulato
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor(Accumulator acc) {
         return new TreeVisitor<Tree, ExecutionContext>() {
-            final TreeVisitor<?, ExecutionContext> gradleRemoveDep = new org.openrewrite.gradle.RemoveDependency(groupId, artifactId, configuration).getVisitor();
+            final TreeVisitor<?, ExecutionContext> gradleRemoveDep = gradleRemoveDependency().getVisitor(acc.gradleAccumulator);
             final TreeVisitor<?, ExecutionContext> mavenRemoveDep = new org.openrewrite.maven.RemoveDependency(groupId, artifactId, scope).getVisitor();
 
             @Override
@@ -150,6 +155,10 @@ public class RemoveDependency extends ScanningRecipe<RemoveDependency.Accumulato
                 return tree;
             }
         };
+    }
+
+    private org.openrewrite.gradle.RemoveDependency gradleRemoveDependency() {
+        return new org.openrewrite.gradle.RemoveDependency(groupId, artifactId, configuration);
     }
 
     /**

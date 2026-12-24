@@ -368,7 +368,7 @@ public class RemoveRedundantDependencies extends ScanningRecipe<RemoveRedundantD
                     List<ResolvedDependency> directs = conf.getDirectResolved();
                     List<ResolvedDependency> providers = new ArrayList<>();
                     for (ResolvedDependency d : directs) {
-                        if (StringUtils.matchesGlob(d.getGroupId(), groupId) && StringUtils.matchesGlob(d.getArtifactId(), artifactId)) {
+                        if (isProvider(d)) {
                             providers.add(d);
                         }
                     }
@@ -393,7 +393,7 @@ public class RemoveRedundantDependencies extends ScanningRecipe<RemoveRedundantD
                     boolean runtimeView = isRuntimeView(conf);
                     for (GroupArtifact ga : exported) {
                         redundantEverywhere.computeIfPresent(ga, (k, redundant) ->
-                                redundant && isExportedByAnotherProvider(ga, exported, runtimeView, gradle));
+                                redundant && isExportedByAnotherProvider(ga, exported, runtimeView, gradle, variants, pomTransitives));
                     }
                 }
 
@@ -434,22 +434,32 @@ public class RemoveRedundantDependencies extends ScanningRecipe<RemoveRedundantD
 
             // Judged on the classpath a consumer of that export resolves, compile for `api` and runtime for `implementation`
             private boolean isExportedByAnotherProvider(GroupArtifact ga, Set<GroupArtifact> exported, boolean runtimeView,
-                                                        GradleProject gradle) {
+                                                        GradleProject gradle, Set<GroupArtifact> variants,
+                                                        Set<TransitiveDependency> pomTransitives) {
                 for (GradleDependencyConfiguration conf : gradle.getConfigurations()) {
                     if (!conf.isCanBeResolved() || isRuntimeView(conf) != runtimeView) {
                         continue;
                     }
-                    for (ResolvedDependency provider : conf.getDirectResolved()) {
-                        GroupArtifact providerGa = new GroupArtifact(provider.getGroupId(), provider.getArtifactId());
-                        if (!providerGa.equals(ga) && exported.contains(providerGa) &&
-                                StringUtils.matchesGlob(provider.getGroupId(), groupId) &&
-                                StringUtils.matchesGlob(provider.getArtifactId(), artifactId) &&
-                                inTree(provider, ga.getGroupId(), ga.getArtifactId(), new HashSet<>())) {
-                            return true;
+                    ResolvedDependency declared = null;
+                    List<ResolvedDependency> exportedProviders = new ArrayList<>();
+                    for (ResolvedDependency direct : conf.getDirectResolved()) {
+                        GroupArtifact directGa = new GroupArtifact(direct.getGroupId(), direct.getArtifactId());
+                        if (directGa.equals(ga)) {
+                            declared = direct;
+                        } else if (exported.contains(directGa) && isProvider(direct)) {
+                            exportedProviders.add(direct);
                         }
+                    }
+                    if (declared != null && isRedundantInGradle(declared, exportedProviders, variants, pomTransitives)) {
+                        return true;
                     }
                 }
                 return false;
+            }
+
+            private boolean isProvider(ResolvedDependency dep) {
+                return StringUtils.matchesGlob(dep.getGroupId(), groupId) &&
+                        StringUtils.matchesGlob(dep.getArtifactId(), artifactId);
             }
 
             private boolean isRedundantInGradle(ResolvedDependency dep, List<ResolvedDependency> providers,

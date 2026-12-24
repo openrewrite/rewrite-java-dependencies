@@ -1684,6 +1684,34 @@ class RemoveRedundantDependenciesTest implements RewriteTest {
             );
         }
 
+        // The exported jackson-databind asks for an older jackson-core, and consumers never see jackson-dataformat-yaml
+        @Test
+        void keepsApiGradleDependencyWhenTheExportedProviderBringsAnOlderVersion() {
+            rewriteRun(
+              spec -> spec.beforeRecipe(withToolingApi())
+                .recipe(new RemoveRedundantDependencies(
+                  "com.fasterxml.jackson*", "*")),
+              mavenProject("my-app",
+                //language=groovy
+                buildGradle(
+                  """
+                    plugins {
+                        id 'java-library'
+                    }
+                    repositories {
+                        mavenCentral()
+                    }
+                    dependencies {
+                        api 'com.fasterxml.jackson.core:jackson-databind:2.16.0'
+                        api 'com.fasterxml.jackson.core:jackson-core:2.17.0'
+                        implementation 'com.fasterxml.jackson.dataformat:jackson-dataformat-yaml:2.17.0'
+                    }
+                    """
+                )
+              )
+            );
+        }
+
         // An optional provider is not passed on to consumers, while the declaration it would replace is
         @Test
         void keepsDependencyWhenTheProviderIsOptional() {

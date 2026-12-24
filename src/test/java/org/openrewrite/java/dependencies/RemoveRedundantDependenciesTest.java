@@ -1712,6 +1712,33 @@ class RemoveRedundantDependenciesTest implements RewriteTest {
             );
         }
 
+        // Gradle also writes an exclusive lower bound as `]`
+        @Test
+        void keepsGradleDependencyDeclaringRangeWithExclusiveLowerBound() {
+            rewriteRun(
+              spec -> spec.beforeRecipe(withToolingApi())
+                .recipe(new RemoveRedundantDependencies(
+                  "com.fasterxml.jackson.core", "jackson-databind")),
+              mavenProject("my-app",
+                //language=groovy
+                buildGradle(
+                  """
+                    plugins {
+                        id 'java-library'
+                    }
+                    repositories {
+                        mavenCentral()
+                    }
+                    dependencies {
+                        implementation 'com.fasterxml.jackson.core:jackson-databind:2.17.0'
+                        implementation 'com.fasterxml.jackson.core:jackson-core:]2.17.0,2.18.0]'
+                    }
+                    """
+                )
+              )
+            );
+        }
+
         // An optional provider is not passed on to consumers, while the declaration it would replace is
         @Test
         void keepsDependencyWhenTheProviderIsOptional() {

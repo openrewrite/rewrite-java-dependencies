@@ -302,7 +302,7 @@ public class RemoveRedundantDependencies extends ScanningRecipe<RemoveRedundantD
 
     private static boolean isDynamic(@Nullable String version) {
         return version != null &&
-                (version.startsWith("[") || version.startsWith("(") ||
+                (version.startsWith("[") || version.startsWith("(") || version.startsWith("]") ||
                         version.endsWith("+") || version.startsWith("latest."));
     }
 

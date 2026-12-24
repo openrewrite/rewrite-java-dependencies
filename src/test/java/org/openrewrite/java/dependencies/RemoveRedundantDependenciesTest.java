@@ -349,6 +349,98 @@ class RemoveRedundantDependenciesTest implements RewriteTest {
         );
     }
 
+    // Consumers still get jackson-core through the exported jackson-databind
+    @Test
+    void removeApiGradleDependencyTheExportedProviderBrings() {
+        rewriteRun(
+          spec -> spec.beforeRecipe(withToolingApi())
+            .recipe(new RemoveRedundantDependencies(
+              "com.fasterxml.jackson.core", "jackson-databind")),
+          mavenProject("my-app",
+            //language=groovy
+            buildGradle(
+              """
+                plugins {
+                    id 'java-library'
+                }
+                repositories {
+                    mavenCentral()
+                }
+                dependencies {
+                    api 'com.fasterxml.jackson.core:jackson-databind:2.17.0'
+                    api 'com.fasterxml.jackson.core:jackson-core:2.17.0'
+                }
+                """,
+              """
+                plugins {
+                    id 'java-library'
+                }
+                repositories {
+                    mavenCentral()
+                }
+                dependencies {
+                    api 'com.fasterxml.jackson.core:jackson-databind:2.17.0'
+                }
+                """
+            )
+          )
+        );
+    }
+
+    // The buildscript classpath is a separate classpath, which the provider does not supply
+    @Test
+    void keepsBuildscriptClasspathWhenRemovingRedundantGradleDependency() {
+        rewriteRun(
+          spec -> spec.beforeRecipe(withToolingApi())
+            .recipe(new RemoveRedundantDependencies(
+              "com.fasterxml.jackson.core", "jackson-databind")),
+          mavenProject("my-app",
+            //language=groovy
+            buildGradle(
+              """
+                buildscript {
+                    repositories {
+                        mavenCentral()
+                    }
+                    dependencies {
+                        classpath 'com.fasterxml.jackson.core:jackson-core:2.17.0'
+                    }
+                }
+                plugins {
+                    id 'java-library'
+                }
+                repositories {
+                    mavenCentral()
+                }
+                dependencies {
+                    implementation 'com.fasterxml.jackson.core:jackson-databind:2.17.0'
+                    implementation 'com.fasterxml.jackson.core:jackson-core:2.17.0'
+                }
+                """,
+              """
+                buildscript {
+                    repositories {
+                        mavenCentral()
+                    }
+                    dependencies {
+                        classpath 'com.fasterxml.jackson.core:jackson-core:2.17.0'
+                    }
+                }
+                plugins {
+                    id 'java-library'
+                }
+                repositories {
+                    mavenCentral()
+                }
+                dependencies {
+                    implementation 'com.fasterxml.jackson.core:jackson-databind:2.17.0'
+                }
+                """
+            )
+          )
+        );
+    }
+
     @Test
     void removeRedundantGradleKotlinDslDependency() {
         rewriteRun(
@@ -1534,6 +1626,93 @@ class RemoveRedundantDependenciesTest implements RewriteTest {
                     }
                     """
                 )
+              )
+            );
+        }
+
+        // An `api` declaration is exported to consumers, while the `implementation` provider is not
+        @Test
+        void keepsApiGradleDependencyWhenTheProviderIsOnlyAnImplementationDependency() {
+            rewriteRun(
+              spec -> spec.beforeRecipe(withToolingApi())
+                .recipe(new RemoveRedundantDependencies(
+                  "com.fasterxml.jackson.core", "jackson-databind")),
+              mavenProject("my-app",
+                //language=groovy
+                buildGradle(
+                  """
+                    plugins {
+                        id 'java-library'
+                    }
+                    repositories {
+                        mavenCentral()
+                    }
+                    dependencies {
+                        api 'com.fasterxml.jackson.core:jackson-core:2.17.0'
+                        implementation 'com.fasterxml.jackson.core:jackson-databind:2.17.0'
+                    }
+                    """
+                )
+              )
+            );
+        }
+
+        // A dynamic version selects a newer jackson-core than databind 2.17.0 asks for, so removing it would downgrade
+        @Test
+        void keepsGradleDependencyDeclaringDynamicVersion() {
+            rewriteRun(
+              spec -> spec.beforeRecipe(withToolingApi())
+                .recipe(new RemoveRedundantDependencies(
+                  "com.fasterxml.jackson.core", "jackson-databind")),
+              mavenProject("my-app",
+                //language=groovy
+                buildGradle(
+                  """
+                    plugins {
+                        id 'java-library'
+                    }
+                    repositories {
+                        mavenCentral()
+                    }
+                    dependencies {
+                        implementation 'com.fasterxml.jackson.core:jackson-databind:2.17.0'
+                        implementation 'com.fasterxml.jackson.core:jackson-core:latest.release'
+                    }
+                    """
+                )
+              )
+            );
+        }
+
+        // An optional provider is not passed on to consumers, while the declaration it would replace is
+        @Test
+        void keepsDependencyWhenTheProviderIsOptional() {
+            rewriteRun(
+              spec -> spec.recipe(new RemoveRedundantDependencies(
+                "com.fasterxml.jackson.core", "jackson-databind")),
+              //language=xml
+              pomXml(
+                """
+                  <project>
+                    <modelVersion>4.0.0</modelVersion>
+                    <groupId>com.mycompany.app</groupId>
+                    <artifactId>my-app</artifactId>
+                    <version>1</version>
+                    <dependencies>
+                      <dependency>
+                        <groupId>com.fasterxml.jackson.core</groupId>
+                        <artifactId>jackson-databind</artifactId>
+                        <version>2.17.0</version>
+                        <optional>true</optional>
+                      </dependency>
+                      <dependency>
+                        <groupId>com.fasterxml.jackson.core</groupId>
+                        <artifactId>jackson-core</artifactId>
+                        <version>2.17.0</version>
+                      </dependency>
+                    </dependencies>
+                  </project>
+                  """
               )
             );
         }

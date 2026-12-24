@@ -133,7 +133,9 @@ public class RemoveRedundantDependencies extends ScanningRecipe<RemoveRedundantD
                     Set<String> processed = new HashSet<>();
                     for (List<ResolvedDependency> deps : maven.getDependencies().values()) {
                         for (ResolvedDependency dep : deps) {
+                            // An optional provider is not passed on to consumers, while the declaration it would replace is
                             if (dep.isDirect() &&
+                                    !"true".equals(dep.getRequested().getOptional()) &&
                                     StringUtils.matchesGlob(dep.getGroupId(), groupId) &&
                                     StringUtils.matchesGlob(dep.getArtifactId(), artifactId) &&
                                     processed.add(dep.getGroupId() + ":" + dep.getArtifactId())) {
@@ -295,10 +297,13 @@ public class RemoveRedundantDependencies extends ScanningRecipe<RemoveRedundantD
     }
 
     private static boolean constrainsResolution(ResolvedDependency dep) {
-        String requestedVersion = dep.getRequested().getVersion();
-        return requestedVersion != null &&
-                (requestedVersion.startsWith("[") || requestedVersion.startsWith("(") ||
-                        requestedVersion.endsWith("+") || requestedVersion.startsWith("latest."));
+        return isDynamic(dep.getRequested().getVersion());
+    }
+
+    private static boolean isDynamic(@Nullable String version) {
+        return version != null &&
+                (version.startsWith("[") || version.startsWith("(") ||
+                        version.endsWith("+") || version.startsWith("latest."));
     }
 
     private static List<MavenRepository> withMavenCentral(List<MavenRepository> repositories) {
@@ -343,6 +348,12 @@ public class RemoveRedundantDependencies extends ScanningRecipe<RemoveRedundantD
                     requested.addAll(conf.getRequested());
                 }
                 Set<GroupArtifact> variants = declaredAsVariant(requested);
+                Set<GroupArtifact> dynamic = new HashSet<>();
+                for (Dependency dependency : requested) {
+                    if (isDynamic(dependency.getVersion())) {
+                        dynamic.add(new GroupArtifact(dependency.getGroupId(), dependency.getArtifactId()));
+                    }
+                }
 
                 // Decide from the trees Gradle itself resolved, which already reflect exclusions, variants and
                 // runtime-only dependencies. RemoveDependency drops the declaration from every configuration, so it
@@ -363,19 +374,82 @@ public class RemoveRedundantDependencies extends ScanningRecipe<RemoveRedundantD
                     }
                     for (ResolvedDependency dep : directs) {
                         GroupArtifact ga = new GroupArtifact(dep.getGroupId(), dep.getArtifactId());
-                        boolean redundant = isRedundantInGradle(dep, providers, variants, pomTransitives);
+                        boolean redundant = !dynamic.contains(ga) &&
+                                isRedundantInGradle(dep, providers, variants, pomTransitives);
                         redundantEverywhere.merge(ga, redundant, Boolean::logicalAnd);
                     }
                 }
+
+                // What a project exports to its consumers, such as through `api`, is never resolved here. A provider
+                // that is not exported alongside it does not stand in for it, so consumers would lose it.
+                for (GradleDependencyConfiguration conf : gradle.getConfigurations()) {
+                    if (conf.isCanBeResolved() || !conf.isCanBeConsumed()) {
+                        continue;
+                    }
+                    Set<GroupArtifact> exported = new HashSet<>(declaredIn(conf));
+                    for (GradleDependencyConfiguration extended : conf.allExtendsFrom()) {
+                        exported.addAll(declaredIn(extended));
+                    }
+                    boolean runtimeView = isRuntimeView(conf);
+                    for (GroupArtifact ga : exported) {
+                        redundantEverywhere.computeIfPresent(ga, (k, redundant) ->
+                                redundant && isExportedByAnotherProvider(ga, exported, runtimeView, gradle));
+                    }
+                }
+
                 for (Map.Entry<GroupArtifact, Boolean> e : redundantEverywhere.entrySet()) {
                     if (e.getValue()) {
-                        // Don't specify configuration - Gradle's resolved config names differ from declaration names
-                        result = new RemoveDependency(
-                                e.getKey().getGroupId(), e.getKey().getArtifactId(), null, null, null)
-                                .getVisitor().visit(result, ctx);
+                        // Only from the configurations that declare it, so the buildscript classpath is left alone
+                        for (GradleDependencyConfiguration conf : gradle.getConfigurations()) {
+                            if (declaredIn(conf).contains(e.getKey())) {
+                                result = new RemoveDependency(
+                                        e.getKey().getGroupId(), e.getKey().getArtifactId(), null, conf.getName(), null)
+                                        .getVisitor().visit(result, ctx);
+                            }
+                        }
                     }
                 }
                 return result;
+            }
+
+            private Set<GroupArtifact> declaredIn(GradleDependencyConfiguration conf) {
+                Set<GroupArtifact> declared = new HashSet<>();
+                for (Dependency dependency : conf.getRequested()) {
+                    if (dependency.getGroupId() != null) {
+                        declared.add(new GroupArtifact(dependency.getGroupId(), dependency.getArtifactId()));
+                    }
+                }
+                return declared;
+            }
+
+            private boolean isRuntimeView(GradleDependencyConfiguration conf) {
+                String usage = conf.getAttributes() == null ? null : conf.getAttributes().get("org.gradle.usage");
+                if (usage != null) {
+                    return usage.contains("runtime");
+                }
+                // Such as the legacy `default` configuration, which carries the runtime classpath
+                String name = conf.getName().toLowerCase();
+                return !name.contains("api") && !name.contains("compile");
+            }
+
+            // Judged on the classpath a consumer of that export resolves, compile for `api` and runtime for `implementation`
+            private boolean isExportedByAnotherProvider(GroupArtifact ga, Set<GroupArtifact> exported, boolean runtimeView,
+                                                        GradleProject gradle) {
+                for (GradleDependencyConfiguration conf : gradle.getConfigurations()) {
+                    if (!conf.isCanBeResolved() || isRuntimeView(conf) != runtimeView) {
+                        continue;
+                    }
+                    for (ResolvedDependency provider : conf.getDirectResolved()) {
+                        GroupArtifact providerGa = new GroupArtifact(provider.getGroupId(), provider.getArtifactId());
+                        if (!providerGa.equals(ga) && exported.contains(providerGa) &&
+                                StringUtils.matchesGlob(provider.getGroupId(), groupId) &&
+                                StringUtils.matchesGlob(provider.getArtifactId(), artifactId) &&
+                                inTree(provider, ga.getGroupId(), ga.getArtifactId(), new HashSet<>())) {
+                            return true;
+                        }
+                    }
+                }
+                return false;
             }
 
             private boolean isRedundantInGradle(ResolvedDependency dep, List<ResolvedDependency> providers,

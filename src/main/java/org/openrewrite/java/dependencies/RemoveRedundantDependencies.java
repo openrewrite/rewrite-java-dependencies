@@ -350,11 +350,10 @@ public class RemoveRedundantDependencies extends ScanningRecipe<RemoveRedundantD
                 for (GradleDependencyConfiguration conf : gradle.getConfigurations()) {
                     requested.addAll(conf.getRequested());
                 }
-                Set<GroupArtifact> variants = declaredAsVariant(requested);
-                Set<GroupArtifact> dynamic = new HashSet<>();
+                Set<GroupArtifact> keep = declaredAsVariant(requested);
                 for (Dependency dependency : requested) {
                     if (isDynamic(dependency.getVersion())) {
-                        dynamic.add(new GroupArtifact(dependency.getGroupId(), dependency.getArtifactId()));
+                        keep.add(new GroupArtifact(dependency.getGroupId(), dependency.getArtifactId()));
                     }
                 }
 
@@ -377,8 +376,7 @@ public class RemoveRedundantDependencies extends ScanningRecipe<RemoveRedundantD
                     }
                     for (ResolvedDependency dep : directs) {
                         GroupArtifact ga = new GroupArtifact(dep.getGroupId(), dep.getArtifactId());
-                        boolean redundant = !dynamic.contains(ga) &&
-                                isRedundantInGradle(dep, providers, variants, pomTransitives);
+                        boolean redundant = isRedundantInGradle(dep, providers, keep, pomTransitives);
                         redundantEverywhere.merge(ga, redundant, Boolean::logicalAnd);
                     }
                 }
@@ -396,7 +394,7 @@ public class RemoveRedundantDependencies extends ScanningRecipe<RemoveRedundantD
                     boolean runtimeView = isRuntimeView(conf);
                     for (GroupArtifact ga : exported) {
                         redundantEverywhere.computeIfPresent(ga, (k, redundant) ->
-                                redundant && isExportedByAnotherProvider(ga, exported, runtimeView, gradle, variants, pomTransitives));
+                                redundant && isExportedByAnotherProvider(ga, exported, runtimeView, gradle, keep, pomTransitives));
                     }
                 }
 
@@ -440,7 +438,7 @@ public class RemoveRedundantDependencies extends ScanningRecipe<RemoveRedundantD
             }
 
             private boolean isRuntimeView(GradleDependencyConfiguration conf) {
-                String usage = conf.getAttributes() == null ? null : conf.getAttributes().get("org.gradle.usage");
+                String usage = conf.getAttributes().get("org.gradle.usage");
                 if (usage != null) {
                     return usage.contains("runtime");
                 }
@@ -451,7 +449,7 @@ public class RemoveRedundantDependencies extends ScanningRecipe<RemoveRedundantD
 
             // Judged on the classpath a consumer of that export resolves, compile for `api` and runtime for `implementation`
             private boolean isExportedByAnotherProvider(GroupArtifact ga, Set<GroupArtifact> exported, boolean runtimeView,
-                                                        GradleProject gradle, Set<GroupArtifact> variants,
+                                                        GradleProject gradle, Set<GroupArtifact> keep,
                                                         Set<TransitiveDependency> pomTransitives) {
                 for (GradleDependencyConfiguration conf : gradle.getConfigurations()) {
                     if (!conf.isCanBeResolved() || isRuntimeView(conf) != runtimeView) {
@@ -467,7 +465,7 @@ public class RemoveRedundantDependencies extends ScanningRecipe<RemoveRedundantD
                             exportedProviders.add(direct);
                         }
                     }
-                    if (declared != null && isRedundantInGradle(declared, exportedProviders, variants, pomTransitives)) {
+                    if (declared != null && isRedundantInGradle(declared, exportedProviders, keep, pomTransitives)) {
                         return true;
                     }
                 }
@@ -486,11 +484,11 @@ public class RemoveRedundantDependencies extends ScanningRecipe<RemoveRedundantD
             }
 
             private boolean isRedundantInGradle(ResolvedDependency dep, List<ResolvedDependency> providers,
-                                                Set<GroupArtifact> variants, Set<TransitiveDependency> pomTransitives) {
+                                                Set<GroupArtifact> keep, Set<TransitiveDependency> pomTransitives) {
                 // The declaration's own exclusions don't matter: Gradle only excludes a module when every path to it
                 // does, so while the provider also brings this dependency, those exclusions already have no effect
                 if (constrainsResolution(dep) ||
-                        variants.contains(new GroupArtifact(dep.getGroupId(), dep.getArtifactId()))) {
+                        keep.contains(new GroupArtifact(dep.getGroupId(), dep.getArtifactId()))) {
                     return false;
                 }
                 for (ResolvedDependency provider : providers) {

@@ -19,6 +19,7 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.Issue;
+import org.openrewrite.gradle.marker.GradleProject;
 import org.openrewrite.java.JavaParser;
 import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
@@ -112,6 +113,44 @@ class RemoveDependencyTest implements RewriteTest {
                   testImplementation("org.junit.vintage:junit-vintage-engine:5.6.2")
               }
               """
+          )
+        );
+    }
+
+    @Test
+    void updateMarkerWhenRemovedFromAppliedScript() {
+        rewriteRun(
+          spec -> spec.beforeRecipe(withToolingApi())
+            .recipe(new RemoveDependency("org.springframework.boot", "spring-boot*", null, null, null)),
+          buildGradle(
+            """
+              repositories {
+                  mavenCentral()
+              }
+              dependencies {
+                  implementation "org.springframework.boot:spring-boot-starter-web:2.7.0"
+                  testImplementation "org.junit.vintage:junit-vintage-engine:5.6.2"
+              }
+              """,
+            """
+              repositories {
+                  mavenCentral()
+              }
+              dependencies {
+                  testImplementation "org.junit.vintage:junit-vintage-engine:5.6.2"
+              }
+              """,
+            spec -> spec.path("dependencies.gradle")
+          ),
+          buildGradle(
+            """
+              plugins {
+                  id 'java'
+              }
+              apply from: 'dependencies.gradle'
+              """,
+            spec -> spec.afterRecipe(cu -> assertThat(cu.getMarkers().findFirst(GradleProject.class).orElseThrow()
+              .getConfiguration("implementation").getRequested()).isEmpty())
           )
         );
     }

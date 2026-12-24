@@ -204,8 +204,8 @@ class DependencyListTest implements RewriteTest {
         );
     }
 
-    @ParameterizedTest
     @EnumSource(DependencyList.Scope.class)
+    @ParameterizedTest
     void mavenModuleWithoutTheRequestedScope(DependencyList.Scope scope) {
         rewriteRun(
           spec -> spec.recipe(new DependencyList(scope, true, false))
@@ -249,8 +249,7 @@ class DependencyListTest implements RewriteTest {
     @Test
     void directDependencyAlsoBroughtInTransitively() {
         rewriteRun(
-          spec -> spec.recipe(new DependencyList(DependencyList.Scope.Compile, true, false))
-            .beforeRecipe(withToolingApi())
+          spec -> spec.beforeRecipe(withToolingApi())
             .dataTable(DependencyListReport.Row.class, rows -> {
                 assertThat(rows)
                   .filteredOn(it -> "jackson-core".equals(it.getDependencyArtifactId()))

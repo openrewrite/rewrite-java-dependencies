@@ -51,7 +51,7 @@ public class DependencyList extends Recipe {
 
     @Option(displayName = "Scope",
             description = "The scope of the dependencies to include in the report. " +
-                          "Defaults to `Compile`.",
+                    "Defaults to `Compile`.",
             valid = {"Compile", "Runtime", "TestRuntime"},
             required = false,
             example = "Compile")
@@ -60,14 +60,14 @@ public class DependencyList extends Recipe {
 
     @Option(displayName = "Include transitive dependencies",
             description = "Whether or not to include transitive dependencies in the report. " +
-                          "Defaults to `false`, which includes only direct dependencies.",
+                    "Defaults to `false`, which includes only direct dependencies.",
             required = false)
     boolean includeTransitive;
 
     @Option(displayName = "Validate dependencies are resolvable",
             description = "When enabled the recipe will attempt to download every dependency it encounters, reporting on any failures. " +
-                          "This can be useful for identifying dependencies that have become unavailable since an LST was produced. " +
-                          "Defaults to `false`.",
+                    "This can be useful for identifying dependencies that have become unavailable since an LST was produced. " +
+                    "Defaults to `false`.",
             required = false)
     boolean validateResolvable;
 
@@ -80,7 +80,7 @@ public class DependencyList extends Recipe {
     String displayName = "Dependency report";
 
     String description = "Emits a data table detailing all Gradle and Maven dependencies. " +
-               "This recipe makes no changes to any source file.";
+            "This recipe makes no changes to any source file.";
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {

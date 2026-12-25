@@ -66,7 +66,7 @@ public class DependencyListReport extends DataTable<DependencyListReport.Row> {
 
         @Column(displayName = "Direct dependency",
                 description = "When `true` the project directly depends on the dependency. When `false` the project " +
-                              "depends on the dependency transitively through at least one direct dependency.")
+                        "depends on the dependency transitively through at least one direct dependency.")
         boolean direct;
 
         @Column(displayName = "Resolution failure",

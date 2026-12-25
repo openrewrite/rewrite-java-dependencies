@@ -36,395 +36,395 @@ class RemoveExclusionTest implements RewriteTest {
     @Test
     void removeGradleExclusion() {
         rewriteRun(
-          //language=groovy
-          buildGradle(
-            """
-              dependencies {
-                  implementation('org.apache.httpcomponents:httpclient:4.5.13') {
-                      exclude group: 'commons-logging', module: 'commons-logging'
-                  }
-              }
-              """,
-            """
-              dependencies {
-                  implementation('org.apache.httpcomponents:httpclient:4.5.13')
-              }
-              """
-          )
+                //language=groovy
+                buildGradle(
+                        """
+                                dependencies {
+                                    implementation('org.apache.httpcomponents:httpclient:4.5.13') {
+                                        exclude group: 'commons-logging', module: 'commons-logging'
+                                    }
+                                }
+                                """,
+                        """
+                                dependencies {
+                                    implementation('org.apache.httpcomponents:httpclient:4.5.13')
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void removeGradleKotlinDslExclusion() {
         rewriteRun(
-          //language=kotlin
-          buildGradleKts(
-            """
-              dependencies {
-                  implementation("org.apache.httpcomponents:httpclient:4.5.13") {
-                      exclude(group = "commons-logging", module = "commons-logging")
-                  }
-              }
-              """,
-            """
-              dependencies {
-                  implementation("org.apache.httpcomponents:httpclient:4.5.13")
-              }
-              """
-          )
+                //language=kotlin
+                buildGradleKts(
+                        """
+                                dependencies {
+                                    implementation("org.apache.httpcomponents:httpclient:4.5.13") {
+                                        exclude(group = "commons-logging", module = "commons-logging")
+                                    }
+                                }
+                                """,
+                        """
+                                dependencies {
+                                    implementation("org.apache.httpcomponents:httpclient:4.5.13")
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void removeGradleConfigurationExclusion() {
         rewriteRun(
-          //language=groovy
-          buildGradle(
-            """
-              configurations.all {
-                  exclude group: 'commons-logging', module: 'commons-logging'
-                  exclude group: 'org.slf4j', module: 'slf4j-simple'
-              }
-              """,
-            """
-              configurations.all {
-                  exclude group: 'org.slf4j', module: 'slf4j-simple'
-              }
-              """
-          )
+                //language=groovy
+                buildGradle(
+                        """
+                                configurations.all {
+                                    exclude group: 'commons-logging', module: 'commons-logging'
+                                    exclude group: 'org.slf4j', module: 'slf4j-simple'
+                                }
+                                """,
+                        """
+                                configurations.all {
+                                    exclude group: 'org.slf4j', module: 'slf4j-simple'
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void removeMavenExclusion() {
         rewriteRun(
-          //language=xml
-          pomXml(
-            """
-              <project>
-                <modelVersion>4.0.0</modelVersion>
-                <groupId>com.example</groupId>
-                <artifactId>demo</artifactId>
-                <version>0.0.1-SNAPSHOT</version>
-                <dependencies>
-                  <dependency>
-                    <groupId>org.apache.httpcomponents</groupId>
-                    <artifactId>httpclient</artifactId>
-                    <version>4.5.13</version>
-                    <exclusions>
-                      <exclusion>
-                        <groupId>commons-logging</groupId>
-                        <artifactId>commons-logging</artifactId>
-                      </exclusion>
-                    </exclusions>
-                  </dependency>
-                </dependencies>
-              </project>
-              """,
-            """
-              <project>
-                <modelVersion>4.0.0</modelVersion>
-                <groupId>com.example</groupId>
-                <artifactId>demo</artifactId>
-                <version>0.0.1-SNAPSHOT</version>
-                <dependencies>
-                  <dependency>
-                    <groupId>org.apache.httpcomponents</groupId>
-                    <artifactId>httpclient</artifactId>
-                    <version>4.5.13</version>
-                  </dependency>
-                </dependencies>
-              </project>
-              """
-          )
+                //language=xml
+                pomXml(
+                        """
+                                <project>
+                                  <modelVersion>4.0.0</modelVersion>
+                                  <groupId>com.example</groupId>
+                                  <artifactId>demo</artifactId>
+                                  <version>0.0.1-SNAPSHOT</version>
+                                  <dependencies>
+                                    <dependency>
+                                      <groupId>org.apache.httpcomponents</groupId>
+                                      <artifactId>httpclient</artifactId>
+                                      <version>4.5.13</version>
+                                      <exclusions>
+                                        <exclusion>
+                                          <groupId>commons-logging</groupId>
+                                          <artifactId>commons-logging</artifactId>
+                                        </exclusion>
+                                      </exclusions>
+                                    </dependency>
+                                  </dependencies>
+                                </project>
+                                """,
+                        """
+                                <project>
+                                  <modelVersion>4.0.0</modelVersion>
+                                  <groupId>com.example</groupId>
+                                  <artifactId>demo</artifactId>
+                                  <version>0.0.1-SNAPSHOT</version>
+                                  <dependencies>
+                                    <dependency>
+                                      <groupId>org.apache.httpcomponents</groupId>
+                                      <artifactId>httpclient</artifactId>
+                                      <version>4.5.13</version>
+                                    </dependency>
+                                  </dependencies>
+                                </project>
+                                """
+                )
         );
     }
 
     @Test
     void keepOtherMavenExclusions() {
         rewriteRun(
-          //language=xml
-          pomXml(
-            """
-              <project>
-                <modelVersion>4.0.0</modelVersion>
-                <groupId>com.example</groupId>
-                <artifactId>demo</artifactId>
-                <version>0.0.1-SNAPSHOT</version>
-                <dependencyManagement>
-                  <dependencies>
-                    <dependency>
-                      <groupId>org.apache.httpcomponents</groupId>
-                      <artifactId>httpclient</artifactId>
-                      <version>4.5.13</version>
-                      <exclusions>
-                        <exclusion>
-                          <groupId>commons-logging</groupId>
-                          <artifactId>commons-logging</artifactId>
-                        </exclusion>
-                        <exclusion>
-                          <groupId>commons-codec</groupId>
-                          <artifactId>commons-codec</artifactId>
-                        </exclusion>
-                      </exclusions>
-                    </dependency>
-                  </dependencies>
-                </dependencyManagement>
-              </project>
-              """,
-            """
-              <project>
-                <modelVersion>4.0.0</modelVersion>
-                <groupId>com.example</groupId>
-                <artifactId>demo</artifactId>
-                <version>0.0.1-SNAPSHOT</version>
-                <dependencyManagement>
-                  <dependencies>
-                    <dependency>
-                      <groupId>org.apache.httpcomponents</groupId>
-                      <artifactId>httpclient</artifactId>
-                      <version>4.5.13</version>
-                      <exclusions>
-                        <exclusion>
-                          <groupId>commons-codec</groupId>
-                          <artifactId>commons-codec</artifactId>
-                        </exclusion>
-                      </exclusions>
-                    </dependency>
-                  </dependencies>
-                </dependencyManagement>
-              </project>
-              """
-          )
+                //language=xml
+                pomXml(
+                        """
+                                <project>
+                                  <modelVersion>4.0.0</modelVersion>
+                                  <groupId>com.example</groupId>
+                                  <artifactId>demo</artifactId>
+                                  <version>0.0.1-SNAPSHOT</version>
+                                  <dependencyManagement>
+                                    <dependencies>
+                                      <dependency>
+                                        <groupId>org.apache.httpcomponents</groupId>
+                                        <artifactId>httpclient</artifactId>
+                                        <version>4.5.13</version>
+                                        <exclusions>
+                                          <exclusion>
+                                            <groupId>commons-logging</groupId>
+                                            <artifactId>commons-logging</artifactId>
+                                          </exclusion>
+                                          <exclusion>
+                                            <groupId>commons-codec</groupId>
+                                            <artifactId>commons-codec</artifactId>
+                                          </exclusion>
+                                        </exclusions>
+                                      </dependency>
+                                    </dependencies>
+                                  </dependencyManagement>
+                                </project>
+                                """,
+                        """
+                                <project>
+                                  <modelVersion>4.0.0</modelVersion>
+                                  <groupId>com.example</groupId>
+                                  <artifactId>demo</artifactId>
+                                  <version>0.0.1-SNAPSHOT</version>
+                                  <dependencyManagement>
+                                    <dependencies>
+                                      <dependency>
+                                        <groupId>org.apache.httpcomponents</groupId>
+                                        <artifactId>httpclient</artifactId>
+                                        <version>4.5.13</version>
+                                        <exclusions>
+                                          <exclusion>
+                                            <groupId>commons-codec</groupId>
+                                            <artifactId>commons-codec</artifactId>
+                                          </exclusion>
+                                        </exclusions>
+                                      </dependency>
+                                    </dependencies>
+                                  </dependencyManagement>
+                                </project>
+                                """
+                )
         );
     }
 
     @Test
     void onlyArtifactId() {
         rewriteRun(
-          spec -> spec.recipe(new RemoveExclusion(null, "commons-logging")),
-          //language=groovy
-          buildGradle(
-            """
-              dependencies {
-                  implementation('org.apache.httpcomponents:httpclient:4.5.13') {
-                      exclude group: 'commons-logging', module: 'commons-logging'
-                  }
-              }
-              """,
-            """
-              dependencies {
-                  implementation('org.apache.httpcomponents:httpclient:4.5.13')
-              }
-              """
-          ),
-          //language=xml
-          pomXml(
-            """
-              <project>
-                <modelVersion>4.0.0</modelVersion>
-                <groupId>com.example</groupId>
-                <artifactId>demo</artifactId>
-                <version>0.0.1-SNAPSHOT</version>
-                <dependencies>
-                  <dependency>
-                    <groupId>org.apache.httpcomponents</groupId>
-                    <artifactId>httpclient</artifactId>
-                    <version>4.5.13</version>
-                    <exclusions>
-                      <exclusion>
-                        <groupId>commons-logging</groupId>
-                        <artifactId>commons-logging</artifactId>
-                      </exclusion>
-                    </exclusions>
-                  </dependency>
-                </dependencies>
-              </project>
-              """,
-            """
-              <project>
-                <modelVersion>4.0.0</modelVersion>
-                <groupId>com.example</groupId>
-                <artifactId>demo</artifactId>
-                <version>0.0.1-SNAPSHOT</version>
-                <dependencies>
-                  <dependency>
-                    <groupId>org.apache.httpcomponents</groupId>
-                    <artifactId>httpclient</artifactId>
-                    <version>4.5.13</version>
-                  </dependency>
-                </dependencies>
-              </project>
-              """
-          )
+                spec -> spec.recipe(new RemoveExclusion(null, "commons-logging")),
+                //language=groovy
+                buildGradle(
+                        """
+                                dependencies {
+                                    implementation('org.apache.httpcomponents:httpclient:4.5.13') {
+                                        exclude group: 'commons-logging', module: 'commons-logging'
+                                    }
+                                }
+                                """,
+                        """
+                                dependencies {
+                                    implementation('org.apache.httpcomponents:httpclient:4.5.13')
+                                }
+                                """
+                ),
+                //language=xml
+                pomXml(
+                        """
+                                <project>
+                                  <modelVersion>4.0.0</modelVersion>
+                                  <groupId>com.example</groupId>
+                                  <artifactId>demo</artifactId>
+                                  <version>0.0.1-SNAPSHOT</version>
+                                  <dependencies>
+                                    <dependency>
+                                      <groupId>org.apache.httpcomponents</groupId>
+                                      <artifactId>httpclient</artifactId>
+                                      <version>4.5.13</version>
+                                      <exclusions>
+                                        <exclusion>
+                                          <groupId>commons-logging</groupId>
+                                          <artifactId>commons-logging</artifactId>
+                                        </exclusion>
+                                      </exclusions>
+                                    </dependency>
+                                  </dependencies>
+                                </project>
+                                """,
+                        """
+                                <project>
+                                  <modelVersion>4.0.0</modelVersion>
+                                  <groupId>com.example</groupId>
+                                  <artifactId>demo</artifactId>
+                                  <version>0.0.1-SNAPSHOT</version>
+                                  <dependencies>
+                                    <dependency>
+                                      <groupId>org.apache.httpcomponents</groupId>
+                                      <artifactId>httpclient</artifactId>
+                                      <version>4.5.13</version>
+                                    </dependency>
+                                  </dependencies>
+                                </project>
+                                """
+                )
         );
     }
 
     @Test
     void onlyArtifactIdMatchesWildcardGroupExclusion() {
         rewriteRun(
-          spec -> spec.recipe(new RemoveExclusion(null, "commons-logging")),
-          //language=groovy
-          buildGradle(
-            """
-              dependencies {
-                  implementation('org.apache.httpcomponents:httpclient:4.5.13') {
-                      exclude module: 'commons-logging'
-                  }
-              }
-              """,
-            """
-              dependencies {
-                  implementation('org.apache.httpcomponents:httpclient:4.5.13')
-              }
-              """
-          ),
-          //language=xml
-          pomXml(
-            """
-              <project>
-                <modelVersion>4.0.0</modelVersion>
-                <groupId>com.example</groupId>
-                <artifactId>demo</artifactId>
-                <version>0.0.1-SNAPSHOT</version>
-                <dependencies>
-                  <dependency>
-                    <groupId>org.apache.httpcomponents</groupId>
-                    <artifactId>httpclient</artifactId>
-                    <version>4.5.13</version>
-                    <exclusions>
-                      <exclusion>
-                        <groupId>*</groupId>
-                        <artifactId>commons-logging</artifactId>
-                      </exclusion>
-                    </exclusions>
-                  </dependency>
-                </dependencies>
-              </project>
-              """,
-            """
-              <project>
-                <modelVersion>4.0.0</modelVersion>
-                <groupId>com.example</groupId>
-                <artifactId>demo</artifactId>
-                <version>0.0.1-SNAPSHOT</version>
-                <dependencies>
-                  <dependency>
-                    <groupId>org.apache.httpcomponents</groupId>
-                    <artifactId>httpclient</artifactId>
-                    <version>4.5.13</version>
-                  </dependency>
-                </dependencies>
-              </project>
-              """
-          )
+                spec -> spec.recipe(new RemoveExclusion(null, "commons-logging")),
+                //language=groovy
+                buildGradle(
+                        """
+                                dependencies {
+                                    implementation('org.apache.httpcomponents:httpclient:4.5.13') {
+                                        exclude module: 'commons-logging'
+                                    }
+                                }
+                                """,
+                        """
+                                dependencies {
+                                    implementation('org.apache.httpcomponents:httpclient:4.5.13')
+                                }
+                                """
+                ),
+                //language=xml
+                pomXml(
+                        """
+                                <project>
+                                  <modelVersion>4.0.0</modelVersion>
+                                  <groupId>com.example</groupId>
+                                  <artifactId>demo</artifactId>
+                                  <version>0.0.1-SNAPSHOT</version>
+                                  <dependencies>
+                                    <dependency>
+                                      <groupId>org.apache.httpcomponents</groupId>
+                                      <artifactId>httpclient</artifactId>
+                                      <version>4.5.13</version>
+                                      <exclusions>
+                                        <exclusion>
+                                          <groupId>*</groupId>
+                                          <artifactId>commons-logging</artifactId>
+                                        </exclusion>
+                                      </exclusions>
+                                    </dependency>
+                                  </dependencies>
+                                </project>
+                                """,
+                        """
+                                <project>
+                                  <modelVersion>4.0.0</modelVersion>
+                                  <groupId>com.example</groupId>
+                                  <artifactId>demo</artifactId>
+                                  <version>0.0.1-SNAPSHOT</version>
+                                  <dependencies>
+                                    <dependency>
+                                      <groupId>org.apache.httpcomponents</groupId>
+                                      <artifactId>httpclient</artifactId>
+                                      <version>4.5.13</version>
+                                    </dependency>
+                                  </dependencies>
+                                </project>
+                                """
+                )
         );
     }
 
     @Test
     void onlyArtifactIdMatchesSpecificGroupExclusion() {
         rewriteRun(
-          spec -> spec.recipe(new RemoveExclusion(null, "commons-logging")),
-          //language=xml
-          pomXml(
-            """
-              <project>
-                <modelVersion>4.0.0</modelVersion>
-                <groupId>com.example</groupId>
-                <artifactId>demo</artifactId>
-                <version>0.0.1-SNAPSHOT</version>
-                <dependencies>
-                  <dependency>
-                    <groupId>org.apache.httpcomponents</groupId>
-                    <artifactId>httpclient</artifactId>
-                    <version>4.5.13</version>
-                    <exclusions>
-                      <exclusion>
-                        <groupId>commons-logging</groupId>
-                        <artifactId>commons-logging</artifactId>
-                      </exclusion>
-                    </exclusions>
-                  </dependency>
-                </dependencies>
-              </project>
-              """,
-            """
-              <project>
-                <modelVersion>4.0.0</modelVersion>
-                <groupId>com.example</groupId>
-                <artifactId>demo</artifactId>
-                <version>0.0.1-SNAPSHOT</version>
-                <dependencies>
-                  <dependency>
-                    <groupId>org.apache.httpcomponents</groupId>
-                    <artifactId>httpclient</artifactId>
-                    <version>4.5.13</version>
-                  </dependency>
-                </dependencies>
-              </project>
-              """
-          )
+                spec -> spec.recipe(new RemoveExclusion(null, "commons-logging")),
+                //language=xml
+                pomXml(
+                        """
+                                <project>
+                                  <modelVersion>4.0.0</modelVersion>
+                                  <groupId>com.example</groupId>
+                                  <artifactId>demo</artifactId>
+                                  <version>0.0.1-SNAPSHOT</version>
+                                  <dependencies>
+                                    <dependency>
+                                      <groupId>org.apache.httpcomponents</groupId>
+                                      <artifactId>httpclient</artifactId>
+                                      <version>4.5.13</version>
+                                      <exclusions>
+                                        <exclusion>
+                                          <groupId>commons-logging</groupId>
+                                          <artifactId>commons-logging</artifactId>
+                                        </exclusion>
+                                      </exclusions>
+                                    </dependency>
+                                  </dependencies>
+                                </project>
+                                """,
+                        """
+                                <project>
+                                  <modelVersion>4.0.0</modelVersion>
+                                  <groupId>com.example</groupId>
+                                  <artifactId>demo</artifactId>
+                                  <version>0.0.1-SNAPSHOT</version>
+                                  <dependencies>
+                                    <dependency>
+                                      <groupId>org.apache.httpcomponents</groupId>
+                                      <artifactId>httpclient</artifactId>
+                                      <version>4.5.13</version>
+                                    </dependency>
+                                  </dependencies>
+                                </project>
+                                """
+                )
         );
     }
 
     @Test
     void onlyGroupId() {
         rewriteRun(
-          spec -> spec.recipe(new RemoveExclusion("commons-logging", null)),
-          //language=groovy
-          buildGradle(
-            """
-              dependencies {
-                  implementation('org.apache.httpcomponents:httpclient:4.5.13') {
-                      exclude group: 'commons-logging'
-                  }
-              }
-              """,
-            """
-              dependencies {
-                  implementation('org.apache.httpcomponents:httpclient:4.5.13')
-              }
-              """
-          ),
-          //language=xml
-          pomXml(
-            """
-              <project>
-                <modelVersion>4.0.0</modelVersion>
-                <groupId>com.example</groupId>
-                <artifactId>demo</artifactId>
-                <version>0.0.1-SNAPSHOT</version>
-                <dependencies>
-                  <dependency>
-                    <groupId>org.apache.httpcomponents</groupId>
-                    <artifactId>httpclient</artifactId>
-                    <version>4.5.13</version>
-                    <exclusions>
-                      <exclusion>
-                        <groupId>commons-logging</groupId>
-                        <artifactId>*</artifactId>
-                      </exclusion>
-                    </exclusions>
-                  </dependency>
-                </dependencies>
-              </project>
-              """,
-            """
-              <project>
-                <modelVersion>4.0.0</modelVersion>
-                <groupId>com.example</groupId>
-                <artifactId>demo</artifactId>
-                <version>0.0.1-SNAPSHOT</version>
-                <dependencies>
-                  <dependency>
-                    <groupId>org.apache.httpcomponents</groupId>
-                    <artifactId>httpclient</artifactId>
-                    <version>4.5.13</version>
-                  </dependency>
-                </dependencies>
-              </project>
-              """
-          )
+                spec -> spec.recipe(new RemoveExclusion("commons-logging", null)),
+                //language=groovy
+                buildGradle(
+                        """
+                                dependencies {
+                                    implementation('org.apache.httpcomponents:httpclient:4.5.13') {
+                                        exclude group: 'commons-logging'
+                                    }
+                                }
+                                """,
+                        """
+                                dependencies {
+                                    implementation('org.apache.httpcomponents:httpclient:4.5.13')
+                                }
+                                """
+                ),
+                //language=xml
+                pomXml(
+                        """
+                                <project>
+                                  <modelVersion>4.0.0</modelVersion>
+                                  <groupId>com.example</groupId>
+                                  <artifactId>demo</artifactId>
+                                  <version>0.0.1-SNAPSHOT</version>
+                                  <dependencies>
+                                    <dependency>
+                                      <groupId>org.apache.httpcomponents</groupId>
+                                      <artifactId>httpclient</artifactId>
+                                      <version>4.5.13</version>
+                                      <exclusions>
+                                        <exclusion>
+                                          <groupId>commons-logging</groupId>
+                                          <artifactId>*</artifactId>
+                                        </exclusion>
+                                      </exclusions>
+                                    </dependency>
+                                  </dependencies>
+                                </project>
+                                """,
+                        """
+                                <project>
+                                  <modelVersion>4.0.0</modelVersion>
+                                  <groupId>com.example</groupId>
+                                  <artifactId>demo</artifactId>
+                                  <version>0.0.1-SNAPSHOT</version>
+                                  <dependencies>
+                                    <dependency>
+                                      <groupId>org.apache.httpcomponents</groupId>
+                                      <artifactId>httpclient</artifactId>
+                                      <version>4.5.13</version>
+                                    </dependency>
+                                  </dependencies>
+                                </project>
+                                """
+                )
         );
     }
 

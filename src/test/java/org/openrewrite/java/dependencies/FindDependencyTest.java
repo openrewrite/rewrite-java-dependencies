@@ -41,109 +41,109 @@ class FindDependencyTest implements RewriteTest {
     @Test
     void findMavenDependency() {
         rewriteRun(
-          //language=xml
-          pomXml(
-            """
-              <project>
-                <groupId>com.mycompany.app</groupId>
-                <artifactId>my-app</artifactId>
-                <version>1</version>
-                <dependencies>
-                  <dependency>
-                    <groupId>org.openrewrite</groupId>
-                    <artifactId>rewrite-core</artifactId>
-                    <version>8.0.0</version>
-                  </dependency>
-                </dependencies>
-              </project>
-              """,
-            """
-              <project>
-                <groupId>com.mycompany.app</groupId>
-                <artifactId>my-app</artifactId>
-                <version>1</version>
-                <dependencies>
-                  <!--~~>--><dependency>
-                    <groupId>org.openrewrite</groupId>
-                    <artifactId>rewrite-core</artifactId>
-                    <version>8.0.0</version>
-                  </dependency>
-                </dependencies>
-              </project>
-              """
-          )
+                //language=xml
+                pomXml(
+                        """
+                                <project>
+                                  <groupId>com.mycompany.app</groupId>
+                                  <artifactId>my-app</artifactId>
+                                  <version>1</version>
+                                  <dependencies>
+                                    <dependency>
+                                      <groupId>org.openrewrite</groupId>
+                                      <artifactId>rewrite-core</artifactId>
+                                      <version>8.0.0</version>
+                                    </dependency>
+                                  </dependencies>
+                                </project>
+                                """,
+                        """
+                                <project>
+                                  <groupId>com.mycompany.app</groupId>
+                                  <artifactId>my-app</artifactId>
+                                  <version>1</version>
+                                  <dependencies>
+                                    <!--~~>--><dependency>
+                                      <groupId>org.openrewrite</groupId>
+                                      <artifactId>rewrite-core</artifactId>
+                                      <version>8.0.0</version>
+                                    </dependency>
+                                  </dependencies>
+                                </project>
+                                """
+                )
         );
     }
 
     @Test
     void findGradleDependency() {
         rewriteRun(
-          spec -> spec.beforeRecipe(withToolingApi()),
-          //language=groovy
-          buildGradle(
-            """
-              plugins {
-                  id 'java-library'
-              }
+                spec -> spec.beforeRecipe(withToolingApi()),
+                //language=groovy
+                buildGradle(
+                        """
+                                plugins {
+                                    id 'java-library'
+                                }
 
-              repositories {
-                  mavenCentral()
-              }
+                                repositories {
+                                    mavenCentral()
+                                }
 
-              dependencies {
-                  api "org.openrewrite:rewrite-core:8.0.0"
-              }
-              """,
-            """
-              plugins {
-                  id 'java-library'
-              }
+                                dependencies {
+                                    api "org.openrewrite:rewrite-core:8.0.0"
+                                }
+                                """,
+                        """
+                                plugins {
+                                    id 'java-library'
+                                }
 
-              repositories {
-                  mavenCentral()
-              }
+                                repositories {
+                                    mavenCentral()
+                                }
 
-              dependencies {
-                  /*~~>*/api "org.openrewrite:rewrite-core:8.0.0"
-              }
-              """
-          )
+                                dependencies {
+                                    /*~~>*/api "org.openrewrite:rewrite-core:8.0.0"
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void findGradleKotlinDslDependency() {
         rewriteRun(
-          spec -> spec.beforeRecipe(withToolingApi()),
-          //language=kotlin
-          buildGradleKts(
-            """
-              plugins {
-                  `java-library`
-              }
+                spec -> spec.beforeRecipe(withToolingApi()),
+                //language=kotlin
+                buildGradleKts(
+                        """
+                                plugins {
+                                    `java-library`
+                                }
 
-              repositories {
-                  mavenCentral()
-              }
+                                repositories {
+                                    mavenCentral()
+                                }
 
-              dependencies {
-                  api("org.openrewrite:rewrite-core:8.0.0")
-              }
-              """,
-            """
-              plugins {
-                  `java-library`
-              }
+                                dependencies {
+                                    api("org.openrewrite:rewrite-core:8.0.0")
+                                }
+                                """,
+                        """
+                                plugins {
+                                    `java-library`
+                                }
 
-              repositories {
-                  mavenCentral()
-              }
+                                repositories {
+                                    mavenCentral()
+                                }
 
-              dependencies {
-                  /*~~>*/api("org.openrewrite:rewrite-core:8.0.0")
-              }
-              """
-          )
+                                dependencies {
+                                    /*~~>*/api("org.openrewrite:rewrite-core:8.0.0")
+                                }
+                                """
+                )
         );
     }
 
@@ -152,46 +152,46 @@ class FindDependencyTest implements RewriteTest {
         @Test
         void findMavenDependencyDoesNotFindWrongVersion() {
             rewriteRun(
-              //language=xml
-              pomXml(
-                """
-                  <project>
-                    <groupId>com.mycompany.app</groupId>
-                    <artifactId>my-app</artifactId>
-                    <version>1</version>
-                    <dependencies>
-                      <dependency>
-                        <groupId>org.openrewrite</groupId>
-                        <artifactId>rewrite-core</artifactId>
-                        <version>8.1.0</version>
-                      </dependency>
-                    </dependencies>
-                  </project>
-                  """
-              )
+                    //language=xml
+                    pomXml(
+                            """
+                                    <project>
+                                      <groupId>com.mycompany.app</groupId>
+                                      <artifactId>my-app</artifactId>
+                                      <version>1</version>
+                                      <dependencies>
+                                        <dependency>
+                                          <groupId>org.openrewrite</groupId>
+                                          <artifactId>rewrite-core</artifactId>
+                                          <version>8.1.0</version>
+                                        </dependency>
+                                      </dependencies>
+                                    </project>
+                                    """
+                    )
             );
         }
 
         @Test
         void findGradleDependencyDoesntFindWrongVersion() {
             rewriteRun(
-              spec -> spec.beforeRecipe(withToolingApi()),
-              //language=groovy
-              buildGradle(
-                """
-                  plugins {
-                      id 'java-library'
-                  }
+                    spec -> spec.beforeRecipe(withToolingApi()),
+                    //language=groovy
+                    buildGradle(
+                            """
+                                    plugins {
+                                        id 'java-library'
+                                    }
 
-                  repositories {
-                      mavenCentral()
-                  }
+                                    repositories {
+                                        mavenCentral()
+                                    }
 
-                  dependencies {
-                      api "org.openrewrite:rewrite-core:8.1.0"
-                  }
-                  """
-              )
+                                    dependencies {
+                                        api "org.openrewrite:rewrite-core:8.1.0"
+                                    }
+                                    """
+                    )
             );
         }
     }
@@ -199,8 +199,8 @@ class FindDependencyTest implements RewriteTest {
     @Test
     void declaresDependenciesDeclaredDataTable() {
         assertThat(new FindDependency("org.openrewrite", "rewrite-core", null, null, null).getDataTableDescriptors())
-          .extracting(DataTableDescriptor::getName)
-          .contains(DependenciesDeclared.class.getName());
+                .extracting(DataTableDescriptor::getName)
+                .contains(DependenciesDeclared.class.getName());
     }
 
     @Test

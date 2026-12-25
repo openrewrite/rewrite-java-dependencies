@@ -47,7 +47,7 @@ public class FindDependency extends Recipe {
 
     @Option(displayName = "Version pattern",
             description = "Allows version selection to be extended beyond the original Node Semver semantics. " +
-                          "So for example, setting `version` to \"25-29\" can be paired with a metadata pattern of \"-jre\" to select Guava 29.0-jre.",
+                    "So for example, setting `version` to \"25-29\" can be paired with a metadata pattern of \"-jre\" to select Guava 29.0-jre.",
             example = "-jre",
             required = false)
     @Nullable
@@ -63,8 +63,8 @@ public class FindDependency extends Recipe {
     String displayName = "Find Gradle or Maven dependencies";
 
     String description = "Finds direct dependencies declared in Gradle and Maven build files. " +
-               "This does *not* search transitive dependencies. " +
-               "To detect both direct and transitive dependencies use `org.openrewrite.java.dependencies.DependencyInsight`.";
+            "This does *not* search transitive dependencies. " +
+            "To detect both direct and transitive dependencies use `org.openrewrite.java.dependencies.DependencyInsight`.";
 
     @Override
     public String getInstanceNameSuffix() {

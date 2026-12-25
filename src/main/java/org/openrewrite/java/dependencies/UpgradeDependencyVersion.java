@@ -48,16 +48,16 @@ public class UpgradeDependencyVersion extends ScanningRecipe<UpgradeDependencyVe
 
     @Option(displayName = "New version",
             description = "An exact version number or node-style semver selector used to select the version number. " +
-                          "You can also use `latest.release` for the latest available release version, " +
-                          "`latest.integration` to include pre-release and snapshot versions, and `latest.patch` for patch updates " +
-                          "if the current version is a valid semantic version. For more details, you can look at the documentation " +
-                          "page of [version selectors](https://docs.openrewrite.org/reference/dependency-version-selectors).",
+                    "You can also use `latest.release` for the latest available release version, " +
+                    "`latest.integration` to include pre-release and snapshot versions, and `latest.patch` for patch updates " +
+                    "if the current version is a valid semantic version. For more details, you can look at the documentation " +
+                    "page of [version selectors](https://docs.openrewrite.org/reference/dependency-version-selectors).",
             example = "29.x")
     private final String newVersion;
 
     @Option(displayName = "Version pattern",
             description = "Allows version selection to be extended beyond the original Node Semver semantics. So for example, " +
-                          "setting `newVersion` to \"25-29\" can be paired with a metadata pattern of \"-jre\" to select Guava 29.0-jre.",
+                    "setting `newVersion` to \"25-29\" can be paired with a metadata pattern of \"-jre\" to select Guava 29.0-jre.",
             example = "-jre",
             required = false)
     @Nullable
@@ -65,15 +65,15 @@ public class UpgradeDependencyVersion extends ScanningRecipe<UpgradeDependencyVe
 
     @Option(displayName = "Override managed version",
             description = "For Maven only, this flag can be set to explicitly override a managed " +
-                          "dependency's version. The default for this flag is `false`.",
+                    "dependency's version. The default for this flag is `false`.",
             required = false)
     @Nullable
     private final Boolean overrideManagedVersion;
 
     @Option(displayName = "Retain versions",
             description = "For Maven only, accepts a list of GAVs. For each GAV, if it is a project direct dependency, and it is removed " +
-                          "from dependency management after the changes from this recipe, then it will be retained with an explicit version. " +
-                          "The version can be omitted from the GAV to use the old value from dependency management.",
+                    "from dependency management after the changes from this recipe, then it will be retained with an explicit version. " +
+                    "The version can be omitted from the GAV to use the old value from dependency management.",
             example = "com.jcraft:jsch",
             required = false)
     @Nullable

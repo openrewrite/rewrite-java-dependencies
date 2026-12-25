@@ -66,9 +66,9 @@ public class RelocatedDependencyCheck extends ScanningRecipe<RelocatedDependency
 
     @Option(displayName = "Change dependencies",
             description = "Whether to change dependencies and Maven plugins to their relocated groupId and artifactId. " +
-                          "A declaration is only changed when the relocated artifact publishes the version in use, " +
-                          "so that the build resolves the same code under its new coordinates. " +
-                          "Otherwise it is marked, as are `<parent>` and `<extension>` declarations.",
+                    "A declaration is only changed when the relocated artifact publishes the version in use, " +
+                    "so that the build resolves the same code under its new coordinates. " +
+                    "Otherwise it is marked, as are `<parent>` and `<extension>` declarations.",
             required = false)
     @Nullable
     Boolean changeDependencies;
@@ -76,12 +76,12 @@ public class RelocatedDependencyCheck extends ScanningRecipe<RelocatedDependency
     String displayName = "Find relocated dependencies";
 
     String description = "Find Maven and Gradle dependencies, version catalog entries, Maven plugins, parents and extensions " +
-               "that have relocated to a new `groupId` or `artifactId`. " +
-               "Relocation information comes from the [oga-maven-plugin](https://github.com/jonathanlermitage/oga-maven-plugin/) " +
-               "maintained by Jonathan Lermitage, Filipe Roque and others.\n\n" +
-               "This recipe makes no changes to any source file by default. Add `changeDependencies=true` to change dependencies " +
-               "whose relocated artifact publishes the same version, " +
-               "but note that you might need to run additional recipes to update imports and adopt other breaking changes.";
+            "that have relocated to a new `groupId` or `artifactId`. " +
+            "Relocation information comes from the [oga-maven-plugin](https://github.com/jonathanlermitage/oga-maven-plugin/) " +
+            "maintained by Jonathan Lermitage, Filipe Roque and others.\n\n" +
+            "This recipe makes no changes to any source file by default. Add `changeDependencies=true` to change dependencies " +
+            "whose relocated artifact publishes the same version, " +
+            "but note that you might need to run additional recipes to update imports and adopt other breaking changes.";
 
     @Value
     public static class Accumulator {
@@ -347,7 +347,7 @@ public class RelocatedDependencyCheck extends ScanningRecipe<RelocatedDependency
             SourceFile s = (SourceFile) tree;
             TreeVisitor<?, ExecutionContext> visitor = isGradleBuildFile(s) ? gradleVisitor() :
                     isVersionCatalog(s) ? versionCatalogVisitor() :
-                    mavenVisitor();
+                            mavenVisitor();
             if (!visitor.isAcceptable(s, ctx)) {
                 return s;
             }

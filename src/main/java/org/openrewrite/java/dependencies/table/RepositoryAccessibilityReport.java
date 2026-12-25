@@ -39,12 +39,12 @@ public class RepositoryAccessibilityReport extends DataTable<RepositoryAccessibi
 
         @Column(displayName = "Ping exception type",
                 description = "Empty if the repository responded to a ping. Otherwise, the type of exception encountered " +
-                              "when attempting to access the repository.")
+                        "when attempting to access the repository.")
         String pingExceptionType;
 
         @Column(displayName = "Ping error message",
                 description = "Empty if the repository was accessible. Otherwise, the error message encountered when " +
-                              "attempting to access the repository.")
+                        "attempting to access the repository.")
         @Nullable
         String pingExceptionMessage;
 
@@ -55,12 +55,12 @@ public class RepositoryAccessibilityReport extends DataTable<RepositoryAccessibi
 
         @Column(displayName = "Dependency resolution exception type",
                 description = "Empty if ping failed, or if the repository successfully downloaded the specified dependency. Otherwise, the type of exception encountered " +
-                              "when downloading the dependency.")
+                        "when downloading the dependency.")
         String dependencyResolveExceptionType;
 
         @Column(displayName = "Dependency resolution error message",
                 description = "Empty if ping failed, or if the repository successfully downloaded the specified dependency. Otherwise, the error message encountered " +
-                              "when downloading the dependency.")
+                        "when downloading the dependency.")
         @Nullable
         String dependencyResolveExceptionMessage;
     }

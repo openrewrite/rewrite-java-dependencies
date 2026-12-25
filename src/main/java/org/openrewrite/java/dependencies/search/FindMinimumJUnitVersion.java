@@ -46,7 +46,7 @@ public class FindMinimumJUnitVersion extends Recipe {
 
     @Option(displayName = "Version",
             description = "Only report modules whose minimum JUnit major version is the provided version. " +
-                          "If a module uses several JUnit major versions, the lowest one is its minimum version.",
+                    "If a module uses several JUnit major versions, the lowest one is its minimum version.",
             example = "4",
             valid = {"4", "5", "6"},
             required = false)
@@ -56,14 +56,14 @@ public class FindMinimumJUnitVersion extends Recipe {
     String displayName = "Find minimum JUnit version";
 
     String description = "Finds the minimum version of JUnit used by each module, " +
-               "looking at `junit:junit` for JUnit 4 and `org.junit.jupiter:junit-jupiter-api` for JUnit 5 and 6. " +
-               "If a module uses several JUnit major versions, the lowest one is reported.\n" +
-               "If a `minimumVersion` is provided, the recipe only reports modules for which " +
-               "that is the minimum JUnit major version.\n" +
-               "For example: if the `minimumVersion` is 4, and a module has JUnit 4.12 and JUnit 5.7, " +
-               "the recipe will report JUnit 4.12. If a module has only JUnit 5.7, the recipe will not report it.\n" +
-               "Another example: if the `minimumVersion` is 5, and a module has JUnit 4.12 and JUnit 5.7, " +
-               "the recipe will not report it.";
+            "looking at `junit:junit` for JUnit 4 and `org.junit.jupiter:junit-jupiter-api` for JUnit 5 and 6. " +
+            "If a module uses several JUnit major versions, the lowest one is reported.\n" +
+            "If a `minimumVersion` is provided, the recipe only reports modules for which " +
+            "that is the minimum JUnit major version.\n" +
+            "For example: if the `minimumVersion` is 4, and a module has JUnit 4.12 and JUnit 5.7, " +
+            "the recipe will report JUnit 4.12. If a module has only JUnit 5.7, the recipe will not report it.\n" +
+            "Another example: if the `minimumVersion` is 5, and a module has JUnit 4.12 and JUnit 5.7, " +
+            "the recipe will not report it.";
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
@@ -106,7 +106,7 @@ public class FindMinimumJUnitVersion extends Recipe {
             for (ResolvedDependency dep : dependencies) {
                 GroupArtifact ga = new GroupArtifact(dep.getGroupId(), dep.getArtifactId());
                 if ((JUNIT_4.equals(ga) || JUNIT_JUPITER_API.equals(ga)) &&
-                    (minimum == null || OLDEST_FIRST.compare(dep.getGav(), minimum) < 0)) {
+                        (minimum == null || OLDEST_FIRST.compare(dep.getGav(), minimum) < 0)) {
                     minimum = dep.getGav();
                 }
             }

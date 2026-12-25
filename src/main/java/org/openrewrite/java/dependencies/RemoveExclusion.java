@@ -25,7 +25,7 @@ import org.openrewrite.*;
 public class RemoveExclusion extends Recipe {
     @Option(displayName = "Group ID",
             description = "The group of the excluded dependency. If omitted (or `*`), exclusions of the artifact from any group are removed. " +
-                          "Partial wildcards are not supported.",
+                    "Partial wildcards are not supported.",
             example = "org.springframework.boot",
             required = false)
     @Nullable
@@ -33,7 +33,7 @@ public class RemoveExclusion extends Recipe {
 
     @Option(displayName = "Artifact ID",
             description = "The artifact of the excluded dependency. If omitted (or `*`), exclusions of any artifact in the group are removed, " +
-                          "including those of the whole group. Partial wildcards are not supported.",
+                    "including those of the whole group. Partial wildcards are not supported.",
             example = "spring-boot-starter-tomcat",
             required = false)
     @Nullable
@@ -42,8 +42,8 @@ public class RemoveExclusion extends Recipe {
     String displayName = "Remove a Gradle or Maven dependency exclusion";
 
     String description = "Remove exclusions of the specified dependency, the inverse of `ExcludeDependency`. " +
-                         "For a Gradle project, removes `exclude` declarations from dependency and configuration closures in `build.gradle` or `build.gradle.kts`. " +
-                         "For a Maven project, removes the `<exclusion>` from dependencies and managed dependencies in the `pom.xml`.";
+            "For a Gradle project, removes `exclude` declarations from dependency and configuration closures in `build.gradle` or `build.gradle.kts`. " +
+            "For a Maven project, removes the `<exclusion>` from dependencies and managed dependencies in the `pom.xml`.";
 
     @Override
     public String getInstanceNameSuffix() {

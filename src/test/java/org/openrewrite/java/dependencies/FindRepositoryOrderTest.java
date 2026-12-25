@@ -37,127 +37,127 @@ class FindRepositoryOrderTest implements RewriteTest {
     @Test
     void findMavenRepositoryOrder() {
         rewriteRun(
-          //language=xml
-          pomXml(
-            """
-              <project>
-                <groupId>com.mycompany.app</groupId>
-                <artifactId>my-app</artifactId>
-                <version>1</version>
-                <repositories>
-                  <repository>
-                    <id>myRepo</id>
-                    <url>https://myrepo.maven.com/repo</url>
-                  </repository>
-                </repositories>
-              </project>
-              """,
-            """
-              <!--~~(https://myrepo.maven.com/repo)~~>--><project>
-                <groupId>com.mycompany.app</groupId>
-                <artifactId>my-app</artifactId>
-                <version>1</version>
-                <repositories>
-                  <repository>
-                    <id>myRepo</id>
-                    <url>https://myrepo.maven.com/repo</url>
-                  </repository>
-                </repositories>
-              </project>
-              """
-          )
+                //language=xml
+                pomXml(
+                        """
+                                <project>
+                                  <groupId>com.mycompany.app</groupId>
+                                  <artifactId>my-app</artifactId>
+                                  <version>1</version>
+                                  <repositories>
+                                    <repository>
+                                      <id>myRepo</id>
+                                      <url>https://myrepo.maven.com/repo</url>
+                                    </repository>
+                                  </repositories>
+                                </project>
+                                """,
+                        """
+                                <!--~~(https://myrepo.maven.com/repo)~~>--><project>
+                                  <groupId>com.mycompany.app</groupId>
+                                  <artifactId>my-app</artifactId>
+                                  <version>1</version>
+                                  <repositories>
+                                    <repository>
+                                      <id>myRepo</id>
+                                      <url>https://myrepo.maven.com/repo</url>
+                                    </repository>
+                                  </repositories>
+                                </project>
+                                """
+                )
         );
     }
 
     @Test
     void findGradleRepositoryOrder() {
         rewriteRun(
-          spec -> spec.beforeRecipe(withToolingApi()),
-          //language=groovy
-          buildGradle(
-            """
-              plugins {
-                  id 'java'
-              }
+                spec -> spec.beforeRecipe(withToolingApi()),
+                //language=groovy
+                buildGradle(
+                        """
+                                plugins {
+                                    id 'java'
+                                }
 
-              repositories {
-                  maven { url 'https://repo.spring.io/milestone' }
-              }
-              """,
-            """
-              /*~~(https://repo.spring.io/milestone)~~>*/plugins {
-                  id 'java'
-              }
+                                repositories {
+                                    maven { url 'https://repo.spring.io/milestone' }
+                                }
+                                """,
+                        """
+                                /*~~(https://repo.spring.io/milestone)~~>*/plugins {
+                                    id 'java'
+                                }
 
-              repositories {
-                  maven { url 'https://repo.spring.io/milestone' }
-              }
-              """
-          )
+                                repositories {
+                                    maven { url 'https://repo.spring.io/milestone' }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void producesDataTableForBothBuildSystems() {
         rewriteRun(
-          spec -> spec
-            .beforeRecipe(withToolingApi())
-            .dataTable(MavenRepositoryOrder.Row.class, rows ->
-              assertThat(rows).anySatisfy(row ->
-                assertThat(row.getUri()).isEqualTo("https://myrepo.maven.com/repo")
-              ).anySatisfy(row ->
-                assertThat(row.getUri()).isEqualTo("https://repo.spring.io/milestone")
-              )),
-          //language=xml
-          pomXml(
-            """
-              <project>
-                <groupId>com.mycompany.app</groupId>
-                <artifactId>my-app</artifactId>
-                <version>1</version>
-                <repositories>
-                  <repository>
-                    <id>myRepo</id>
-                    <url>https://myrepo.maven.com/repo</url>
-                  </repository>
-                </repositories>
-              </project>
-              """,
-            """
-              <!--~~(https://myrepo.maven.com/repo)~~>--><project>
-                <groupId>com.mycompany.app</groupId>
-                <artifactId>my-app</artifactId>
-                <version>1</version>
-                <repositories>
-                  <repository>
-                    <id>myRepo</id>
-                    <url>https://myrepo.maven.com/repo</url>
-                  </repository>
-                </repositories>
-              </project>
-              """
-          ),
-          //language=groovy
-          buildGradle(
-            """
-              plugins {
-                  id 'java'
-              }
+                spec -> spec
+                        .beforeRecipe(withToolingApi())
+                        .dataTable(MavenRepositoryOrder.Row.class, rows ->
+                                assertThat(rows).anySatisfy(row ->
+                                        assertThat(row.getUri()).isEqualTo("https://myrepo.maven.com/repo")
+                                ).anySatisfy(row ->
+                                        assertThat(row.getUri()).isEqualTo("https://repo.spring.io/milestone")
+                                )),
+                //language=xml
+                pomXml(
+                        """
+                                <project>
+                                  <groupId>com.mycompany.app</groupId>
+                                  <artifactId>my-app</artifactId>
+                                  <version>1</version>
+                                  <repositories>
+                                    <repository>
+                                      <id>myRepo</id>
+                                      <url>https://myrepo.maven.com/repo</url>
+                                    </repository>
+                                  </repositories>
+                                </project>
+                                """,
+                        """
+                                <!--~~(https://myrepo.maven.com/repo)~~>--><project>
+                                  <groupId>com.mycompany.app</groupId>
+                                  <artifactId>my-app</artifactId>
+                                  <version>1</version>
+                                  <repositories>
+                                    <repository>
+                                      <id>myRepo</id>
+                                      <url>https://myrepo.maven.com/repo</url>
+                                    </repository>
+                                  </repositories>
+                                </project>
+                                """
+                ),
+                //language=groovy
+                buildGradle(
+                        """
+                                plugins {
+                                    id 'java'
+                                }
 
-              repositories {
-                  maven { url 'https://repo.spring.io/milestone' }
-              }
-              """,
-            """
-              /*~~(https://repo.spring.io/milestone)~~>*/plugins {
-                  id 'java'
-              }
+                                repositories {
+                                    maven { url 'https://repo.spring.io/milestone' }
+                                }
+                                """,
+                        """
+                                /*~~(https://repo.spring.io/milestone)~~>*/plugins {
+                                    id 'java'
+                                }
 
-              repositories {
-                  maven { url 'https://repo.spring.io/milestone' }
-              }
-              """
-          )
+                                repositories {
+                                    maven { url 'https://repo.spring.io/milestone' }
+                                }
+                                """
+                )
         );
     }
 }

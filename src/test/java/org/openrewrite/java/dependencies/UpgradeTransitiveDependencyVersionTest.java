@@ -32,125 +32,125 @@ class UpgradeTransitiveDependencyVersionTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new UpgradeTransitiveDependencyVersion(
-          "com.fasterxml.jackson.core", "jackson-core", "2.12.5", null, null, null, null, null, null, null, null));
+                "com.fasterxml.jackson.core", "jackson-core", "2.12.5", null, null, null, null, null, null, null, null));
     }
 
     @DocumentExample
     @Test
     void maven() {
         rewriteRun(
-          //language=xml
-          pomXml(
-            """
-              <project>
-                  <groupId>com.mycompany.app</groupId>
-                  <artifactId>my-app</artifactId>
-                  <version>1</version>
-                  <dependencies>
-                      <dependency>
-                          <groupId>com.fasterxml.jackson.core</groupId>
-                          <artifactId>jackson-databind</artifactId>
-                          <version>2.12.0</version>
-                      </dependency>
-                  </dependencies>
-              </project>
-              """,
-            """
-              <project>
-                  <groupId>com.mycompany.app</groupId>
-                  <artifactId>my-app</artifactId>
-                  <version>1</version>
-                  <dependencyManagement>
-                      <dependencies>
-                          <dependency>
-                              <groupId>com.fasterxml.jackson.core</groupId>
-                              <artifactId>jackson-core</artifactId>
-                              <version>2.12.5</version>
-                          </dependency>
-                      </dependencies>
-                  </dependencyManagement>
-                  <dependencies>
-                      <dependency>
-                          <groupId>com.fasterxml.jackson.core</groupId>
-                          <artifactId>jackson-databind</artifactId>
-                          <version>2.12.0</version>
-                      </dependency>
-                  </dependencies>
-              </project>
-              """
-          )
+                //language=xml
+                pomXml(
+                        """
+                                <project>
+                                    <groupId>com.mycompany.app</groupId>
+                                    <artifactId>my-app</artifactId>
+                                    <version>1</version>
+                                    <dependencies>
+                                        <dependency>
+                                            <groupId>com.fasterxml.jackson.core</groupId>
+                                            <artifactId>jackson-databind</artifactId>
+                                            <version>2.12.0</version>
+                                        </dependency>
+                                    </dependencies>
+                                </project>
+                                """,
+                        """
+                                <project>
+                                    <groupId>com.mycompany.app</groupId>
+                                    <artifactId>my-app</artifactId>
+                                    <version>1</version>
+                                    <dependencyManagement>
+                                        <dependencies>
+                                            <dependency>
+                                                <groupId>com.fasterxml.jackson.core</groupId>
+                                                <artifactId>jackson-core</artifactId>
+                                                <version>2.12.5</version>
+                                            </dependency>
+                                        </dependencies>
+                                    </dependencyManagement>
+                                    <dependencies>
+                                        <dependency>
+                                            <groupId>com.fasterxml.jackson.core</groupId>
+                                            <artifactId>jackson-databind</artifactId>
+                                            <version>2.12.0</version>
+                                        </dependency>
+                                    </dependencies>
+                                </project>
+                                """
+                )
         );
     }
 
     @Test
     void gradle() {
         rewriteRun(
-          spec -> spec.beforeRecipe(withToolingApi()),
-          //language=groovy
-          buildGradle(
-            """
-              plugins {
-                  id 'java'
-              }
-              repositories {
-                  mavenCentral()
-              }
-              dependencies {
-                  implementation 'com.fasterxml.jackson.core:jackson-databind:2.12.0'
-              }
-              """,
-            """
-              plugins {
-                  id 'java'
-              }
-              repositories {
-                  mavenCentral()
-              }
-              dependencies {
-                  constraints {
-                      implementation('com.fasterxml.jackson.core:jackson-core:2.12.5')
-                  }
+                spec -> spec.beforeRecipe(withToolingApi()),
+                //language=groovy
+                buildGradle(
+                        """
+                                plugins {
+                                    id 'java'
+                                }
+                                repositories {
+                                    mavenCentral()
+                                }
+                                dependencies {
+                                    implementation 'com.fasterxml.jackson.core:jackson-databind:2.12.0'
+                                }
+                                """,
+                        """
+                                plugins {
+                                    id 'java'
+                                }
+                                repositories {
+                                    mavenCentral()
+                                }
+                                dependencies {
+                                    constraints {
+                                        implementation('com.fasterxml.jackson.core:jackson-core:2.12.5')
+                                    }
 
-                  implementation 'com.fasterxml.jackson.core:jackson-databind:2.12.0'
-              }
-              """
-          )
+                                    implementation 'com.fasterxml.jackson.core:jackson-databind:2.12.0'
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void leavesDirectDependencyUnchanged() {
         rewriteRun(
-          //language=xml
-          pomXml(
-            """
-              <project>
-                  <groupId>com.mycompany.app</groupId>
-                  <artifactId>my-app</artifactId>
-                  <version>1</version>
-                  <dependencies>
-                      <dependency>
-                          <groupId>com.fasterxml.jackson.core</groupId>
-                          <artifactId>jackson-core</artifactId>
-                          <version>2.12.0</version>
-                      </dependency>
-                  </dependencies>
-              </project>
-              """
-          )
+                //language=xml
+                pomXml(
+                        """
+                                <project>
+                                    <groupId>com.mycompany.app</groupId>
+                                    <artifactId>my-app</artifactId>
+                                    <version>1</version>
+                                    <dependencies>
+                                        <dependency>
+                                            <groupId>com.fasterxml.jackson.core</groupId>
+                                            <artifactId>jackson-core</artifactId>
+                                            <version>2.12.0</version>
+                                        </dependency>
+                                    </dependencies>
+                                </project>
+                                """
+                )
         );
     }
 
     private static UpgradeTransitiveDependencyVersion upgradeLog4jBom() {
         return new UpgradeTransitiveDependencyVersion("org.apache.logging.log4j", "log4j-bom", "2.24.x",
-          null, null, null, null, null, null, null, null);
+                null, null, null, null, null, null, null, null);
     }
 
     @Test
     void declaresMavenMetadataFailuresDataTable() {
         assertThat(upgradeLog4jBom().getDataTableDescriptors())
-          .extracting(DataTableDescriptor::getName)
-          .contains(MavenMetadataFailures.class.getName());
+                .extracting(DataTableDescriptor::getName)
+                .contains(MavenMetadataFailures.class.getName());
     }
 
     @Test
@@ -168,12 +168,12 @@ class UpgradeTransitiveDependencyVersionTest implements RewriteTest {
     @Test
     void invalidVersionIsInvalid() {
         assertThat(new UpgradeTransitiveDependencyVersion("junit", "junit", "latest.bogus", null, null, null, null, null, null, null, null)
-          .validate().isValid()).isFalse();
+                .validate().isValid()).isFalse();
     }
 
     @Test
     void missingVersionIsInvalid() {
         assertThat(new UpgradeTransitiveDependencyVersion("junit", "junit", null, null, null, null, null, null, null, null, null)
-          .validate().isValid()).isFalse();
+                .validate().isValid()).isFalse();
     }
 }

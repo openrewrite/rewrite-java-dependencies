@@ -52,20 +52,20 @@ public class DependencyResolutionDiagnostic extends ScanningRecipe<DependencyRes
     String displayName = "Dependency resolution diagnostic";
 
     String description = "Recipes which manipulate dependencies must be able to successfully access the artifact repositories " +
-               "and resolve dependencies from them. This recipe produces two data tables used to understand the state " +
-               "of dependency resolution.\n\n" +
-               "The Repository accessibility report lists all the artifact repositories known to the project and whether " +
-               "they respond to network access. The network access is attempted while the recipe is run and so is " +
-               "representative of current conditions.\n\n" +
-               "The Gradle dependency configuration errors lists all the dependency configurations that failed to " +
-               "resolve one or more dependencies when the project was parsed. This is representative of conditions at " +
-               "the time the LST was parsed.";
+            "and resolve dependencies from them. This recipe produces two data tables used to understand the state " +
+            "of dependency resolution.\n\n" +
+            "The Repository accessibility report lists all the artifact repositories known to the project and whether " +
+            "they respond to network access. The network access is attempted while the recipe is run and so is " +
+            "representative of current conditions.\n\n" +
+            "The Gradle dependency configuration errors lists all the dependency configurations that failed to " +
+            "resolve one or more dependencies when the project was parsed. This is representative of conditions at " +
+            "the time the LST was parsed.";
 
     @Option(displayName = "Group ID",
             description = "The group ID of a dependency to attempt to download from the repository. " +
-                          "Default value is \"" + DEFAULT_GROUP_ID + "\". " +
-                          "If this dependency is not found in the repository the error will be noted in the report. " +
-                          "There is no need to specify an alternate value for this parameter unless the repository is known not to contain jackson-core.",
+                    "Default value is \"" + DEFAULT_GROUP_ID + "\". " +
+                    "If this dependency is not found in the repository the error will be noted in the report. " +
+                    "There is no need to specify an alternate value for this parameter unless the repository is known not to contain jackson-core.",
             example = DEFAULT_GROUP_ID,
             required = false)
     @Nullable
@@ -73,9 +73,9 @@ public class DependencyResolutionDiagnostic extends ScanningRecipe<DependencyRes
 
     @Option(displayName = "Artifact ID",
             description = "The artifact ID of a dependency to attempt to download from the repository. " +
-                          "Default value is \"" + DEFAULT_ARTIFACT_ID + "\". " +
-                          "If this dependency is not found in the repository the error will be noted in the report. " +
-                          "There is no need to specify an alternate value for this parameter unless the repository is known not to contain jackson-core.",
+                    "Default value is \"" + DEFAULT_ARTIFACT_ID + "\". " +
+                    "If this dependency is not found in the repository the error will be noted in the report. " +
+                    "There is no need to specify an alternate value for this parameter unless the repository is known not to contain jackson-core.",
             example = DEFAULT_ARTIFACT_ID,
             required = false)
     @Nullable
@@ -83,9 +83,9 @@ public class DependencyResolutionDiagnostic extends ScanningRecipe<DependencyRes
 
     @Option(displayName = "Version",
             description = "The version of a dependency to attempt to download from the repository. " +
-                          "Default value is \"" + DEFAULT_VERSION + "\". " +
-                          "If this dependency is not found in the repository the error will be noted in the report. " +
-                          "There is no need to specify an alternate value for this parameter unless the repository is known not to contain jackson-core.",
+                    "Default value is \"" + DEFAULT_VERSION + "\". " +
+                    "If this dependency is not found in the repository the error will be noted in the report. " +
+                    "There is no need to specify an alternate value for this parameter unless the repository is known not to contain jackson-core.",
             example = DEFAULT_VERSION,
             required = false)
     @Nullable

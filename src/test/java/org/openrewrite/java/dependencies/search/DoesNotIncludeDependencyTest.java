@@ -30,122 +30,122 @@ class DoesNotIncludeDependencyTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .beforeRecipe(withToolingApi())
-          .recipe(new DoesNotIncludeDependency("org.springframework", "spring-beans", null, false, "compile", "compileClasspath"));
+                .beforeRecipe(withToolingApi())
+                .recipe(new DoesNotIncludeDependency("org.springframework", "spring-beans", null, false, "compile", "compileClasspath"));
     }
 
     @DocumentExample
     @Test
     void whenDoesNotIncludeDependencyInCorrectScopeOrConfigurationMarks() {
         rewriteRun(
-          //language=xml
-          pomXml(
-            """
-              <project>
-                <groupId>com.example</groupId>
-                <artifactId>foo</artifactId>
-                <version>1.0.0</version>
-                <dependencies>
-                  <dependency>
-                    <groupId>org.springframework</groupId>
-                    <artifactId>spring-beans</artifactId>
-                    <version>6.0.0</version>
-                    <scope>test</scope>
-                  </dependency>
-                </dependencies>
-              </project>
-              """,
-            """
-              <!--~~>--><project>
-                <groupId>com.example</groupId>
-                <artifactId>foo</artifactId>
-                <version>1.0.0</version>
-                <dependencies>
-                  <dependency>
-                    <groupId>org.springframework</groupId>
-                    <artifactId>spring-beans</artifactId>
-                    <version>6.0.0</version>
-                    <scope>test</scope>
-                  </dependency>
-                </dependencies>
-              </project>
-              """
-          ),
-          //language=groovy
-          buildGradle(
-            """
-              plugins {
-                id 'java-library'
-              }
-              repositories {
-                mavenCentral()
-              }
-              dependencies {
-                testImplementation 'org.springframework:spring-beans:6.0.0'
-              }
-              """,
-            """
-              /*~~>*/plugins {
-                id 'java-library'
-              }
-              repositories {
-                mavenCentral()
-              }
-              dependencies {
-                testImplementation 'org.springframework:spring-beans:6.0.0'
-              }
-              """
-          )
+                //language=xml
+                pomXml(
+                        """
+                                <project>
+                                  <groupId>com.example</groupId>
+                                  <artifactId>foo</artifactId>
+                                  <version>1.0.0</version>
+                                  <dependencies>
+                                    <dependency>
+                                      <groupId>org.springframework</groupId>
+                                      <artifactId>spring-beans</artifactId>
+                                      <version>6.0.0</version>
+                                      <scope>test</scope>
+                                    </dependency>
+                                  </dependencies>
+                                </project>
+                                """,
+                        """
+                                <!--~~>--><project>
+                                  <groupId>com.example</groupId>
+                                  <artifactId>foo</artifactId>
+                                  <version>1.0.0</version>
+                                  <dependencies>
+                                    <dependency>
+                                      <groupId>org.springframework</groupId>
+                                      <artifactId>spring-beans</artifactId>
+                                      <version>6.0.0</version>
+                                      <scope>test</scope>
+                                    </dependency>
+                                  </dependencies>
+                                </project>
+                                """
+                ),
+                //language=groovy
+                buildGradle(
+                        """
+                                plugins {
+                                  id 'java-library'
+                                }
+                                repositories {
+                                  mavenCentral()
+                                }
+                                dependencies {
+                                  testImplementation 'org.springframework:spring-beans:6.0.0'
+                                }
+                                """,
+                        """
+                                /*~~>*/plugins {
+                                  id 'java-library'
+                                }
+                                repositories {
+                                  mavenCentral()
+                                }
+                                dependencies {
+                                  testImplementation 'org.springframework:spring-beans:6.0.0'
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void whenIncludesDependencyInCorrectScopeOrConfigurationDoesNotMark() {
         rewriteRun(
-          //language=xml
-          pomXml(
-            """
-              <project>
-                <groupId>com.example</groupId>
-                <artifactId>foo</artifactId>
-                <version>1.0.0</version>
-                <dependencies>
-                  <dependency>
-                    <groupId>org.springframework</groupId>
-                    <artifactId>spring-beans</artifactId>
-                    <version>6.0.0</version>
-                    <scope>compile</scope>
-                  </dependency>
-                </dependencies>
-              </project>
-              """
-          ),
-          //language=groovy
-          buildGradle(
-            """
-              plugins {
-                id 'java-library'
-              }
-              repositories {
-                mavenCentral()
-              }
-              dependencies {
-                implementation 'org.springframework:spring-beans:6.0.0'
-              }
-              """
-          )
+                //language=xml
+                pomXml(
+                        """
+                                <project>
+                                  <groupId>com.example</groupId>
+                                  <artifactId>foo</artifactId>
+                                  <version>1.0.0</version>
+                                  <dependencies>
+                                    <dependency>
+                                      <groupId>org.springframework</groupId>
+                                      <artifactId>spring-beans</artifactId>
+                                      <version>6.0.0</version>
+                                      <scope>compile</scope>
+                                    </dependency>
+                                  </dependencies>
+                                </project>
+                                """
+                ),
+                //language=groovy
+                buildGradle(
+                        """
+                                plugins {
+                                  id 'java-library'
+                                }
+                                repositories {
+                                  mavenCentral()
+                                }
+                                dependencies {
+                                  implementation 'org.springframework:spring-beans:6.0.0'
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void whenInapplicableFileTypeDoesNotMark() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              class SomeClass {}
-              """
-          )
+                //language=java
+                java(
+                        """
+                                class SomeClass {}
+                                """
+                )
         );
     }
 

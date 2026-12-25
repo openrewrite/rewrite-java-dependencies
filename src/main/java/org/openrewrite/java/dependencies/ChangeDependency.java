@@ -68,7 +68,7 @@ public class ChangeDependency extends ScanningRecipe<ChangeDependency.Accumulato
 
     @Option(displayName = "Version pattern",
             description = "Allows version selection to be extended beyond the original Node Semver semantics. So for example, " +
-                          "setting `newVersion` to \"25-29\" can be paired with a metadata pattern of \"-jre\" to select Guava 29.0-jre.",
+                    "setting `newVersion` to \"25-29\" can be paired with a metadata pattern of \"-jre\" to select Guava 29.0-jre.",
             example = "-jre",
             required = false)
     @Nullable
@@ -76,9 +76,9 @@ public class ChangeDependency extends ScanningRecipe<ChangeDependency.Accumulato
 
     @Option(displayName = "Override managed version",
             description = "Explicitly set the version on the new dependency, even when its version is managed. " +
-                          "For Maven, this applies when the new dependency has a managed version. " +
-                          "For Gradle, this applies when the old dependency has no declared version, regardless of whether the new dependency is managed. " +
-                          "The default for this flag is `false`.",
+                    "For Maven, this applies when the new dependency has a managed version. " +
+                    "For Gradle, this applies when the old dependency has no declared version, regardless of whether the new dependency is managed. " +
+                    "The default for this flag is `false`.",
             required = false)
     @Nullable
     private final Boolean overrideManagedVersion;
@@ -96,16 +96,16 @@ public class ChangeDependency extends ScanningRecipe<ChangeDependency.Accumulato
     private final Boolean changePluginDependencies;
 
     public ChangeDependency(String oldGroupId, String oldArtifactId, @Nullable String newGroupId, @Nullable String newArtifactId,
-                            @Nullable String newVersion, @Nullable String versionPattern, @Nullable Boolean overrideManagedVersion,
-                            @Nullable Boolean changeManagedDependency) {
+            @Nullable String newVersion, @Nullable String versionPattern, @Nullable Boolean overrideManagedVersion,
+            @Nullable Boolean changeManagedDependency) {
         this(oldGroupId, oldArtifactId, newGroupId, newArtifactId, newVersion, versionPattern,
                 overrideManagedVersion, changeManagedDependency, null);
     }
 
     @JsonCreator
     public ChangeDependency(String oldGroupId, String oldArtifactId, @Nullable String newGroupId, @Nullable String newArtifactId,
-                            @Nullable String newVersion, @Nullable String versionPattern, @Nullable Boolean overrideManagedVersion,
-                            @Nullable Boolean changeManagedDependency, @Nullable Boolean changePluginDependencies) {
+            @Nullable String newVersion, @Nullable String versionPattern, @Nullable Boolean overrideManagedVersion,
+            @Nullable Boolean changeManagedDependency, @Nullable Boolean changePluginDependencies) {
         this.oldGroupId = oldGroupId;
         this.oldArtifactId = oldArtifactId;
         this.newGroupId = newGroupId;

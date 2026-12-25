@@ -63,7 +63,7 @@ public class RemoveDependency extends ScanningRecipe<RemoveDependency.Accumulato
 
     @Option(displayName = "Maven scope",
             description = "For Maven only, only remove dependencies if they are in this scope. If `runtime`, this will " +
-                          "also remove dependencies in the `compile` scope because `compile` dependencies are part of the runtime dependency set.",
+                    "also remove dependencies in the `compile` scope because `compile` dependencies are part of the runtime dependency set.",
             valid = {"compile", "test", "runtime", "provided"},
             example = "compile",
             required = false)
@@ -73,7 +73,7 @@ public class RemoveDependency extends ScanningRecipe<RemoveDependency.Accumulato
     String displayName = "Remove a Gradle or Maven dependency";
 
     String description = "For a Gradle project, removes a single dependency from the `dependencies` section of the `build.gradle` or `build.gradle.kts`.\n" +
-               "For a Maven project, removes a single dependency from the `<dependencies>` section of the `pom.xml`.";
+            "For a Maven project, removes a single dependency from the `<dependencies>` section of the `pom.xml`.";
 
     @Override
     public String getInstanceNameSuffix() {

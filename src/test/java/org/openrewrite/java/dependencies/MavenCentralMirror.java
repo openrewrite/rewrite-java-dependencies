@@ -36,24 +36,24 @@ public final class MavenCentralMirror {
             return new MavenSettings(null, null, null, null, null, null);
         }
         return MavenSettings.parse(new Parser.Input(Path.of("settings.xml"), () -> new ByteArrayInputStream(
-          //language=xml
-          """
-            <settings>
-                <servers>
-                    <server>
-                        <id>central-mirror</id>
-                        <username>${env.MAVEN_CENTRAL_MIRROR_USERNAME}</username>
-                        <password>${env.MAVEN_CENTRAL_MIRROR_PASSWORD}</password>
-                    </server>
-                </servers>
-                <mirrors>
-                    <mirror>
-                        <id>central-mirror</id>
-                        <mirrorOf>central</mirrorOf>
-                        <url>${env.MAVEN_CENTRAL_MIRROR_URL}</url>
-                    </mirror>
-                </mirrors>
-            </settings>
-            """.getBytes())), ctx);
+                //language=xml
+                """
+                        <settings>
+                            <servers>
+                                <server>
+                                    <id>central-mirror</id>
+                                    <username>${env.MAVEN_CENTRAL_MIRROR_USERNAME}</username>
+                                    <password>${env.MAVEN_CENTRAL_MIRROR_PASSWORD}</password>
+                                </server>
+                            </servers>
+                            <mirrors>
+                                <mirror>
+                                    <id>central-mirror</id>
+                                    <mirrorOf>central</mirrorOf>
+                                    <url>${env.MAVEN_CENTRAL_MIRROR_URL}</url>
+                                </mirror>
+                            </mirrors>
+                        </settings>
+                        """.getBytes())), ctx);
     }
 }

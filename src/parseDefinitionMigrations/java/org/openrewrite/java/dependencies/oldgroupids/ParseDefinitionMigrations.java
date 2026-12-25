@@ -89,7 +89,7 @@ public class ParseDefinitionMigrations {
                         .orElse(candidates.get(0)));
             } else {
                 System.err.println("Skipping " + entry.getKey() + ", which has conflicting relocations " +
-                                   String.join(", ", targets));
+                        String.join(", ", targets));
             }
         }
 
@@ -98,7 +98,7 @@ public class ParseDefinitionMigrations {
     }
 
     private static void addMigration(Map<String, List<Migration>> migrationsByOldGav, String oldGav, String newGav,
-                                     @Nullable String context, String source) {
+            @Nullable String context, String source) {
         if (!isCoordinate(oldGav) || !isCoordinate(newGav)) {
             System.err.println("Skipping " + oldGav + ", whose relocation \"" + newGav + "\" is not a coordinate");
             return;

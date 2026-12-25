@@ -44,50 +44,50 @@ class AddDependencyTest implements RewriteTest {
 
     @Language("java")
     private final String usingGuavaIntMath = """
-          import com.google.common.math.IntMath;
-          public class A {
-              boolean getMap() {
-                  return IntMath.isPrime(5);
-              }
-          }
-      """;
+                import com.google.common.math.IntMath;
+                public class A {
+                    boolean getMap() {
+                        return IntMath.isPrime(5);
+                    }
+                }
+            """;
 
     @DocumentExample
     @Test
     void addMavenDependencyWithOnlyIfUsingTestScope() {
         rewriteRun(
-          spec -> spec
-            .recipe(addDependency("com.google.guava:guava:29.0-jre", "com.google.common.math.IntMath", "test")),
-          mavenProject("project",
-            srcTestJava(
-              java(usingGuavaIntMath)
-            ),
-            //language=xml
-            pomXml(
-              """
-                <project>
-                    <groupId>com.mycompany.app</groupId>
-                    <artifactId>my-app</artifactId>
-                    <version>1</version>
-                </project>
-                """,
-              """
-                <project>
-                    <groupId>com.mycompany.app</groupId>
-                    <artifactId>my-app</artifactId>
-                    <version>1</version>
-                    <dependencies>
-                        <dependency>
-                            <groupId>com.google.guava</groupId>
-                            <artifactId>guava</artifactId>
-                            <version>29.0-jre</version>
-                            <scope>test</scope>
-                        </dependency>
-                    </dependencies>
-                </project>
-                """
-            )
-          )
+                spec -> spec
+                        .recipe(addDependency("com.google.guava:guava:29.0-jre", "com.google.common.math.IntMath", "test")),
+                mavenProject("project",
+                        srcTestJava(
+                                java(usingGuavaIntMath)
+                        ),
+                        //language=xml
+                        pomXml(
+                                """
+                                        <project>
+                                            <groupId>com.mycompany.app</groupId>
+                                            <artifactId>my-app</artifactId>
+                                            <version>1</version>
+                                        </project>
+                                        """,
+                                """
+                                        <project>
+                                            <groupId>com.mycompany.app</groupId>
+                                            <artifactId>my-app</artifactId>
+                                            <version>1</version>
+                                            <dependencies>
+                                                <dependency>
+                                                    <groupId>com.google.guava</groupId>
+                                                    <artifactId>guava</artifactId>
+                                                    <version>29.0-jre</version>
+                                                    <scope>test</scope>
+                                                </dependency>
+                                            </dependencies>
+                                        </project>
+                                        """
+                        )
+                )
         );
     }
 
@@ -95,82 +95,82 @@ class AddDependencyTest implements RewriteTest {
     @ValueSource(strings = {"com.google.common.math.*", "com.google.common.math.IntMath"})
     void addGradleDependencyWithOnlyIfUsingTestScope(String onlyIfUsing) {
         rewriteRun(
-          spec -> spec.beforeRecipe(withToolingApi()).recipe(addDependency("com.google.guava:guava:29.0-jre", onlyIfUsing, null)),
-          mavenProject("project",
-            srcTestJava(
-              java(usingGuavaIntMath)
-            ),
-            //language=groovy
-            buildGradle(
-              """
-                plugins {
-                    id "java-library"
-                }
+                spec -> spec.beforeRecipe(withToolingApi()).recipe(addDependency("com.google.guava:guava:29.0-jre", onlyIfUsing, null)),
+                mavenProject("project",
+                        srcTestJava(
+                                java(usingGuavaIntMath)
+                        ),
+                        //language=groovy
+                        buildGradle(
+                                """
+                                        plugins {
+                                            id "java-library"
+                                        }
 
-                repositories {
-                    mavenCentral()
-                }
-                """,
-              """
-                plugins {
-                    id "java-library"
-                }
+                                        repositories {
+                                            mavenCentral()
+                                        }
+                                        """,
+                                """
+                                        plugins {
+                                            id "java-library"
+                                        }
 
-                repositories {
-                    mavenCentral()
-                }
+                                        repositories {
+                                            mavenCentral()
+                                        }
 
-                dependencies {
-                    testImplementation "com.google.guava:guava:29.0-jre"
-                }
-                """
-            )
-          )
+                                        dependencies {
+                                            testImplementation "com.google.guava:guava:29.0-jre"
+                                        }
+                                        """
+                        )
+                )
         );
     }
 
     @Test
     void addGradleKotlinDslDependency() {
         rewriteRun(
-          spec -> spec.beforeRecipe(withToolingApi()).recipe(addDependency("com.google.guava:guava:29.0-jre", "com.google.common.math.IntMath", null)),
-          mavenProject("project",
-            srcTestJava(
-              java(usingGuavaIntMath)
-            ),
-            //language=kotlin
-            buildGradleKts(
-              """
-                plugins {
-                    `java-library`
-                }
+                spec -> spec.beforeRecipe(withToolingApi()).recipe(addDependency("com.google.guava:guava:29.0-jre", "com.google.common.math.IntMath", null)),
+                mavenProject("project",
+                        srcTestJava(
+                                java(usingGuavaIntMath)
+                        ),
+                        //language=kotlin
+                        buildGradleKts(
+                                """
+                                        plugins {
+                                            `java-library`
+                                        }
 
-                repositories {
-                    mavenCentral()
-                }
-                """,
-              """
-                plugins {
-                    `java-library`
-                }
+                                        repositories {
+                                            mavenCentral()
+                                        }
+                                        """,
+                                """
+                                        plugins {
+                                            `java-library`
+                                        }
 
-                repositories {
-                    mavenCentral()
-                }
+                                        repositories {
+                                            mavenCentral()
+                                        }
 
-                dependencies {
-                    testImplementation("com.google.guava:guava:29.0-jre")
-                }
-                """
-            )
-          )
+                                        dependencies {
+                                            testImplementation("com.google.guava:guava:29.0-jre")
+                                        }
+                                        """
+                        )
+                )
         );
     }
 
     @Test
     void declaresMavenMetadataFailuresDataTable() {
         assertThat(addDependency("com.google.guava:guava:29.0-jre", "com.google.common.math.IntMath", null).getDataTableDescriptors())
-          .extracting(DataTableDescriptor::getName)
-          .contains(MavenMetadataFailures.class.getName());
+                .extracting(DataTableDescriptor::getName)
+                .contains(MavenMetadataFailures.class.getName());
     }
 
     @Test
@@ -195,26 +195,26 @@ class AddDependencyTest implements RewriteTest {
     private AddDependency addDependency(String gav, String onlyIfUsing, @Nullable String scope) {
         String[] gavParts = gav.split(":");
         return new AddDependency(
-          gavParts[0],
-          gavParts[1],
-          gavParts.length < 3 ? null : gavParts[2],
-          null,
-          onlyIfUsing,
-          gavParts.length < 4 ? null : gavParts[3],
-          null,
-          null,
-          null,
-          scope,
-          null,
-          null,
-          null,
-          null
+                gavParts[0],
+                gavParts[1],
+                gavParts.length < 3 ? null : gavParts[2],
+                null,
+                onlyIfUsing,
+                gavParts.length < 4 ? null : gavParts[3],
+                null,
+                null,
+                null,
+                scope,
+                null,
+                null,
+                null,
+                null
         );
     }
 
     @Test
     void invalidVersionIsInvalid() {
         assertThat(new AddDependency("junit", "junit", "latest.bogus", null, null, null, null, null, null, null, null, null, null, null)
-          .validate().isValid()).isFalse();
+                .validate().isValid()).isFalse();
     }
 }

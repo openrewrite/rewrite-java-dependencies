@@ -25,19 +25,19 @@ import org.openrewrite.*;
 public class ExcludeDependency extends Recipe {
     @Option(displayName = "Group ID",
             description = "The first part of a dependency coordinate `com.google.guava:guava:VERSION`. " +
-                          "Use `*` to exclude the artifact from every group. Partial wildcards are not supported.",
+                    "Use `*` to exclude the artifact from every group. Partial wildcards are not supported.",
             example = "commons-logging")
     String groupId;
 
     @Option(displayName = "Artifact ID",
             description = "The second part of a dependency coordinate `com.google.guava:guava:VERSION`. " +
-                          "Use `*` to exclude every artifact in the group. Partial wildcards are not supported.",
+                    "Use `*` to exclude every artifact in the group. Partial wildcards are not supported.",
             example = "commons-logging")
     String artifactId;
 
     @Option(displayName = "Gradle configuration",
             description = "For Gradle only, only direct dependency declarations in this configuration are considered. " +
-                          "If omitted, declarations in every configuration are considered.",
+                    "If omitted, declarations in every configuration are considered.",
             example = "implementation",
             required = false)
     @Nullable
@@ -54,8 +54,8 @@ public class ExcludeDependency extends Recipe {
     String displayName = "Exclude a Gradle or Maven dependency";
 
     String description = "Exclude the specified dependency from any direct dependency that transitively includes it. " +
-                         "For a Gradle project, adds an `exclude` to the declaration's closure in `build.gradle` or `build.gradle.kts`. " +
-                         "For a Maven project, adds an `<exclusion>` to the dependency in the `pom.xml`.";
+            "For a Gradle project, adds an `exclude` to the declaration's closure in `build.gradle` or `build.gradle.kts`. " +
+            "For a Maven project, adds an `<exclusion>` to the dependency in the `pom.xml`.";
 
     @Override
     public String getInstanceNameSuffix() {

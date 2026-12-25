@@ -59,13 +59,13 @@ public class RemoveRedundantDependencies extends ScanningRecipe<RemoveRedundantD
     }
 
     String description = "Remove explicit dependencies that are already provided transitively by a specified dependency. " +
-                "This recipe downloads and resolves the parent dependency's POM to determine its true transitive " +
-                "dependencies, allowing it to detect redundancies even when both dependencies are explicitly declared. " +
-                "A direct dependency is only removed when the transitive one provides it at the exact same scope and " +
-                "with the same declared exclusions, so that removing it does not change the effective classpath. " +
-                "Declarations that constrain resolution through a version range or dynamic version, such as a Gradle " +
-                "`version { strictly ... }` block, are never removed, and neither are declarations with a classifier " +
-                "or a type other than `jar`.";
+            "This recipe downloads and resolves the parent dependency's POM to determine its true transitive " +
+            "dependencies, allowing it to detect redundancies even when both dependencies are explicitly declared. " +
+            "A direct dependency is only removed when the transitive one provides it at the exact same scope and " +
+            "with the same declared exclusions, so that removing it does not change the effective classpath. " +
+            "Declarations that constrain resolution through a version range or dynamic version, such as a Gradle " +
+            "`version { strictly ... }` block, are never removed, and neither are declarations with a classifier " +
+            "or a type other than `jar`.";
 
     @Value
     public static class Accumulator {
@@ -214,7 +214,7 @@ public class RemoveRedundantDependencies extends ScanningRecipe<RemoveRedundantD
             }
 
             private void collectAllDependencies(ResolvedDependency dep, Set<TransitiveDependency> transitives,
-                                                Set<String> visited, GroupArtifact providedBy, boolean viaRuntime) {
+                    Set<String> visited, GroupArtifact providedBy, boolean viaRuntime) {
                 boolean runtimeOnly = viaRuntime || "runtime".equals(dep.getRequested().getScope());
                 // Tracked per path kind, so that a compile path to an entry already reached at runtime is still seen
                 if (visited.add(dep.getGav() + (runtimeOnly ? "/runtime" : "/compile"))) {
@@ -379,7 +379,7 @@ public class RemoveRedundantDependencies extends ScanningRecipe<RemoveRedundantD
             }
 
             private boolean isRedundantInGradle(ResolvedDependency dep, List<ResolvedDependency> providers,
-                                                Set<GroupArtifact> variants, Set<TransitiveDependency> pomTransitives) {
+                    Set<GroupArtifact> variants, Set<TransitiveDependency> pomTransitives) {
                 // The declaration's own exclusions don't matter: Gradle only excludes a module when every path to it
                 // does, so while the provider also brings this dependency, those exclusions already have no effect
                 if (constrainsResolution(dep) ||
@@ -465,7 +465,7 @@ public class RemoveRedundantDependencies extends ScanningRecipe<RemoveRedundantD
             }
 
             private boolean isRedundant(ResolvedDependency dep, Set<TransitiveDependency> transitives,
-                                        Set<GroupArtifact> variants, boolean needsCompileClasspath) {
+                    Set<GroupArtifact> variants, boolean needsCompileClasspath) {
                 if (constrainsResolution(dep) ||
                         variants.contains(new GroupArtifact(dep.getGroupId(), dep.getArtifactId()))) {
                     return false;

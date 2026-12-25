@@ -51,7 +51,7 @@ public class AddDependency extends ScanningRecipe<AddDependency.Accumulator> {
 
     @Option(displayName = "Version pattern",
             description = "Allows version selection to be extended beyond the original Node Semver semantics. So for example, " +
-                          "setting `version` to \"25-29\" can be paired with a metadata pattern of \"-jre\" to select Guava 29.0-jre.",
+                    "setting `version` to \"25-29\" can be paired with a metadata pattern of \"-jre\" to select Guava 29.0-jre.",
             example = "-jre",
             required = false)
     @Nullable
@@ -73,7 +73,7 @@ public class AddDependency extends ScanningRecipe<AddDependency.Accumulator> {
 
     @Option(displayName = "Family pattern",
             description = "For Maven only, a pattern, applied to group IDs, used to determine which other dependencies should have aligned version numbers. " +
-                          "Accepts `*` as a wildcard character.",
+                    "Accepts `*` as a wildcard character.",
             example = "com.fasterxml.jackson*",
             required = false)
     @Nullable
@@ -88,9 +88,9 @@ public class AddDependency extends ScanningRecipe<AddDependency.Accumulator> {
 
     @Option(displayName = "Gradle configuration",
             description = "The Gradle dependency configuration name within which to place the dependency. " +
-                          "When omitted the configuration will be determined by the Maven scope parameter. " +
-                          "If that parameter is also omitted, configuration will be determined based on where types " +
-                          "matching `onlyIfUsing` appear in source code.",
+                    "When omitted the configuration will be determined by the Maven scope parameter. " +
+                    "If that parameter is also omitted, configuration will be determined based on where types " +
+                    "matching `onlyIfUsing` appear in source code.",
             example = "implementation",
             required = false)
     @Nullable
@@ -98,7 +98,7 @@ public class AddDependency extends ScanningRecipe<AddDependency.Accumulator> {
 
     @Option(displayName = "Maven scope",
             description = "The Maven scope within which to place the dependency. " +
-                          "When omitted scope will be determined based on where types matching `onlyIfUsing` appear in source code.",
+                    "When omitted scope will be determined based on where types matching `onlyIfUsing` appear in source code.",
             example = "runtime",
             valid = {"compile", "provided", "runtime", "test"},
             required = false)
@@ -134,8 +134,8 @@ public class AddDependency extends ScanningRecipe<AddDependency.Accumulator> {
     String displayName = "Add Gradle or Maven dependency";
 
     String description = "For a Gradle project, add a dependency to a `build.gradle` or `build.gradle.kts` file in the correct " +
-               "configuration based on where it is used. For a Maven project, add a dependency to a `pom.xml` file in the " +
-               "correct scope based on where it is used.";
+            "configuration based on where it is used. For a Maven project, add a dependency to a `pom.xml` file in the " +
+            "correct scope based on where it is used.";
 
     @Override
     public String getInstanceNameSuffix() {

@@ -46,27 +46,27 @@ class FindDuplicateClassesTest implements RewriteTest {
     void findsDuplicateSlf4jBindingClasses() {
         JavaSourceSet sourceSet = JavaSourceSet.build("main", classpath("logback-classic-1.2", "slf4j-nop-1.7"));
         rewriteRun(
-          spec -> spec.dataTable(DuplicateClassesReport.Row.class, rows ->
-              assertThat(rows)
-                .allSatisfy(row -> {
-                    assertThat(row.getProjectName()).isEqualTo("test-project");
-                    assertThat(row.getSourceSet()).isEqualTo("main");
-                    assertThat(List.of(row.getDependency1(), row.getDependency2()))
-                      .satisfiesExactlyInAnyOrder(
-                        gav -> assertThat(gav).contains("logback-classic"),
-                        gav -> assertThat(gav).contains("slf4j-nop"));
-                    assertThat(row.getAdditionalDependencies()).isEmpty();
-                })
-                .extracting(DuplicateClassesReport.Row::getTypeName)
-                .contains("org.slf4j.impl.StaticLoggerBinder")
-                .doesNotHaveDuplicates()),
-          java(
-            """
-              class A {
-              }
-              """,
-            spec -> spec.markers(sourceSet, PROJECT)
-          )
+                spec -> spec.dataTable(DuplicateClassesReport.Row.class, rows ->
+                        assertThat(rows)
+                                .allSatisfy(row -> {
+                                    assertThat(row.getProjectName()).isEqualTo("test-project");
+                                    assertThat(row.getSourceSet()).isEqualTo("main");
+                                    assertThat(List.of(row.getDependency1(), row.getDependency2()))
+                                            .satisfiesExactlyInAnyOrder(
+                                                    gav -> assertThat(gav).contains("logback-classic"),
+                                                    gav -> assertThat(gav).contains("slf4j-nop"));
+                                    assertThat(row.getAdditionalDependencies()).isEmpty();
+                                })
+                                .extracting(DuplicateClassesReport.Row::getTypeName)
+                                .contains("org.slf4j.impl.StaticLoggerBinder")
+                                .doesNotHaveDuplicates()),
+                java(
+                        """
+                                class A {
+                                }
+                                """,
+                        spec -> spec.markers(sourceSet, PROJECT)
+                )
         );
     }
 
@@ -74,24 +74,24 @@ class FindDuplicateClassesTest implements RewriteTest {
     void reportsEachSourceSetOnce() {
         JavaSourceSet sourceSet = JavaSourceSet.build("main", classpath("logback-classic-1.2", "slf4j-nop-1.7"));
         rewriteRun(
-          spec -> spec.dataTable(DuplicateClassesReport.Row.class, rows ->
-            assertThat(rows)
-              .extracting(DuplicateClassesReport.Row::getTypeName)
-              .doesNotHaveDuplicates()),
-          java(
-            """
-              class A {
-              }
-              """,
-            spec -> spec.markers(sourceSet, PROJECT)
-          ),
-          java(
-            """
-              class B {
-              }
-              """,
-            spec -> spec.markers(sourceSet, PROJECT)
-          )
+                spec -> spec.dataTable(DuplicateClassesReport.Row.class, rows ->
+                        assertThat(rows)
+                                .extracting(DuplicateClassesReport.Row::getTypeName)
+                                .doesNotHaveDuplicates()),
+                java(
+                        """
+                                class A {
+                                }
+                                """,
+                        spec -> spec.markers(sourceSet, PROJECT)
+                ),
+                java(
+                        """
+                                class B {
+                                }
+                                """,
+                        spec -> spec.markers(sourceSet, PROJECT)
+                )
         );
     }
 
@@ -99,29 +99,29 @@ class FindDuplicateClassesTest implements RewriteTest {
     void noDuplicatesWithSingleDependency() {
         JavaSourceSet sourceSet = JavaSourceSet.build("main", classpath("guava-33"));
         rewriteRun(
-          spec -> spec.afterRecipe(run ->
-            assertThat(run.getDataTableRows(DuplicateClassesReport.class)).isEmpty()),
-          java(
-            """
-              class A {
-              }
-              """,
-            spec -> spec.markers(sourceSet, PROJECT)
-          )
+                spec -> spec.afterRecipe(run ->
+                        assertThat(run.getDataTableRows(DuplicateClassesReport.class)).isEmpty()),
+                java(
+                        """
+                                class A {
+                                }
+                                """,
+                        spec -> spec.markers(sourceSet, PROJECT)
+                )
         );
     }
 
     @Test
     void noDuplicatesWithoutSourceSet() {
         rewriteRun(
-          spec -> spec.afterRecipe(run ->
-            assertThat(run.getDataTableRows(DuplicateClassesReport.class)).isEmpty()),
-          java(
-            """
-              class A {
-              }
-              """
-          )
+                spec -> spec.afterRecipe(run ->
+                        assertThat(run.getDataTableRows(DuplicateClassesReport.class)).isEmpty()),
+                java(
+                        """
+                                class A {
+                                }
+                                """
+                )
         );
     }
 

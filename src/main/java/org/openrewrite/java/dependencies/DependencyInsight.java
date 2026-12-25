@@ -32,7 +32,7 @@ public class DependencyInsight extends Recipe {
     String displayName = "Gradle or Maven dependency insight";
 
     String description = "Finds dependencies, including transitive dependencies, in both Gradle and Maven projects. " +
-               "Matches within all Gradle dependency configurations and Maven scopes.";
+            "Matches within all Gradle dependency configurations and Maven scopes.";
 
     @Option(displayName = "Group pattern",
             description = "Group ID glob pattern used to match dependencies.",
@@ -46,8 +46,8 @@ public class DependencyInsight extends Recipe {
 
     @Option(displayName = "Version",
             description = "Match only dependencies with the specified version. " +
-                          "Node-style [version selectors](https://docs.openrewrite.org/reference/dependency-version-selectors) may be used. " +
-                          "All versions are searched by default.",
+                    "Node-style [version selectors](https://docs.openrewrite.org/reference/dependency-version-selectors) may be used. " +
+                    "All versions are searched by default.",
             example = "1.x",
             required = false)
     @Nullable

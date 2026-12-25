@@ -39,84 +39,84 @@ class DependencyInsightTest implements RewriteTest {
     @Test
     void maven() {
         rewriteRun(
-          //language=xml
-          pomXml(
-            """
-              <project>
-                <groupId>com.example</groupId>
-                <artifactId>foo</artifactId>
-                <version>1.0.0</version>
+                //language=xml
+                pomXml(
+                        """
+                                <project>
+                                  <groupId>com.example</groupId>
+                                  <artifactId>foo</artifactId>
+                                  <version>1.0.0</version>
 
-                <dependencies>
-                  <dependency>
-                    <groupId>org.springframework</groupId>
-                    <artifactId>spring-core</artifactId>
-                    <version>5.2.6.RELEASE</version>
-                  </dependency>
-                </dependencies>
-              </project>
-              """,
-            """
-              <project>
-                <groupId>com.example</groupId>
-                <artifactId>foo</artifactId>
-                <version>1.0.0</version>
+                                  <dependencies>
+                                    <dependency>
+                                      <groupId>org.springframework</groupId>
+                                      <artifactId>spring-core</artifactId>
+                                      <version>5.2.6.RELEASE</version>
+                                    </dependency>
+                                  </dependencies>
+                                </project>
+                                """,
+                        """
+                                <project>
+                                  <groupId>com.example</groupId>
+                                  <artifactId>foo</artifactId>
+                                  <version>1.0.0</version>
 
-                <dependencies>
-                  <!--~~(org.springframework:spring-core:5.2.6.RELEASE,org.springframework:spring-jcl:5.2.6.RELEASE)~~>--><dependency>
-                    <groupId>org.springframework</groupId>
-                    <artifactId>spring-core</artifactId>
-                    <version>5.2.6.RELEASE</version>
-                  </dependency>
-                </dependencies>
-              </project>
-              """
-          )
+                                  <dependencies>
+                                    <!--~~(org.springframework:spring-core:5.2.6.RELEASE,org.springframework:spring-jcl:5.2.6.RELEASE)~~>--><dependency>
+                                      <groupId>org.springframework</groupId>
+                                      <artifactId>spring-core</artifactId>
+                                      <version>5.2.6.RELEASE</version>
+                                    </dependency>
+                                  </dependencies>
+                                </project>
+                                """
+                )
         );
     }
 
     @Test
     void gradle() {
         rewriteRun(
-          spec -> spec.beforeRecipe(withToolingApi()),
-          //language=groovy
-          buildGradle(
-            """
-              plugins {
-                  id 'java-library'
-              }
-              repositories {
-                  mavenCentral()
-              }
-              dependencies {
-                  implementation 'org.springframework:spring-core:5.2.6.RELEASE'
-              }
-              """,
-            """
-              plugins {
-                  id 'java-library'
-              }
-              repositories {
-                  mavenCentral()
-              }
-              dependencies {
-                  /*~~(org.springframework:spring-core:5.2.6.RELEASE,org.springframework:spring-jcl:5.2.6.RELEASE)~~>*/implementation 'org.springframework:spring-core:5.2.6.RELEASE'
-              }
-              """
-          )
+                spec -> spec.beforeRecipe(withToolingApi()),
+                //language=groovy
+                buildGradle(
+                        """
+                                plugins {
+                                    id 'java-library'
+                                }
+                                repositories {
+                                    mavenCentral()
+                                }
+                                dependencies {
+                                    implementation 'org.springframework:spring-core:5.2.6.RELEASE'
+                                }
+                                """,
+                        """
+                                plugins {
+                                    id 'java-library'
+                                }
+                                repositories {
+                                    mavenCentral()
+                                }
+                                dependencies {
+                                    /*~~(org.springframework:spring-core:5.2.6.RELEASE,org.springframework:spring-jcl:5.2.6.RELEASE)~~>*/implementation 'org.springframework:spring-core:5.2.6.RELEASE'
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void instanceNameShowsWhatIsBeingSearchedFor() {
         assertThat(new DependencyInsight("com.fasterxml.jackson*", "jackson-*", null, null).getInstanceName())
-          .isEqualTo("Gradle or Maven dependency insight `com.fasterxml.jackson*:jackson-*`");
+                .isEqualTo("Gradle or Maven dependency insight `com.fasterxml.jackson*:jackson-*`");
     }
 
     @Test
     void instanceNameIncludesVersionWhenGiven() {
         assertThat(new DependencyInsight("com.fasterxml.jackson*", "jackson-*", "2.x", null).getInstanceName())
-          .isEqualTo("Gradle or Maven dependency insight `com.fasterxml.jackson*:jackson-*:2.x`");
+                .isEqualTo("Gradle or Maven dependency insight `com.fasterxml.jackson*:jackson-*:2.x`");
     }
 
     @Test
@@ -124,14 +124,14 @@ class DependencyInsightTest implements RewriteTest {
         // The descriptor of an unconfigured recipe is rendered wherever recipes are listed;
         // it must not read "null:null".
         assertThat(new DependencyInsight(null, null, null, null).getInstanceName())
-          .isEqualTo("Gradle or Maven dependency insight");
+                .isEqualTo("Gradle or Maven dependency insight");
     }
 
     @Test
     void declaresDataTablesFilledByDelegates() {
         assertThat(new DependencyInsight("com.fasterxml.jackson*", "jackson-*", null, null).getDataTableDescriptors())
-          .extracting(DataTableDescriptor::getName)
-          .contains(DependenciesInUse.class.getName(), ExplainDependenciesInUse.class.getName());
+                .extracting(DataTableDescriptor::getName)
+                .contains(DependenciesInUse.class.getName(), ExplainDependenciesInUse.class.getName());
     }
 
     @Test

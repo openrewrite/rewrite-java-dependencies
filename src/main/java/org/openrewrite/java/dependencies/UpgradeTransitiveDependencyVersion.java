@@ -34,9 +34,9 @@ public class UpgradeTransitiveDependencyVersion extends ScanningRecipe<UpgradeTr
     String displayName = "Upgrade transitive Gradle or Maven dependencies";
 
     String description = "Upgrades the version of a transitive dependency in a Maven `pom.xml` or Gradle `build.gradle` or `build.gradle.kts`. " +
-               "Leaves direct dependencies unmodified. " +
-               "Can be paired with `UpgradeDependencyVersion` to upgrade a dependency everywhere, " +
-               "regardless of whether it is direct or transitive.";
+            "Leaves direct dependencies unmodified. " +
+            "Can be paired with `UpgradeDependencyVersion` to upgrade a dependency everywhere, " +
+            "regardless of whether it is direct or transitive.";
 
     @Option(displayName = "Group ID",
             description = "The first part of a dependency coordinate `org.apache.logging.log4j:ARTIFACT_ID:VERSION`.",
@@ -78,7 +78,7 @@ public class UpgradeTransitiveDependencyVersion extends ScanningRecipe<UpgradeTr
 
     @Option(displayName = "Version pattern",
             description = "Allows version selection to be extended beyond the original Node Semver semantics. So for example, " +
-                          "setting `version` to \"25-29\" can be paired with a metadata pattern of \"-jre\" to select 29.0-jre.",
+                    "setting `version` to \"25-29\" can be paired with a metadata pattern of \"-jre\" to select 29.0-jre.",
             example = "-jre",
             required = false)
     @Nullable

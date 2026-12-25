@@ -40,211 +40,211 @@ class RemoveRedundantDependenciesTest implements RewriteTest {
     @Test
     void removeRedundantMavenDependency() {
         rewriteRun(
-          spec -> spec.recipe(new RemoveRedundantDependencies(
-            "com.fasterxml.jackson.core", "jackson-databind")),
-          mavenProject("my-app",
-            //language=xml
-            pomXml(
-              """
-                <project>
-                  <modelVersion>4.0.0</modelVersion>
-                  <groupId>com.mycompany.app</groupId>
-                  <artifactId>my-app</artifactId>
-                  <version>1</version>
-                  <dependencies>
-                    <dependency>
-                      <groupId>com.fasterxml.jackson.core</groupId>
-                      <artifactId>jackson-databind</artifactId>
-                      <version>2.17.0</version>
-                    </dependency>
-                    <dependency>
-                      <groupId>com.fasterxml.jackson.core</groupId>
-                      <artifactId>jackson-core</artifactId>
-                      <version>2.17.0</version>
-                    </dependency>
-                  </dependencies>
-                </project>
-                """,
-              """
-                <project>
-                  <modelVersion>4.0.0</modelVersion>
-                  <groupId>com.mycompany.app</groupId>
-                  <artifactId>my-app</artifactId>
-                  <version>1</version>
-                  <dependencies>
-                    <dependency>
-                      <groupId>com.fasterxml.jackson.core</groupId>
-                      <artifactId>jackson-databind</artifactId>
-                      <version>2.17.0</version>
-                    </dependency>
-                  </dependencies>
-                </project>
-                """
-            )
-          )
+                spec -> spec.recipe(new RemoveRedundantDependencies(
+                        "com.fasterxml.jackson.core", "jackson-databind")),
+                mavenProject("my-app",
+                        //language=xml
+                        pomXml(
+                                """
+                                        <project>
+                                          <modelVersion>4.0.0</modelVersion>
+                                          <groupId>com.mycompany.app</groupId>
+                                          <artifactId>my-app</artifactId>
+                                          <version>1</version>
+                                          <dependencies>
+                                            <dependency>
+                                              <groupId>com.fasterxml.jackson.core</groupId>
+                                              <artifactId>jackson-databind</artifactId>
+                                              <version>2.17.0</version>
+                                            </dependency>
+                                            <dependency>
+                                              <groupId>com.fasterxml.jackson.core</groupId>
+                                              <artifactId>jackson-core</artifactId>
+                                              <version>2.17.0</version>
+                                            </dependency>
+                                          </dependencies>
+                                        </project>
+                                        """,
+                                """
+                                        <project>
+                                          <modelVersion>4.0.0</modelVersion>
+                                          <groupId>com.mycompany.app</groupId>
+                                          <artifactId>my-app</artifactId>
+                                          <version>1</version>
+                                          <dependencies>
+                                            <dependency>
+                                              <groupId>com.fasterxml.jackson.core</groupId>
+                                              <artifactId>jackson-databind</artifactId>
+                                              <version>2.17.0</version>
+                                            </dependency>
+                                          </dependencies>
+                                        </project>
+                                        """
+                        )
+                )
         );
     }
 
     @Test
     void removeRedundantMavenDependencyInTestScope() {
         rewriteRun(
-          spec -> spec.recipe(new RemoveRedundantDependencies(
-            "org.junit.jupiter", "junit-jupiter-engine")),
-          mavenProject("my-app",
-            //language=xml
-            pomXml(
-              """
-                <project>
-                  <modelVersion>4.0.0</modelVersion>
-                  <groupId>com.mycompany.app</groupId>
-                  <artifactId>my-app</artifactId>
-                  <version>1</version>
-                  <dependencies>
-                    <dependency>
-                      <groupId>org.junit.jupiter</groupId>
-                      <artifactId>junit-jupiter-engine</artifactId>
-                      <version>6.0.1</version>
-                      <scope>test</scope>
-                    </dependency>
-                    <dependency>
-                      <groupId>org.junit.jupiter</groupId>
-                      <artifactId>junit-jupiter-api</artifactId>
-                      <version>6.0.1</version>
-                      <scope>test</scope>
-                    </dependency>
-                  </dependencies>
-                </project>
-                """,
-              """
-                <project>
-                  <modelVersion>4.0.0</modelVersion>
-                  <groupId>com.mycompany.app</groupId>
-                  <artifactId>my-app</artifactId>
-                  <version>1</version>
-                  <dependencies>
-                    <dependency>
-                      <groupId>org.junit.jupiter</groupId>
-                      <artifactId>junit-jupiter-engine</artifactId>
-                      <version>6.0.1</version>
-                      <scope>test</scope>
-                    </dependency>
-                  </dependencies>
-                </project>
-                """
-            )
-          )
+                spec -> spec.recipe(new RemoveRedundantDependencies(
+                        "org.junit.jupiter", "junit-jupiter-engine")),
+                mavenProject("my-app",
+                        //language=xml
+                        pomXml(
+                                """
+                                        <project>
+                                          <modelVersion>4.0.0</modelVersion>
+                                          <groupId>com.mycompany.app</groupId>
+                                          <artifactId>my-app</artifactId>
+                                          <version>1</version>
+                                          <dependencies>
+                                            <dependency>
+                                              <groupId>org.junit.jupiter</groupId>
+                                              <artifactId>junit-jupiter-engine</artifactId>
+                                              <version>6.0.1</version>
+                                              <scope>test</scope>
+                                            </dependency>
+                                            <dependency>
+                                              <groupId>org.junit.jupiter</groupId>
+                                              <artifactId>junit-jupiter-api</artifactId>
+                                              <version>6.0.1</version>
+                                              <scope>test</scope>
+                                            </dependency>
+                                          </dependencies>
+                                        </project>
+                                        """,
+                                """
+                                        <project>
+                                          <modelVersion>4.0.0</modelVersion>
+                                          <groupId>com.mycompany.app</groupId>
+                                          <artifactId>my-app</artifactId>
+                                          <version>1</version>
+                                          <dependencies>
+                                            <dependency>
+                                              <groupId>org.junit.jupiter</groupId>
+                                              <artifactId>junit-jupiter-engine</artifactId>
+                                              <version>6.0.1</version>
+                                              <scope>test</scope>
+                                            </dependency>
+                                          </dependencies>
+                                        </project>
+                                        """
+                        )
+                )
         );
     }
 
     @Test
     void removeMultipleRedundantDependencies() {
         rewriteRun(
-          spec -> spec.recipe(new RemoveRedundantDependencies(
-            "com.fasterxml.jackson.core", "jackson-databind")),
-          mavenProject("my-app",
-            //language=xml
-            pomXml(
-              """
-                <project>
-                  <modelVersion>4.0.0</modelVersion>
-                  <groupId>com.mycompany.app</groupId>
-                  <artifactId>my-app</artifactId>
-                  <version>1</version>
-                  <dependencies>
-                    <dependency>
-                      <groupId>com.fasterxml.jackson.core</groupId>
-                      <artifactId>jackson-databind</artifactId>
-                      <version>2.17.0</version>
-                    </dependency>
-                    <dependency>
-                      <groupId>com.fasterxml.jackson.core</groupId>
-                      <artifactId>jackson-core</artifactId>
-                      <version>2.17.0</version>
-                    </dependency>
-                    <dependency>
-                      <groupId>com.fasterxml.jackson.core</groupId>
-                      <artifactId>jackson-annotations</artifactId>
-                      <version>2.17.0</version>
-                    </dependency>
-                  </dependencies>
-                </project>
-                """,
-              """
-                <project>
-                  <modelVersion>4.0.0</modelVersion>
-                  <groupId>com.mycompany.app</groupId>
-                  <artifactId>my-app</artifactId>
-                  <version>1</version>
-                  <dependencies>
-                    <dependency>
-                      <groupId>com.fasterxml.jackson.core</groupId>
-                      <artifactId>jackson-databind</artifactId>
-                      <version>2.17.0</version>
-                    </dependency>
-                  </dependencies>
-                </project>
-                """
-            )
-          )
+                spec -> spec.recipe(new RemoveRedundantDependencies(
+                        "com.fasterxml.jackson.core", "jackson-databind")),
+                mavenProject("my-app",
+                        //language=xml
+                        pomXml(
+                                """
+                                        <project>
+                                          <modelVersion>4.0.0</modelVersion>
+                                          <groupId>com.mycompany.app</groupId>
+                                          <artifactId>my-app</artifactId>
+                                          <version>1</version>
+                                          <dependencies>
+                                            <dependency>
+                                              <groupId>com.fasterxml.jackson.core</groupId>
+                                              <artifactId>jackson-databind</artifactId>
+                                              <version>2.17.0</version>
+                                            </dependency>
+                                            <dependency>
+                                              <groupId>com.fasterxml.jackson.core</groupId>
+                                              <artifactId>jackson-core</artifactId>
+                                              <version>2.17.0</version>
+                                            </dependency>
+                                            <dependency>
+                                              <groupId>com.fasterxml.jackson.core</groupId>
+                                              <artifactId>jackson-annotations</artifactId>
+                                              <version>2.17.0</version>
+                                            </dependency>
+                                          </dependencies>
+                                        </project>
+                                        """,
+                                """
+                                        <project>
+                                          <modelVersion>4.0.0</modelVersion>
+                                          <groupId>com.mycompany.app</groupId>
+                                          <artifactId>my-app</artifactId>
+                                          <version>1</version>
+                                          <dependencies>
+                                            <dependency>
+                                              <groupId>com.fasterxml.jackson.core</groupId>
+                                              <artifactId>jackson-databind</artifactId>
+                                              <version>2.17.0</version>
+                                            </dependency>
+                                          </dependencies>
+                                        </project>
+                                        """
+                        )
+                )
         );
     }
 
     @Test
     void removesTomcatEmbedCoreWhenExclusionsMatchTransitive() {
         rewriteRun(
-          //language=xml
-          pomXml(
-            """
-              <project>
-                  <modelVersion>4.0.0</modelVersion>
-                  <groupId>com.sample</groupId>
-                  <artifactId>sample</artifactId>
-                  <version>1.0-SNAPSHOT</version>
-                  <parent>
-                    <groupId>org.springframework.boot</groupId>
-                    <artifactId>spring-boot-starter-parent</artifactId>
-                    <version>3.2.3</version>
-                    <relativePath/>
-                  </parent>
-                  <dependencies>
-                    <dependency>
-                      <groupId>org.springframework.boot</groupId>
-                      <artifactId>spring-boot-starter-web</artifactId>
-                    </dependency>
-                    <dependency>
-                      <groupId>org.apache.tomcat.embed</groupId>
-                      <artifactId>tomcat-embed-core</artifactId>
-                      <exclusions>
-                        <exclusion>
-                          <groupId>org.apache.tomcat</groupId>
-                          <artifactId>tomcat-annotations-api</artifactId>
-                        </exclusion>
-                      </exclusions>
-                    </dependency>
-                  </dependencies>
-              </project>
-              """,
-            """
-              <project>
-                  <modelVersion>4.0.0</modelVersion>
-                  <groupId>com.sample</groupId>
-                  <artifactId>sample</artifactId>
-                  <version>1.0-SNAPSHOT</version>
-                  <parent>
-                    <groupId>org.springframework.boot</groupId>
-                    <artifactId>spring-boot-starter-parent</artifactId>
-                    <version>3.2.3</version>
-                    <relativePath/>
-                  </parent>
-                  <dependencies>
-                    <dependency>
-                      <groupId>org.springframework.boot</groupId>
-                      <artifactId>spring-boot-starter-web</artifactId>
-                    </dependency>
-                  </dependencies>
-              </project>
-              """
-          )
+                //language=xml
+                pomXml(
+                        """
+                                <project>
+                                    <modelVersion>4.0.0</modelVersion>
+                                    <groupId>com.sample</groupId>
+                                    <artifactId>sample</artifactId>
+                                    <version>1.0-SNAPSHOT</version>
+                                    <parent>
+                                      <groupId>org.springframework.boot</groupId>
+                                      <artifactId>spring-boot-starter-parent</artifactId>
+                                      <version>3.2.3</version>
+                                      <relativePath/>
+                                    </parent>
+                                    <dependencies>
+                                      <dependency>
+                                        <groupId>org.springframework.boot</groupId>
+                                        <artifactId>spring-boot-starter-web</artifactId>
+                                      </dependency>
+                                      <dependency>
+                                        <groupId>org.apache.tomcat.embed</groupId>
+                                        <artifactId>tomcat-embed-core</artifactId>
+                                        <exclusions>
+                                          <exclusion>
+                                            <groupId>org.apache.tomcat</groupId>
+                                            <artifactId>tomcat-annotations-api</artifactId>
+                                          </exclusion>
+                                        </exclusions>
+                                      </dependency>
+                                    </dependencies>
+                                </project>
+                                """,
+                        """
+                                <project>
+                                    <modelVersion>4.0.0</modelVersion>
+                                    <groupId>com.sample</groupId>
+                                    <artifactId>sample</artifactId>
+                                    <version>1.0-SNAPSHOT</version>
+                                    <parent>
+                                      <groupId>org.springframework.boot</groupId>
+                                      <artifactId>spring-boot-starter-parent</artifactId>
+                                      <version>3.2.3</version>
+                                      <relativePath/>
+                                    </parent>
+                                    <dependencies>
+                                      <dependency>
+                                        <groupId>org.springframework.boot</groupId>
+                                        <artifactId>spring-boot-starter-web</artifactId>
+                                      </dependency>
+                                    </dependencies>
+                                </project>
+                                """
+                )
         );
     }
 
@@ -254,215 +254,215 @@ class RemoveRedundantDependenciesTest implements RewriteTest {
         // The mirror image: a direct websocket that repeats the same tomcat-annotations-api exclusion the
         // starter applies is truly equivalent to the transitively-provided one and should be removed.
         rewriteRun(
-          spec -> spec.recipe(new RemoveRedundantDependencies(
-            "org.springframework.boot", "spring-boot-starter-web")),
-          //language=xml
-          pomXml(
-            """
-              <project>
-                  <modelVersion>4.0.0</modelVersion>
-                  <groupId>com.sample</groupId>
-                  <artifactId>sample</artifactId>
-                  <version>1.0-SNAPSHOT</version>
-                  <parent>
-                    <groupId>org.springframework.boot</groupId>
-                    <artifactId>spring-boot-starter-parent</artifactId>
-                    <version>3.2.3</version>
-                    <relativePath/>
-                  </parent>
-                  <dependencies>
-                    <dependency>
-                      <groupId>org.springframework.boot</groupId>
-                      <artifactId>spring-boot-starter-web</artifactId>
-                    </dependency>
-                    <dependency>
-                      <groupId>org.apache.tomcat.embed</groupId>
-                      <artifactId>tomcat-embed-websocket</artifactId>
-                      <exclusions>
-                        <exclusion>
-                          <groupId>org.apache.tomcat</groupId>
-                          <artifactId>tomcat-annotations-api</artifactId>
-                        </exclusion>
-                      </exclusions>
-                    </dependency>
-                  </dependencies>
-              </project>
-              """,
-            """
-              <project>
-                  <modelVersion>4.0.0</modelVersion>
-                  <groupId>com.sample</groupId>
-                  <artifactId>sample</artifactId>
-                  <version>1.0-SNAPSHOT</version>
-                  <parent>
-                    <groupId>org.springframework.boot</groupId>
-                    <artifactId>spring-boot-starter-parent</artifactId>
-                    <version>3.2.3</version>
-                    <relativePath/>
-                  </parent>
-                  <dependencies>
-                    <dependency>
-                      <groupId>org.springframework.boot</groupId>
-                      <artifactId>spring-boot-starter-web</artifactId>
-                    </dependency>
-                  </dependencies>
-              </project>
-              """
-          )
+                spec -> spec.recipe(new RemoveRedundantDependencies(
+                        "org.springframework.boot", "spring-boot-starter-web")),
+                //language=xml
+                pomXml(
+                        """
+                                <project>
+                                    <modelVersion>4.0.0</modelVersion>
+                                    <groupId>com.sample</groupId>
+                                    <artifactId>sample</artifactId>
+                                    <version>1.0-SNAPSHOT</version>
+                                    <parent>
+                                      <groupId>org.springframework.boot</groupId>
+                                      <artifactId>spring-boot-starter-parent</artifactId>
+                                      <version>3.2.3</version>
+                                      <relativePath/>
+                                    </parent>
+                                    <dependencies>
+                                      <dependency>
+                                        <groupId>org.springframework.boot</groupId>
+                                        <artifactId>spring-boot-starter-web</artifactId>
+                                      </dependency>
+                                      <dependency>
+                                        <groupId>org.apache.tomcat.embed</groupId>
+                                        <artifactId>tomcat-embed-websocket</artifactId>
+                                        <exclusions>
+                                          <exclusion>
+                                            <groupId>org.apache.tomcat</groupId>
+                                            <artifactId>tomcat-annotations-api</artifactId>
+                                          </exclusion>
+                                        </exclusions>
+                                      </dependency>
+                                    </dependencies>
+                                </project>
+                                """,
+                        """
+                                <project>
+                                    <modelVersion>4.0.0</modelVersion>
+                                    <groupId>com.sample</groupId>
+                                    <artifactId>sample</artifactId>
+                                    <version>1.0-SNAPSHOT</version>
+                                    <parent>
+                                      <groupId>org.springframework.boot</groupId>
+                                      <artifactId>spring-boot-starter-parent</artifactId>
+                                      <version>3.2.3</version>
+                                      <relativePath/>
+                                    </parent>
+                                    <dependencies>
+                                      <dependency>
+                                        <groupId>org.springframework.boot</groupId>
+                                        <artifactId>spring-boot-starter-web</artifactId>
+                                      </dependency>
+                                    </dependencies>
+                                </project>
+                                """
+                )
         );
     }
 
     @Test
     void removeRedundantGradleDependency() {
         rewriteRun(
-          spec -> spec.beforeRecipe(withToolingApi())
-            .recipe(new RemoveRedundantDependencies(
-              "com.fasterxml.jackson.core", "jackson-databind")),
-          mavenProject("my-app",
-            //language=groovy
-            buildGradle(
-              """
-                plugins {
-                    id 'java-library'
-                }
-                repositories {
-                    mavenCentral()
-                }
-                dependencies {
-                    implementation 'com.fasterxml.jackson.core:jackson-databind:2.17.0'
-                    implementation 'com.fasterxml.jackson.core:jackson-core:2.17.0'
-                }
-                """,
-              """
-                plugins {
-                    id 'java-library'
-                }
-                repositories {
-                    mavenCentral()
-                }
-                dependencies {
-                    implementation 'com.fasterxml.jackson.core:jackson-databind:2.17.0'
-                }
-                """
-            )
-          )
+                spec -> spec.beforeRecipe(withToolingApi())
+                        .recipe(new RemoveRedundantDependencies(
+                                "com.fasterxml.jackson.core", "jackson-databind")),
+                mavenProject("my-app",
+                        //language=groovy
+                        buildGradle(
+                                """
+                                        plugins {
+                                            id 'java-library'
+                                        }
+                                        repositories {
+                                            mavenCentral()
+                                        }
+                                        dependencies {
+                                            implementation 'com.fasterxml.jackson.core:jackson-databind:2.17.0'
+                                            implementation 'com.fasterxml.jackson.core:jackson-core:2.17.0'
+                                        }
+                                        """,
+                                """
+                                        plugins {
+                                            id 'java-library'
+                                        }
+                                        repositories {
+                                            mavenCentral()
+                                        }
+                                        dependencies {
+                                            implementation 'com.fasterxml.jackson.core:jackson-databind:2.17.0'
+                                        }
+                                        """
+                        )
+                )
         );
     }
 
     @Test
     void removeRedundantGradleKotlinDslDependency() {
         rewriteRun(
-          spec -> spec.beforeRecipe(withToolingApi())
-            .recipe(new RemoveRedundantDependencies(
-              "com.fasterxml.jackson.core", "jackson-databind")),
-          mavenProject("my-app",
-            //language=kotlin
-            buildGradleKts(
-              """
-                plugins {
-                    `java-library`
-                }
-                repositories {
-                    mavenCentral()
-                }
-                dependencies {
-                    implementation("com.fasterxml.jackson.core:jackson-databind:2.17.0")
-                    implementation("com.fasterxml.jackson.core:jackson-core:2.17.0")
-                }
-                """,
-              """
-                plugins {
-                    `java-library`
-                }
-                repositories {
-                    mavenCentral()
-                }
-                dependencies {
-                    implementation("com.fasterxml.jackson.core:jackson-databind:2.17.0")
-                }
-                """
-            )
-          )
+                spec -> spec.beforeRecipe(withToolingApi())
+                        .recipe(new RemoveRedundantDependencies(
+                                "com.fasterxml.jackson.core", "jackson-databind")),
+                mavenProject("my-app",
+                        //language=kotlin
+                        buildGradleKts(
+                                """
+                                        plugins {
+                                            `java-library`
+                                        }
+                                        repositories {
+                                            mavenCentral()
+                                        }
+                                        dependencies {
+                                            implementation("com.fasterxml.jackson.core:jackson-databind:2.17.0")
+                                            implementation("com.fasterxml.jackson.core:jackson-core:2.17.0")
+                                        }
+                                        """,
+                                """
+                                        plugins {
+                                            `java-library`
+                                        }
+                                        repositories {
+                                            mavenCentral()
+                                        }
+                                        dependencies {
+                                            implementation("com.fasterxml.jackson.core:jackson-databind:2.17.0")
+                                        }
+                                        """
+                        )
+                )
         );
     }
 
     @Test
     void globGroupIdMatchesProvider() {
         rewriteRun(
-          spec -> spec.recipe(new RemoveRedundantDependencies(
-            "com.fasterxml.jackson.*", "jackson-databind")),
-          //language=xml
-          pomXml(JACKSON_BEFORE, JACKSON_AFTER)
+                spec -> spec.recipe(new RemoveRedundantDependencies(
+                        "com.fasterxml.jackson.*", "jackson-databind")),
+                //language=xml
+                pomXml(JACKSON_BEFORE, JACKSON_AFTER)
         );
     }
 
     @Test
     void singleCharacterWildcardMatchesProvider() {
         rewriteRun(
-          spec -> spec.recipe(new RemoveRedundantDependencies(
-            "com.fasterxml.jackson.cor?", "jackson-databin?")),
-          //language=xml
-          pomXml(JACKSON_BEFORE, JACKSON_AFTER)
+                spec -> spec.recipe(new RemoveRedundantDependencies(
+                        "com.fasterxml.jackson.cor?", "jackson-databin?")),
+                //language=xml
+                pomXml(JACKSON_BEFORE, JACKSON_AFTER)
         );
     }
 
     @Test
     void wildcardArtifactIdRemovesDependenciesProvidedBySibling() {
         rewriteRun(
-          spec -> spec.recipe(new RemoveRedundantDependencies(
-            "com.fasterxml.jackson.core", "*")),
-          //language=xml
-          pomXml(JACKSON_BEFORE, JACKSON_AFTER)
+                spec -> spec.recipe(new RemoveRedundantDependencies(
+                        "com.fasterxml.jackson.core", "*")),
+                //language=xml
+                pomXml(JACKSON_BEFORE, JACKSON_AFTER)
         );
     }
 
     @Test
     void matchAllWildcardsRemoveEveryTransitivelyProvidedDependency() {
         rewriteRun(
-          spec -> spec.recipe(new RemoveRedundantDependencies("*", "*")),
-          //language=xml
-          pomXml(
-            """
-              <project>
-                <modelVersion>4.0.0</modelVersion>
-                <groupId>com.mycompany.app</groupId>
-                <artifactId>my-app</artifactId>
-                <version>1</version>
-                <dependencies>
-                  <dependency>
-                    <groupId>com.fasterxml.jackson.core</groupId>
-                    <artifactId>jackson-databind</artifactId>
-                    <version>2.17.0</version>
-                  </dependency>
-                  <dependency>
-                    <groupId>com.fasterxml.jackson.core</groupId>
-                    <artifactId>jackson-core</artifactId>
-                    <version>2.17.0</version>
-                  </dependency>
-                  <dependency>
-                    <groupId>com.fasterxml.jackson.core</groupId>
-                    <artifactId>jackson-annotations</artifactId>
-                    <version>2.17.0</version>
-                  </dependency>
-                </dependencies>
-              </project>
-              """,
-            """
-              <project>
-                <modelVersion>4.0.0</modelVersion>
-                <groupId>com.mycompany.app</groupId>
-                <artifactId>my-app</artifactId>
-                <version>1</version>
-                <dependencies>
-                  <dependency>
-                    <groupId>com.fasterxml.jackson.core</groupId>
-                    <artifactId>jackson-databind</artifactId>
-                    <version>2.17.0</version>
-                  </dependency>
-                </dependencies>
-              </project>
-              """
-          )
+                spec -> spec.recipe(new RemoveRedundantDependencies("*", "*")),
+                //language=xml
+                pomXml(
+                        """
+                                <project>
+                                  <modelVersion>4.0.0</modelVersion>
+                                  <groupId>com.mycompany.app</groupId>
+                                  <artifactId>my-app</artifactId>
+                                  <version>1</version>
+                                  <dependencies>
+                                    <dependency>
+                                      <groupId>com.fasterxml.jackson.core</groupId>
+                                      <artifactId>jackson-databind</artifactId>
+                                      <version>2.17.0</version>
+                                    </dependency>
+                                    <dependency>
+                                      <groupId>com.fasterxml.jackson.core</groupId>
+                                      <artifactId>jackson-core</artifactId>
+                                      <version>2.17.0</version>
+                                    </dependency>
+                                    <dependency>
+                                      <groupId>com.fasterxml.jackson.core</groupId>
+                                      <artifactId>jackson-annotations</artifactId>
+                                      <version>2.17.0</version>
+                                    </dependency>
+                                  </dependencies>
+                                </project>
+                                """,
+                        """
+                                <project>
+                                  <modelVersion>4.0.0</modelVersion>
+                                  <groupId>com.mycompany.app</groupId>
+                                  <artifactId>my-app</artifactId>
+                                  <version>1</version>
+                                  <dependencies>
+                                    <dependency>
+                                      <groupId>com.fasterxml.jackson.core</groupId>
+                                      <artifactId>jackson-databind</artifactId>
+                                      <version>2.17.0</version>
+                                    </dependency>
+                                  </dependencies>
+                                </project>
+                                """
+                )
         );
     }
 
@@ -471,90 +471,90 @@ class RemoveRedundantDependenciesTest implements RewriteTest {
         // spring-boot-starter-web transitively provides spring-boot-starter-json. Both match the
         // `spring-boot-starter-*` glob, so the redundant one must still be removed.
         rewriteRun(
-          //language=xml
-          pomXml(
-            """
-              <project>
-                  <modelVersion>4.0.0</modelVersion>
-                  <groupId>com.sample</groupId>
-                  <artifactId>sample</artifactId>
-                  <version>1.0-SNAPSHOT</version>
-                  <parent>
-                    <groupId>org.springframework.boot</groupId>
-                    <artifactId>spring-boot-starter-parent</artifactId>
-                    <version>3.2.3</version>
-                    <relativePath/>
-                  </parent>
-                  <dependencies>
-                    <dependency>
-                      <groupId>org.springframework.boot</groupId>
-                      <artifactId>spring-boot-starter-web</artifactId>
-                    </dependency>
-                    <dependency>
-                      <groupId>org.springframework.boot</groupId>
-                      <artifactId>spring-boot-starter-json</artifactId>
-                    </dependency>
-                  </dependencies>
-              </project>
-              """,
-            """
-              <project>
-                  <modelVersion>4.0.0</modelVersion>
-                  <groupId>com.sample</groupId>
-                  <artifactId>sample</artifactId>
-                  <version>1.0-SNAPSHOT</version>
-                  <parent>
-                    <groupId>org.springframework.boot</groupId>
-                    <artifactId>spring-boot-starter-parent</artifactId>
-                    <version>3.2.3</version>
-                    <relativePath/>
-                  </parent>
-                  <dependencies>
-                    <dependency>
-                      <groupId>org.springframework.boot</groupId>
-                      <artifactId>spring-boot-starter-web</artifactId>
-                    </dependency>
-                  </dependencies>
-              </project>
-              """
-          )
+                //language=xml
+                pomXml(
+                        """
+                                <project>
+                                    <modelVersion>4.0.0</modelVersion>
+                                    <groupId>com.sample</groupId>
+                                    <artifactId>sample</artifactId>
+                                    <version>1.0-SNAPSHOT</version>
+                                    <parent>
+                                      <groupId>org.springframework.boot</groupId>
+                                      <artifactId>spring-boot-starter-parent</artifactId>
+                                      <version>3.2.3</version>
+                                      <relativePath/>
+                                    </parent>
+                                    <dependencies>
+                                      <dependency>
+                                        <groupId>org.springframework.boot</groupId>
+                                        <artifactId>spring-boot-starter-web</artifactId>
+                                      </dependency>
+                                      <dependency>
+                                        <groupId>org.springframework.boot</groupId>
+                                        <artifactId>spring-boot-starter-json</artifactId>
+                                      </dependency>
+                                    </dependencies>
+                                </project>
+                                """,
+                        """
+                                <project>
+                                    <modelVersion>4.0.0</modelVersion>
+                                    <groupId>com.sample</groupId>
+                                    <artifactId>sample</artifactId>
+                                    <version>1.0-SNAPSHOT</version>
+                                    <parent>
+                                      <groupId>org.springframework.boot</groupId>
+                                      <artifactId>spring-boot-starter-parent</artifactId>
+                                      <version>3.2.3</version>
+                                      <relativePath/>
+                                    </parent>
+                                    <dependencies>
+                                      <dependency>
+                                        <groupId>org.springframework.boot</groupId>
+                                        <artifactId>spring-boot-starter-web</artifactId>
+                                      </dependency>
+                                    </dependencies>
+                                </project>
+                                """
+                )
         );
     }
 
     @Test
     void removeRedundantGradleDependencyWithWildcardArtifactId() {
         rewriteRun(
-          spec -> spec.beforeRecipe(withToolingApi())
-            .recipe(new RemoveRedundantDependencies(
-              "com.fasterxml.jackson.core", "*")),
-          mavenProject("my-app",
-            //language=groovy
-            buildGradle(
-              """
-                plugins {
-                    id 'java-library'
-                }
-                repositories {
-                    mavenCentral()
-                }
-                dependencies {
-                    implementation 'com.fasterxml.jackson.core:jackson-databind:2.17.0'
-                    implementation 'com.fasterxml.jackson.core:jackson-core:2.17.0'
-                }
-                """,
-              """
-                plugins {
-                    id 'java-library'
-                }
-                repositories {
-                    mavenCentral()
-                }
-                dependencies {
-                    implementation 'com.fasterxml.jackson.core:jackson-databind:2.17.0'
-                }
-                """
-            )
-          )
+                spec -> spec.beforeRecipe(withToolingApi())
+                        .recipe(new RemoveRedundantDependencies(
+                                "com.fasterxml.jackson.core", "*")),
+                mavenProject("my-app",
+                        //language=groovy
+                        buildGradle(
+                                """
+                                        plugins {
+                                            id 'java-library'
+                                        }
+                                        repositories {
+                                            mavenCentral()
+                                        }
+                                        dependencies {
+                                            implementation 'com.fasterxml.jackson.core:jackson-databind:2.17.0'
+                                            implementation 'com.fasterxml.jackson.core:jackson-core:2.17.0'
+                                        }
+                                        """,
+                                """
+                                        plugins {
+                                            id 'java-library'
+                                        }
+                                        repositories {
+                                            mavenCentral()
+                                        }
+                                        dependencies {
+                                            implementation 'com.fasterxml.jackson.core:jackson-databind:2.17.0'
+                                        }
+                                        """
+                        )
+                )
         );
     }
 
@@ -562,37 +562,37 @@ class RemoveRedundantDependenciesTest implements RewriteTest {
     @Test
     void removeRuntimeOnlyGradleDependencyTheProviderBringsAtRuntime() {
         rewriteRun(
-          spec -> spec.beforeRecipe(withToolingApi())
-            .recipe(new RemoveRedundantDependencies(
-              "org.springframework.boot", "spring-boot-starter-web")),
-          mavenProject("my-app",
-            //language=groovy
-            buildGradle(
-              """
-                plugins {
-                    id 'java-library'
-                }
-                repositories {
-                    mavenCentral()
-                }
-                dependencies {
-                    implementation 'org.springframework.boot:spring-boot-starter-web:2.0.3.RELEASE'
-                    runtimeOnly 'org.yaml:snakeyaml:1.19'
-                }
-                """,
-              """
-                plugins {
-                    id 'java-library'
-                }
-                repositories {
-                    mavenCentral()
-                }
-                dependencies {
-                    implementation 'org.springframework.boot:spring-boot-starter-web:2.0.3.RELEASE'
-                }
-                """
-            )
-          )
+                spec -> spec.beforeRecipe(withToolingApi())
+                        .recipe(new RemoveRedundantDependencies(
+                                "org.springframework.boot", "spring-boot-starter-web")),
+                mavenProject("my-app",
+                        //language=groovy
+                        buildGradle(
+                                """
+                                        plugins {
+                                            id 'java-library'
+                                        }
+                                        repositories {
+                                            mavenCentral()
+                                        }
+                                        dependencies {
+                                            implementation 'org.springframework.boot:spring-boot-starter-web:2.0.3.RELEASE'
+                                            runtimeOnly 'org.yaml:snakeyaml:1.19'
+                                        }
+                                        """,
+                                """
+                                        plugins {
+                                            id 'java-library'
+                                        }
+                                        repositories {
+                                            mavenCentral()
+                                        }
+                                        dependencies {
+                                            implementation 'org.springframework.boot:spring-boot-starter-web:2.0.3.RELEASE'
+                                        }
+                                        """
+                        )
+                )
         );
     }
 
@@ -600,37 +600,37 @@ class RemoveRedundantDependenciesTest implements RewriteTest {
     @Test
     void removeGradleDependencyDeclaredLowerThanTheProviderAsks() {
         rewriteRun(
-          spec -> spec.beforeRecipe(withToolingApi())
-            .recipe(new RemoveRedundantDependencies(
-              "org.springframework.boot", "spring-boot-starter-web")),
-          mavenProject("my-app",
-            //language=groovy
-            buildGradle(
-              """
-                plugins {
-                    id 'java-library'
-                }
-                repositories {
-                    mavenCentral()
-                }
-                dependencies {
-                    implementation 'org.springframework.boot:spring-boot-starter-web:2.0.3.RELEASE'
-                    implementation 'org.springframework:spring-web:5.0.1.RELEASE'
-                }
-                """,
-              """
-                plugins {
-                    id 'java-library'
-                }
-                repositories {
-                    mavenCentral()
-                }
-                dependencies {
-                    implementation 'org.springframework.boot:spring-boot-starter-web:2.0.3.RELEASE'
-                }
-                """
-            )
-          )
+                spec -> spec.beforeRecipe(withToolingApi())
+                        .recipe(new RemoveRedundantDependencies(
+                                "org.springframework.boot", "spring-boot-starter-web")),
+                mavenProject("my-app",
+                        //language=groovy
+                        buildGradle(
+                                """
+                                        plugins {
+                                            id 'java-library'
+                                        }
+                                        repositories {
+                                            mavenCentral()
+                                        }
+                                        dependencies {
+                                            implementation 'org.springframework.boot:spring-boot-starter-web:2.0.3.RELEASE'
+                                            implementation 'org.springframework:spring-web:5.0.1.RELEASE'
+                                        }
+                                        """,
+                                """
+                                        plugins {
+                                            id 'java-library'
+                                        }
+                                        repositories {
+                                            mavenCentral()
+                                        }
+                                        dependencies {
+                                            implementation 'org.springframework.boot:spring-boot-starter-web:2.0.3.RELEASE'
+                                        }
+                                        """
+                        )
+                )
         );
     }
 
@@ -638,39 +638,39 @@ class RemoveRedundantDependenciesTest implements RewriteTest {
     @Test
     void removeVersionlessGradleDependencyManagedByAPlatform() {
         rewriteRun(
-          spec -> spec.beforeRecipe(withToolingApi())
-            .recipe(new RemoveRedundantDependencies(
-              "org.springframework.boot", "spring-boot-starter-web")),
-          mavenProject("my-app",
-            //language=groovy
-            buildGradle(
-              """
-                plugins {
-                    id 'java-library'
-                }
-                repositories {
-                    mavenCentral()
-                }
-                dependencies {
-                    implementation platform('org.springframework.boot:spring-boot-dependencies:2.7.18')
-                    implementation 'org.springframework.boot:spring-boot-starter-web'
-                    implementation 'org.springframework:spring-web'
-                }
-                """,
-              """
-                plugins {
-                    id 'java-library'
-                }
-                repositories {
-                    mavenCentral()
-                }
-                dependencies {
-                    implementation platform('org.springframework.boot:spring-boot-dependencies:2.7.18')
-                    implementation 'org.springframework.boot:spring-boot-starter-web'
-                }
-                """
-            )
-          )
+                spec -> spec.beforeRecipe(withToolingApi())
+                        .recipe(new RemoveRedundantDependencies(
+                                "org.springframework.boot", "spring-boot-starter-web")),
+                mavenProject("my-app",
+                        //language=groovy
+                        buildGradle(
+                                """
+                                        plugins {
+                                            id 'java-library'
+                                        }
+                                        repositories {
+                                            mavenCentral()
+                                        }
+                                        dependencies {
+                                            implementation platform('org.springframework.boot:spring-boot-dependencies:2.7.18')
+                                            implementation 'org.springframework.boot:spring-boot-starter-web'
+                                            implementation 'org.springframework:spring-web'
+                                        }
+                                        """,
+                                """
+                                        plugins {
+                                            id 'java-library'
+                                        }
+                                        repositories {
+                                            mavenCentral()
+                                        }
+                                        dependencies {
+                                            implementation platform('org.springframework.boot:spring-boot-dependencies:2.7.18')
+                                            implementation 'org.springframework.boot:spring-boot-starter-web'
+                                        }
+                                        """
+                        )
+                )
         );
     }
 
@@ -679,39 +679,39 @@ class RemoveRedundantDependenciesTest implements RewriteTest {
     @Test
     void removeGradleDependencyDeclaringExclusionsTheProviderPathIgnores() {
         rewriteRun(
-          spec -> spec.beforeRecipe(withToolingApi())
-            .recipe(new RemoveRedundantDependencies(
-              "org.springframework.boot", "spring-boot-starter-json")),
-          mavenProject("my-app",
-            //language=groovy
-            buildGradle(
-              """
-                plugins {
-                    id 'java-library'
-                }
-                repositories {
-                    mavenCentral()
-                }
-                dependencies {
-                    implementation 'org.springframework.boot:spring-boot-starter-json:2.0.3.RELEASE'
-                    implementation('com.fasterxml.jackson.core:jackson-databind:2.9.6') {
-                        exclude group: 'com.fasterxml.jackson.core', module: 'jackson-annotations'
-                    }
-                }
-                """,
-              """
-                plugins {
-                    id 'java-library'
-                }
-                repositories {
-                    mavenCentral()
-                }
-                dependencies {
-                    implementation 'org.springframework.boot:spring-boot-starter-json:2.0.3.RELEASE'
-                }
-                """
-            )
-          )
+                spec -> spec.beforeRecipe(withToolingApi())
+                        .recipe(new RemoveRedundantDependencies(
+                                "org.springframework.boot", "spring-boot-starter-json")),
+                mavenProject("my-app",
+                        //language=groovy
+                        buildGradle(
+                                """
+                                        plugins {
+                                            id 'java-library'
+                                        }
+                                        repositories {
+                                            mavenCentral()
+                                        }
+                                        dependencies {
+                                            implementation 'org.springframework.boot:spring-boot-starter-json:2.0.3.RELEASE'
+                                            implementation('com.fasterxml.jackson.core:jackson-databind:2.9.6') {
+                                                exclude group: 'com.fasterxml.jackson.core', module: 'jackson-annotations'
+                                            }
+                                        }
+                                        """,
+                                """
+                                        plugins {
+                                            id 'java-library'
+                                        }
+                                        repositories {
+                                            mavenCentral()
+                                        }
+                                        dependencies {
+                                            implementation 'org.springframework.boot:spring-boot-starter-json:2.0.3.RELEASE'
+                                        }
+                                        """
+                        )
+                )
         );
     }
 
@@ -720,56 +720,56 @@ class RemoveRedundantDependenciesTest implements RewriteTest {
     @Test
     void removesDependencyWhenAnotherDirectDependencyWouldMediateToAHigherVersion() {
         rewriteRun(
-          spec -> spec.recipe(new RemoveRedundantDependencies(
-            "org.springframework.boot", "spring-boot-starter-web")),
-          //language=xml
-          pomXml(
-            """
-              <project>
-                <modelVersion>4.0.0</modelVersion>
-                <groupId>com.mycompany.app</groupId>
-                <artifactId>my-app</artifactId>
-                <version>1</version>
-                <dependencies>
-                  <dependency>
-                    <groupId>org.springframework.boot</groupId>
-                    <artifactId>spring-boot-starter-web</artifactId>
-                    <version>2.0.3.RELEASE</version>
-                  </dependency>
-                  <dependency>
-                    <groupId>org.springframework.boot</groupId>
-                    <artifactId>spring-boot-starter-security</artifactId>
-                    <version>2.0.4.RELEASE</version>
-                  </dependency>
-                  <dependency>
-                    <groupId>org.springframework</groupId>
-                    <artifactId>spring-context</artifactId>
-                    <version>5.0.7.RELEASE</version>
-                  </dependency>
-                </dependencies>
-              </project>
-              """,
-            """
-              <project>
-                <modelVersion>4.0.0</modelVersion>
-                <groupId>com.mycompany.app</groupId>
-                <artifactId>my-app</artifactId>
-                <version>1</version>
-                <dependencies>
-                  <dependency>
-                    <groupId>org.springframework.boot</groupId>
-                    <artifactId>spring-boot-starter-web</artifactId>
-                    <version>2.0.3.RELEASE</version>
-                  </dependency>
-                  <dependency>
-                    <groupId>org.springframework.boot</groupId>
-                    <artifactId>spring-boot-starter-security</artifactId>
-                    <version>2.0.4.RELEASE</version>
-                  </dependency>
-                </dependencies>
-              </project>
-              """
-          )
+                spec -> spec.recipe(new RemoveRedundantDependencies(
+                        "org.springframework.boot", "spring-boot-starter-web")),
+                //language=xml
+                pomXml(
+                        """
+                                <project>
+                                  <modelVersion>4.0.0</modelVersion>
+                                  <groupId>com.mycompany.app</groupId>
+                                  <artifactId>my-app</artifactId>
+                                  <version>1</version>
+                                  <dependencies>
+                                    <dependency>
+                                      <groupId>org.springframework.boot</groupId>
+                                      <artifactId>spring-boot-starter-web</artifactId>
+                                      <version>2.0.3.RELEASE</version>
+                                    </dependency>
+                                    <dependency>
+                                      <groupId>org.springframework.boot</groupId>
+                                      <artifactId>spring-boot-starter-security</artifactId>
+                                      <version>2.0.4.RELEASE</version>
+                                    </dependency>
+                                    <dependency>
+                                      <groupId>org.springframework</groupId>
+                                      <artifactId>spring-context</artifactId>
+                                      <version>5.0.7.RELEASE</version>
+                                    </dependency>
+                                  </dependencies>
+                                </project>
+                                """,
+                        """
+                                <project>
+                                  <modelVersion>4.0.0</modelVersion>
+                                  <groupId>com.mycompany.app</groupId>
+                                  <artifactId>my-app</artifactId>
+                                  <version>1</version>
+                                  <dependencies>
+                                    <dependency>
+                                      <groupId>org.springframework.boot</groupId>
+                                      <artifactId>spring-boot-starter-web</artifactId>
+                                      <version>2.0.3.RELEASE</version>
+                                    </dependency>
+                                    <dependency>
+                                      <groupId>org.springframework.boot</groupId>
+                                      <artifactId>spring-boot-starter-security</artifactId>
+                                      <version>2.0.4.RELEASE</version>
+                                    </dependency>
+                                  </dependencies>
+                                </project>
+                                """
+                )
         );
     }
 
@@ -778,77 +778,77 @@ class RemoveRedundantDependenciesTest implements RewriteTest {
     @Test
     void removesDependencyWhenSiblingWouldMediateToALowerVersionButABomManagesIt() {
         rewriteRun(
-          spec -> spec.recipe(new RemoveRedundantDependencies(
-            "org.springframework.boot", "spring-boot-starter-web")),
-          //language=xml
-          pomXml(
-            """
-              <project>
-                <modelVersion>4.0.0</modelVersion>
-                <groupId>com.mycompany.app</groupId>
-                <artifactId>my-app</artifactId>
-                <version>1</version>
-                <dependencyManagement>
-                  <dependencies>
-                    <dependency>
-                      <groupId>org.springframework</groupId>
-                      <artifactId>spring-framework-bom</artifactId>
-                      <version>5.1.9.RELEASE</version>
-                      <type>pom</type>
-                      <scope>import</scope>
-                    </dependency>
-                  </dependencies>
-                </dependencyManagement>
-                <dependencies>
-                  <dependency>
-                    <groupId>org.apache.struts</groupId>
-                    <artifactId>struts2-spring-plugin</artifactId>
-                    <version>2.5.20</version>
-                  </dependency>
-                  <dependency>
-                    <groupId>org.springframework.boot</groupId>
-                    <artifactId>spring-boot-starter-web</artifactId>
-                    <version>2.1.7.RELEASE</version>
-                  </dependency>
-                  <dependency>
-                    <groupId>org.springframework</groupId>
-                    <artifactId>spring-web</artifactId>
-                  </dependency>
-                </dependencies>
-              </project>
-              """,
-            """
-              <project>
-                <modelVersion>4.0.0</modelVersion>
-                <groupId>com.mycompany.app</groupId>
-                <artifactId>my-app</artifactId>
-                <version>1</version>
-                <dependencyManagement>
-                  <dependencies>
-                    <dependency>
-                      <groupId>org.springframework</groupId>
-                      <artifactId>spring-framework-bom</artifactId>
-                      <version>5.1.9.RELEASE</version>
-                      <type>pom</type>
-                      <scope>import</scope>
-                    </dependency>
-                  </dependencies>
-                </dependencyManagement>
-                <dependencies>
-                  <dependency>
-                    <groupId>org.apache.struts</groupId>
-                    <artifactId>struts2-spring-plugin</artifactId>
-                    <version>2.5.20</version>
-                  </dependency>
-                  <dependency>
-                    <groupId>org.springframework.boot</groupId>
-                    <artifactId>spring-boot-starter-web</artifactId>
-                    <version>2.1.7.RELEASE</version>
-                  </dependency>
-                </dependencies>
-              </project>
-              """
-          )
+                spec -> spec.recipe(new RemoveRedundantDependencies(
+                        "org.springframework.boot", "spring-boot-starter-web")),
+                //language=xml
+                pomXml(
+                        """
+                                <project>
+                                  <modelVersion>4.0.0</modelVersion>
+                                  <groupId>com.mycompany.app</groupId>
+                                  <artifactId>my-app</artifactId>
+                                  <version>1</version>
+                                  <dependencyManagement>
+                                    <dependencies>
+                                      <dependency>
+                                        <groupId>org.springframework</groupId>
+                                        <artifactId>spring-framework-bom</artifactId>
+                                        <version>5.1.9.RELEASE</version>
+                                        <type>pom</type>
+                                        <scope>import</scope>
+                                      </dependency>
+                                    </dependencies>
+                                  </dependencyManagement>
+                                  <dependencies>
+                                    <dependency>
+                                      <groupId>org.apache.struts</groupId>
+                                      <artifactId>struts2-spring-plugin</artifactId>
+                                      <version>2.5.20</version>
+                                    </dependency>
+                                    <dependency>
+                                      <groupId>org.springframework.boot</groupId>
+                                      <artifactId>spring-boot-starter-web</artifactId>
+                                      <version>2.1.7.RELEASE</version>
+                                    </dependency>
+                                    <dependency>
+                                      <groupId>org.springframework</groupId>
+                                      <artifactId>spring-web</artifactId>
+                                    </dependency>
+                                  </dependencies>
+                                </project>
+                                """,
+                        """
+                                <project>
+                                  <modelVersion>4.0.0</modelVersion>
+                                  <groupId>com.mycompany.app</groupId>
+                                  <artifactId>my-app</artifactId>
+                                  <version>1</version>
+                                  <dependencyManagement>
+                                    <dependencies>
+                                      <dependency>
+                                        <groupId>org.springframework</groupId>
+                                        <artifactId>spring-framework-bom</artifactId>
+                                        <version>5.1.9.RELEASE</version>
+                                        <type>pom</type>
+                                        <scope>import</scope>
+                                      </dependency>
+                                    </dependencies>
+                                  </dependencyManagement>
+                                  <dependencies>
+                                    <dependency>
+                                      <groupId>org.apache.struts</groupId>
+                                      <artifactId>struts2-spring-plugin</artifactId>
+                                      <version>2.5.20</version>
+                                    </dependency>
+                                    <dependency>
+                                      <groupId>org.springframework.boot</groupId>
+                                      <artifactId>spring-boot-starter-web</artifactId>
+                                      <version>2.1.7.RELEASE</version>
+                                    </dependency>
+                                  </dependencies>
+                                </project>
+                                """
+                )
         );
     }
 
@@ -857,424 +857,424 @@ class RemoveRedundantDependenciesTest implements RewriteTest {
     @Test
     void removesDependencyWhenABomManagesAHigherVersion() {
         rewriteRun(
-          spec -> spec.recipe(new RemoveRedundantDependencies(
-            "org.springframework.boot", "spring-boot-starter-web")),
-          //language=xml
-          pomXml(
-            """
-              <project>
-                <modelVersion>4.0.0</modelVersion>
-                <groupId>com.mycompany.app</groupId>
-                <artifactId>my-app</artifactId>
-                <version>1</version>
-                <dependencyManagement>
-                  <dependencies>
-                    <dependency>
-                      <groupId>org.springframework</groupId>
-                      <artifactId>spring-framework-bom</artifactId>
-                      <version>5.1.10.RELEASE</version>
-                      <type>pom</type>
-                      <scope>import</scope>
-                    </dependency>
-                  </dependencies>
-                </dependencyManagement>
-                <dependencies>
-                  <dependency>
-                    <groupId>org.apache.struts</groupId>
-                    <artifactId>struts2-spring-plugin</artifactId>
-                    <version>2.5.20</version>
-                  </dependency>
-                  <dependency>
-                    <groupId>org.springframework.boot</groupId>
-                    <artifactId>spring-boot-starter-web</artifactId>
-                    <version>2.1.7.RELEASE</version>
-                  </dependency>
-                  <dependency>
-                    <groupId>org.springframework</groupId>
-                    <artifactId>spring-web</artifactId>
-                    <version>5.1.9.RELEASE</version>
-                  </dependency>
-                </dependencies>
-              </project>
-              """,
-            """
-              <project>
-                <modelVersion>4.0.0</modelVersion>
-                <groupId>com.mycompany.app</groupId>
-                <artifactId>my-app</artifactId>
-                <version>1</version>
-                <dependencyManagement>
-                  <dependencies>
-                    <dependency>
-                      <groupId>org.springframework</groupId>
-                      <artifactId>spring-framework-bom</artifactId>
-                      <version>5.1.10.RELEASE</version>
-                      <type>pom</type>
-                      <scope>import</scope>
-                    </dependency>
-                  </dependencies>
-                </dependencyManagement>
-                <dependencies>
-                  <dependency>
-                    <groupId>org.apache.struts</groupId>
-                    <artifactId>struts2-spring-plugin</artifactId>
-                    <version>2.5.20</version>
-                  </dependency>
-                  <dependency>
-                    <groupId>org.springframework.boot</groupId>
-                    <artifactId>spring-boot-starter-web</artifactId>
-                    <version>2.1.7.RELEASE</version>
-                  </dependency>
-                </dependencies>
-              </project>
-              """
-          )
+                spec -> spec.recipe(new RemoveRedundantDependencies(
+                        "org.springframework.boot", "spring-boot-starter-web")),
+                //language=xml
+                pomXml(
+                        """
+                                <project>
+                                  <modelVersion>4.0.0</modelVersion>
+                                  <groupId>com.mycompany.app</groupId>
+                                  <artifactId>my-app</artifactId>
+                                  <version>1</version>
+                                  <dependencyManagement>
+                                    <dependencies>
+                                      <dependency>
+                                        <groupId>org.springframework</groupId>
+                                        <artifactId>spring-framework-bom</artifactId>
+                                        <version>5.1.10.RELEASE</version>
+                                        <type>pom</type>
+                                        <scope>import</scope>
+                                      </dependency>
+                                    </dependencies>
+                                  </dependencyManagement>
+                                  <dependencies>
+                                    <dependency>
+                                      <groupId>org.apache.struts</groupId>
+                                      <artifactId>struts2-spring-plugin</artifactId>
+                                      <version>2.5.20</version>
+                                    </dependency>
+                                    <dependency>
+                                      <groupId>org.springframework.boot</groupId>
+                                      <artifactId>spring-boot-starter-web</artifactId>
+                                      <version>2.1.7.RELEASE</version>
+                                    </dependency>
+                                    <dependency>
+                                      <groupId>org.springframework</groupId>
+                                      <artifactId>spring-web</artifactId>
+                                      <version>5.1.9.RELEASE</version>
+                                    </dependency>
+                                  </dependencies>
+                                </project>
+                                """,
+                        """
+                                <project>
+                                  <modelVersion>4.0.0</modelVersion>
+                                  <groupId>com.mycompany.app</groupId>
+                                  <artifactId>my-app</artifactId>
+                                  <version>1</version>
+                                  <dependencyManagement>
+                                    <dependencies>
+                                      <dependency>
+                                        <groupId>org.springframework</groupId>
+                                        <artifactId>spring-framework-bom</artifactId>
+                                        <version>5.1.10.RELEASE</version>
+                                        <type>pom</type>
+                                        <scope>import</scope>
+                                      </dependency>
+                                    </dependencies>
+                                  </dependencyManagement>
+                                  <dependencies>
+                                    <dependency>
+                                      <groupId>org.apache.struts</groupId>
+                                      <artifactId>struts2-spring-plugin</artifactId>
+                                      <version>2.5.20</version>
+                                    </dependency>
+                                    <dependency>
+                                      <groupId>org.springframework.boot</groupId>
+                                      <artifactId>spring-boot-starter-web</artifactId>
+                                      <version>2.1.7.RELEASE</version>
+                                    </dependency>
+                                  </dependencies>
+                                </project>
+                                """
+                )
         );
     }
 
     private static final String JACKSON_BEFORE = """
-      <project>
-        <modelVersion>4.0.0</modelVersion>
-        <groupId>com.mycompany.app</groupId>
-        <artifactId>my-app</artifactId>
-        <version>1</version>
-        <dependencies>
-          <dependency>
-            <groupId>com.fasterxml.jackson.core</groupId>
-            <artifactId>jackson-databind</artifactId>
-            <version>2.17.0</version>
-          </dependency>
-          <dependency>
-            <groupId>com.fasterxml.jackson.core</groupId>
-            <artifactId>jackson-core</artifactId>
-            <version>2.17.0</version>
-          </dependency>
-        </dependencies>
-      </project>
-      """;
+            <project>
+              <modelVersion>4.0.0</modelVersion>
+              <groupId>com.mycompany.app</groupId>
+              <artifactId>my-app</artifactId>
+              <version>1</version>
+              <dependencies>
+                <dependency>
+                  <groupId>com.fasterxml.jackson.core</groupId>
+                  <artifactId>jackson-databind</artifactId>
+                  <version>2.17.0</version>
+                </dependency>
+                <dependency>
+                  <groupId>com.fasterxml.jackson.core</groupId>
+                  <artifactId>jackson-core</artifactId>
+                  <version>2.17.0</version>
+                </dependency>
+              </dependencies>
+            </project>
+            """;
 
     private static final String JACKSON_AFTER = """
-      <project>
-        <modelVersion>4.0.0</modelVersion>
-        <groupId>com.mycompany.app</groupId>
-        <artifactId>my-app</artifactId>
-        <version>1</version>
-        <dependencies>
-          <dependency>
-            <groupId>com.fasterxml.jackson.core</groupId>
-            <artifactId>jackson-databind</artifactId>
-            <version>2.17.0</version>
-          </dependency>
-        </dependencies>
-      </project>
-      """;
+            <project>
+              <modelVersion>4.0.0</modelVersion>
+              <groupId>com.mycompany.app</groupId>
+              <artifactId>my-app</artifactId>
+              <version>1</version>
+              <dependencies>
+                <dependency>
+                  <groupId>com.fasterxml.jackson.core</groupId>
+                  <artifactId>jackson-databind</artifactId>
+                  <version>2.17.0</version>
+                </dependency>
+              </dependencies>
+            </project>
+            """;
 
     @Nested
     class NoChange {
         @Test
         void doNotRemoveWhenVersionsDiffer() {
             rewriteRun(
-              spec -> spec.recipe(new RemoveRedundantDependencies(
-                "com.fasterxml.jackson.core", "jackson-databind")),
-              mavenProject("my-app",
-                //language=xml
-                pomXml(
-                  """
-                    <project>
-                      <modelVersion>4.0.0</modelVersion>
-                      <groupId>com.mycompany.app</groupId>
-                      <artifactId>my-app</artifactId>
-                      <version>1</version>
-                      <dependencies>
-                        <dependency>
-                          <groupId>com.fasterxml.jackson.core</groupId>
-                          <artifactId>jackson-databind</artifactId>
-                          <version>2.17.0</version>
-                        </dependency>
-                        <dependency>
-                          <groupId>com.fasterxml.jackson.core</groupId>
-                          <artifactId>jackson-core</artifactId>
-                          <version>2.16.0</version>
-                        </dependency>
-                      </dependencies>
-                    </project>
-                    """
-                )
-              )
+                    spec -> spec.recipe(new RemoveRedundantDependencies(
+                            "com.fasterxml.jackson.core", "jackson-databind")),
+                    mavenProject("my-app",
+                            //language=xml
+                            pomXml(
+                                    """
+                                            <project>
+                                              <modelVersion>4.0.0</modelVersion>
+                                              <groupId>com.mycompany.app</groupId>
+                                              <artifactId>my-app</artifactId>
+                                              <version>1</version>
+                                              <dependencies>
+                                                <dependency>
+                                                  <groupId>com.fasterxml.jackson.core</groupId>
+                                                  <artifactId>jackson-databind</artifactId>
+                                                  <version>2.17.0</version>
+                                                </dependency>
+                                                <dependency>
+                                                  <groupId>com.fasterxml.jackson.core</groupId>
+                                                  <artifactId>jackson-core</artifactId>
+                                                  <version>2.16.0</version>
+                                                </dependency>
+                                              </dependencies>
+                                            </project>
+                                            """
+                            )
+                    )
             );
         }
 
         @Test
         void doNotRemoveWhenExcluded() {
             rewriteRun(
-              spec -> spec.recipe(new RemoveRedundantDependencies(
-                "com.fasterxml.jackson.core", "jackson-databind")),
-              mavenProject("my-app",
-                //language=xml
-                pomXml(
-                  """
-                    <project>
-                      <modelVersion>4.0.0</modelVersion>
-                      <groupId>com.mycompany.app</groupId>
-                      <artifactId>my-app</artifactId>
-                      <version>1</version>
-                      <dependencies>
-                        <dependency>
-                          <groupId>com.fasterxml.jackson.core</groupId>
-                          <artifactId>jackson-databind</artifactId>
-                          <version>2.17.0</version>
-                          <exclusions>
-                            <exclusion>
-                              <groupId>com.fasterxml.jackson.core</groupId>
-                              <artifactId>jackson-core</artifactId>
-                            </exclusion>
-                          </exclusions>
-                        </dependency>
-                        <dependency>
-                          <groupId>com.fasterxml.jackson.core</groupId>
-                          <artifactId>jackson-core</artifactId>
-                          <version>2.17.0</version>
-                        </dependency>
-                      </dependencies>
-                    </project>
-                    """
-                )
-              )
+                    spec -> spec.recipe(new RemoveRedundantDependencies(
+                            "com.fasterxml.jackson.core", "jackson-databind")),
+                    mavenProject("my-app",
+                            //language=xml
+                            pomXml(
+                                    """
+                                            <project>
+                                              <modelVersion>4.0.0</modelVersion>
+                                              <groupId>com.mycompany.app</groupId>
+                                              <artifactId>my-app</artifactId>
+                                              <version>1</version>
+                                              <dependencies>
+                                                <dependency>
+                                                  <groupId>com.fasterxml.jackson.core</groupId>
+                                                  <artifactId>jackson-databind</artifactId>
+                                                  <version>2.17.0</version>
+                                                  <exclusions>
+                                                    <exclusion>
+                                                      <groupId>com.fasterxml.jackson.core</groupId>
+                                                      <artifactId>jackson-core</artifactId>
+                                                    </exclusion>
+                                                  </exclusions>
+                                                </dependency>
+                                                <dependency>
+                                                  <groupId>com.fasterxml.jackson.core</groupId>
+                                                  <artifactId>jackson-core</artifactId>
+                                                  <version>2.17.0</version>
+                                                </dependency>
+                                              </dependencies>
+                                            </project>
+                                            """
+                            )
+                    )
             );
         }
 
         @Test
         void doNotRemoveDirectDependencyItself() {
             rewriteRun(
-              spec -> spec.recipe(new RemoveRedundantDependencies(
-                "com.fasterxml.jackson.core", "jackson-databind")),
-              mavenProject("my-app",
-                //language=xml
-                pomXml(
-                  """
-                    <project>
-                      <modelVersion>4.0.0</modelVersion>
-                      <groupId>com.mycompany.app</groupId>
-                      <artifactId>my-app</artifactId>
-                      <version>1</version>
-                      <dependencies>
-                        <dependency>
-                          <groupId>com.fasterxml.jackson.core</groupId>
-                          <artifactId>jackson-databind</artifactId>
-                          <version>2.17.0</version>
-                        </dependency>
-                      </dependencies>
-                    </project>
-                    """
-                )
-              )
+                    spec -> spec.recipe(new RemoveRedundantDependencies(
+                            "com.fasterxml.jackson.core", "jackson-databind")),
+                    mavenProject("my-app",
+                            //language=xml
+                            pomXml(
+                                    """
+                                            <project>
+                                              <modelVersion>4.0.0</modelVersion>
+                                              <groupId>com.mycompany.app</groupId>
+                                              <artifactId>my-app</artifactId>
+                                              <version>1</version>
+                                              <dependencies>
+                                                <dependency>
+                                                  <groupId>com.fasterxml.jackson.core</groupId>
+                                                  <artifactId>jackson-databind</artifactId>
+                                                  <version>2.17.0</version>
+                                                </dependency>
+                                              </dependencies>
+                                            </project>
+                                            """
+                            )
+                    )
             );
         }
 
         @Test
         void noMatchingParentDependency() {
             rewriteRun(
-              spec -> spec.recipe(new RemoveRedundantDependencies(
-                "org.nonexistent", "nonexistent")),
-              mavenProject("my-app",
-                //language=xml
-                pomXml(
-                  """
-                    <project>
-                      <modelVersion>4.0.0</modelVersion>
-                      <groupId>com.mycompany.app</groupId>
-                      <artifactId>my-app</artifactId>
-                      <version>1</version>
-                      <dependencies>
-                        <dependency>
-                          <groupId>com.fasterxml.jackson.core</groupId>
-                          <artifactId>jackson-databind</artifactId>
-                          <version>2.17.0</version>
-                        </dependency>
-                        <dependency>
-                          <groupId>com.fasterxml.jackson.core</groupId>
-                          <artifactId>jackson-core</artifactId>
-                          <version>2.17.0</version>
-                        </dependency>
-                      </dependencies>
-                    </project>
-                    """
-                )
-              )
+                    spec -> spec.recipe(new RemoveRedundantDependencies(
+                            "org.nonexistent", "nonexistent")),
+                    mavenProject("my-app",
+                            //language=xml
+                            pomXml(
+                                    """
+                                            <project>
+                                              <modelVersion>4.0.0</modelVersion>
+                                              <groupId>com.mycompany.app</groupId>
+                                              <artifactId>my-app</artifactId>
+                                              <version>1</version>
+                                              <dependencies>
+                                                <dependency>
+                                                  <groupId>com.fasterxml.jackson.core</groupId>
+                                                  <artifactId>jackson-databind</artifactId>
+                                                  <version>2.17.0</version>
+                                                </dependency>
+                                                <dependency>
+                                                  <groupId>com.fasterxml.jackson.core</groupId>
+                                                  <artifactId>jackson-core</artifactId>
+                                                  <version>2.17.0</version>
+                                                </dependency>
+                                              </dependencies>
+                                            </project>
+                                            """
+                            )
+                    )
             );
         }
 
         @Test
         void keepsTomcatEmbedCoreWhenExclusionsDiffer() {
             rewriteRun(
-              //language=xml
-              pomXml(
-                """
-                  <project>
-                      <modelVersion>4.0.0</modelVersion>
-                      <groupId>com.sample</groupId>
-                      <artifactId>sample</artifactId>
-                      <version>1.0-SNAPSHOT</version>
-                      <parent>
-                        <groupId>org.springframework.boot</groupId>
-                        <artifactId>spring-boot-starter-parent</artifactId>
-                        <version>3.2.3</version>
-                        <relativePath/>
-                      </parent>
-                      <dependencies>
-                        <dependency>
-                          <groupId>org.springframework.boot</groupId>
-                          <artifactId>spring-boot-starter-web</artifactId>
-                        </dependency>
-                        <dependency>
-                          <groupId>org.apache.tomcat.embed</groupId>
-                          <artifactId>tomcat-embed-core</artifactId>
-                          <exclusions>
-                            <exclusion>
-                              <groupId>org.apache.tomcat</groupId>
-                              <artifactId>tomcat-embed-programmatic</artifactId>
-                            </exclusion>
-                          </exclusions>
-                        </dependency>
-                      </dependencies>
-                  </project>
-                  """
-              )
+                    //language=xml
+                    pomXml(
+                            """
+                                    <project>
+                                        <modelVersion>4.0.0</modelVersion>
+                                        <groupId>com.sample</groupId>
+                                        <artifactId>sample</artifactId>
+                                        <version>1.0-SNAPSHOT</version>
+                                        <parent>
+                                          <groupId>org.springframework.boot</groupId>
+                                          <artifactId>spring-boot-starter-parent</artifactId>
+                                          <version>3.2.3</version>
+                                          <relativePath/>
+                                        </parent>
+                                        <dependencies>
+                                          <dependency>
+                                            <groupId>org.springframework.boot</groupId>
+                                            <artifactId>spring-boot-starter-web</artifactId>
+                                          </dependency>
+                                          <dependency>
+                                            <groupId>org.apache.tomcat.embed</groupId>
+                                            <artifactId>tomcat-embed-core</artifactId>
+                                            <exclusions>
+                                              <exclusion>
+                                                <groupId>org.apache.tomcat</groupId>
+                                                <artifactId>tomcat-embed-programmatic</artifactId>
+                                              </exclusion>
+                                            </exclusions>
+                                          </dependency>
+                                        </dependencies>
+                                    </project>
+                                    """
+                    )
             );
         }
 
         @Test
         void keepsTomcatEmbedCoreWhenDirectHasNoExclusions() {
             rewriteRun(
-              //language=xml
-              pomXml(
-                """
-                  <project>
-                      <modelVersion>4.0.0</modelVersion>
-                      <groupId>com.sample</groupId>
-                      <artifactId>sample</artifactId>
-                      <version>1.0-SNAPSHOT</version>
-                      <parent>
-                        <groupId>org.springframework.boot</groupId>
-                        <artifactId>spring-boot-starter-parent</artifactId>
-                        <version>3.2.3</version>
-                        <relativePath/>
-                      </parent>
-                      <dependencies>
-                        <dependency>
-                          <groupId>org.springframework.boot</groupId>
-                          <artifactId>spring-boot-starter-web</artifactId>
-                        </dependency>
-                        <dependency>
-                          <groupId>org.apache.tomcat.embed</groupId>
-                          <artifactId>tomcat-embed-core</artifactId>
-                        </dependency>
-                      </dependencies>
-                  </project>
-                  """
-              )
+                    //language=xml
+                    pomXml(
+                            """
+                                    <project>
+                                        <modelVersion>4.0.0</modelVersion>
+                                        <groupId>com.sample</groupId>
+                                        <artifactId>sample</artifactId>
+                                        <version>1.0-SNAPSHOT</version>
+                                        <parent>
+                                          <groupId>org.springframework.boot</groupId>
+                                          <artifactId>spring-boot-starter-parent</artifactId>
+                                          <version>3.2.3</version>
+                                          <relativePath/>
+                                        </parent>
+                                        <dependencies>
+                                          <dependency>
+                                            <groupId>org.springframework.boot</groupId>
+                                            <artifactId>spring-boot-starter-web</artifactId>
+                                          </dependency>
+                                          <dependency>
+                                            <groupId>org.apache.tomcat.embed</groupId>
+                                            <artifactId>tomcat-embed-core</artifactId>
+                                          </dependency>
+                                        </dependencies>
+                                    </project>
+                                    """
+                    )
             );
         }
 
         @Test
         void keepsDirectCompileJunitJupiterWhenTransitiveIsTestScoped() {
             rewriteRun(
-              //language=xml
-              pomXml(
-                """
-                  <project>
-                      <modelVersion>4.0.0</modelVersion>
-                      <groupId>com.sample</groupId>
-                      <artifactId>sample</artifactId>
-                      <version>1.0-SNAPSHOT</version>
-                      <parent>
-                        <groupId>org.springframework.boot</groupId>
-                        <artifactId>spring-boot-starter-parent</artifactId>
-                        <version>3.2.3</version>
-                        <relativePath/>
-                      </parent>
-                      <dependencies>
-                        <dependency>
-                          <groupId>org.junit.jupiter</groupId>
-                          <artifactId>junit-jupiter</artifactId>
-                        </dependency>
-                        <dependency>
-                          <groupId>org.springframework.boot</groupId>
-                          <artifactId>spring-boot-starter-test</artifactId>
-                          <scope>test</scope>
-                        </dependency>
-                      </dependencies>
-                  </project>
-                  """
-              )
+                    //language=xml
+                    pomXml(
+                            """
+                                    <project>
+                                        <modelVersion>4.0.0</modelVersion>
+                                        <groupId>com.sample</groupId>
+                                        <artifactId>sample</artifactId>
+                                        <version>1.0-SNAPSHOT</version>
+                                        <parent>
+                                          <groupId>org.springframework.boot</groupId>
+                                          <artifactId>spring-boot-starter-parent</artifactId>
+                                          <version>3.2.3</version>
+                                          <relativePath/>
+                                        </parent>
+                                        <dependencies>
+                                          <dependency>
+                                            <groupId>org.junit.jupiter</groupId>
+                                            <artifactId>junit-jupiter</artifactId>
+                                          </dependency>
+                                          <dependency>
+                                            <groupId>org.springframework.boot</groupId>
+                                            <artifactId>spring-boot-starter-test</artifactId>
+                                            <scope>test</scope>
+                                          </dependency>
+                                        </dependencies>
+                                    </project>
+                                    """
+                    )
             );
         }
 
         @Test
         void keepsRuntimeTomcatEmbedCoreWhenTransitiveIsCompileScoped() {
             rewriteRun(
-              //language=xml
-              pomXml(
-                """
-                  <project>
-                      <modelVersion>4.0.0</modelVersion>
-                      <groupId>com.sample</groupId>
-                      <artifactId>sample</artifactId>
-                      <version>1.0-SNAPSHOT</version>
-                      <parent>
-                        <groupId>org.springframework.boot</groupId>
-                        <artifactId>spring-boot-starter-parent</artifactId>
-                        <version>3.2.3</version>
-                        <relativePath/>
-                      </parent>
-                      <dependencies>
-                        <dependency>
-                          <groupId>org.springframework.boot</groupId>
-                          <artifactId>spring-boot-starter-web</artifactId>
-                        </dependency>
-                        <dependency>
-                          <groupId>org.apache.tomcat.embed</groupId>
-                          <artifactId>tomcat-embed-core</artifactId>
-                          <scope>runtime</scope>
-                        </dependency>
-                      </dependencies>
-                  </project>
-                  """
-              )
+                    //language=xml
+                    pomXml(
+                            """
+                                    <project>
+                                        <modelVersion>4.0.0</modelVersion>
+                                        <groupId>com.sample</groupId>
+                                        <artifactId>sample</artifactId>
+                                        <version>1.0-SNAPSHOT</version>
+                                        <parent>
+                                          <groupId>org.springframework.boot</groupId>
+                                          <artifactId>spring-boot-starter-parent</artifactId>
+                                          <version>3.2.3</version>
+                                          <relativePath/>
+                                        </parent>
+                                        <dependencies>
+                                          <dependency>
+                                            <groupId>org.springframework.boot</groupId>
+                                            <artifactId>spring-boot-starter-web</artifactId>
+                                          </dependency>
+                                          <dependency>
+                                            <groupId>org.apache.tomcat.embed</groupId>
+                                            <artifactId>tomcat-embed-core</artifactId>
+                                            <scope>runtime</scope>
+                                          </dependency>
+                                        </dependencies>
+                                    </project>
+                                    """
+                    )
             );
         }
 
         @Test
         void keepsDirectCompileTomcatEmbedCoreWhenProviderIsProvidedScoped() {
             rewriteRun(
-              //language=xml
-              pomXml(
-                """
-                  <project>
-                      <modelVersion>4.0.0</modelVersion>
-                      <groupId>com.sample</groupId>
-                      <artifactId>sample</artifactId>
-                      <version>1.0-SNAPSHOT</version>
-                      <parent>
-                        <groupId>org.springframework.boot</groupId>
-                        <artifactId>spring-boot-starter-parent</artifactId>
-                        <version>3.2.3</version>
-                        <relativePath/>
-                      </parent>
-                      <dependencies>
-                        <dependency>
-                          <groupId>org.springframework.boot</groupId>
-                          <artifactId>spring-boot-starter-web</artifactId>
-                          <scope>provided</scope>
-                        </dependency>
-                        <dependency>
-                          <groupId>org.apache.tomcat.embed</groupId>
-                          <artifactId>tomcat-embed-core</artifactId>
-                        </dependency>
-                      </dependencies>
-                  </project>
-                  """
-              )
+                    //language=xml
+                    pomXml(
+                            """
+                                    <project>
+                                        <modelVersion>4.0.0</modelVersion>
+                                        <groupId>com.sample</groupId>
+                                        <artifactId>sample</artifactId>
+                                        <version>1.0-SNAPSHOT</version>
+                                        <parent>
+                                          <groupId>org.springframework.boot</groupId>
+                                          <artifactId>spring-boot-starter-parent</artifactId>
+                                          <version>3.2.3</version>
+                                          <relativePath/>
+                                        </parent>
+                                        <dependencies>
+                                          <dependency>
+                                            <groupId>org.springframework.boot</groupId>
+                                            <artifactId>spring-boot-starter-web</artifactId>
+                                            <scope>provided</scope>
+                                          </dependency>
+                                          <dependency>
+                                            <groupId>org.apache.tomcat.embed</groupId>
+                                            <artifactId>tomcat-embed-core</artifactId>
+                                          </dependency>
+                                        </dependencies>
+                                    </project>
+                                    """
+                    )
             );
         }
 
@@ -1286,74 +1286,74 @@ class RemoveRedundantDependenciesTest implements RewriteTest {
             // would in fact be safe, but telling that apart requires resolving the coordinate's own closure, so
             // the recipe keeps the dependency rather than risk an unsafe removal.
             rewriteRun(
-              //language=xml
-              pomXml(
-                """
-                  <project>
-                      <modelVersion>4.0.0</modelVersion>
-                      <groupId>com.sample</groupId>
-                      <artifactId>sample</artifactId>
-                      <version>1.0-SNAPSHOT</version>
-                      <parent>
-                        <groupId>org.springframework.boot</groupId>
-                        <artifactId>spring-boot-starter-parent</artifactId>
-                        <version>3.2.3</version>
-                        <relativePath/>
-                      </parent>
-                      <dependencies>
-                        <dependency>
-                          <groupId>org.springframework.boot</groupId>
-                          <artifactId>spring-boot-starter-jersey</artifactId>
-                        </dependency>
-                        <dependency>
-                          <groupId>jakarta.ws.rs</groupId>
-                          <artifactId>jakarta.ws.rs-api</artifactId>
-                          <version>3.1.0</version>
-                        </dependency>
-                      </dependencies>
-                  </project>
-                  """
-              )
+                    //language=xml
+                    pomXml(
+                            """
+                                    <project>
+                                        <modelVersion>4.0.0</modelVersion>
+                                        <groupId>com.sample</groupId>
+                                        <artifactId>sample</artifactId>
+                                        <version>1.0-SNAPSHOT</version>
+                                        <parent>
+                                          <groupId>org.springframework.boot</groupId>
+                                          <artifactId>spring-boot-starter-parent</artifactId>
+                                          <version>3.2.3</version>
+                                          <relativePath/>
+                                        </parent>
+                                        <dependencies>
+                                          <dependency>
+                                            <groupId>org.springframework.boot</groupId>
+                                            <artifactId>spring-boot-starter-jersey</artifactId>
+                                          </dependency>
+                                          <dependency>
+                                            <groupId>jakarta.ws.rs</groupId>
+                                            <artifactId>jakarta.ws.rs-api</artifactId>
+                                            <version>3.1.0</version>
+                                          </dependency>
+                                        </dependencies>
+                                    </project>
+                                    """
+                    )
             );
         }
 
         @Test
         void keepsJerseyClientWhenDirectExclusionsDifferFromTransitive() {
             rewriteRun(
-              //language=xml
-              pomXml(
-                """
-                  <project>
-                      <modelVersion>4.0.0</modelVersion>
-                      <groupId>com.sample</groupId>
-                      <artifactId>sample</artifactId>
-                      <version>1.0-SNAPSHOT</version>
-                      <parent>
-                        <groupId>org.springframework.boot</groupId>
-                        <artifactId>spring-boot-starter-parent</artifactId>
-                        <version>3.2.3</version>
-                        <relativePath/>
-                      </parent>
-                      <dependencies>
-                        <dependency>
-                          <groupId>org.springframework.boot</groupId>
-                          <artifactId>spring-boot-starter-jersey</artifactId>
-                        </dependency>
-                        <dependency>
-                          <groupId>org.glassfish.jersey.core</groupId>
-                          <artifactId>jersey-client</artifactId>
-                          <version>3.1.5</version>
-                          <exclusions>
-                            <exclusion>
-                              <groupId>jakarta.inject</groupId>
-                              <artifactId>jakarta.inject-api</artifactId>
-                            </exclusion>
-                          </exclusions>
-                        </dependency>
-                      </dependencies>
-                  </project>
-                  """
-              )
+                    //language=xml
+                    pomXml(
+                            """
+                                    <project>
+                                        <modelVersion>4.0.0</modelVersion>
+                                        <groupId>com.sample</groupId>
+                                        <artifactId>sample</artifactId>
+                                        <version>1.0-SNAPSHOT</version>
+                                        <parent>
+                                          <groupId>org.springframework.boot</groupId>
+                                          <artifactId>spring-boot-starter-parent</artifactId>
+                                          <version>3.2.3</version>
+                                          <relativePath/>
+                                        </parent>
+                                        <dependencies>
+                                          <dependency>
+                                            <groupId>org.springframework.boot</groupId>
+                                            <artifactId>spring-boot-starter-jersey</artifactId>
+                                          </dependency>
+                                          <dependency>
+                                            <groupId>org.glassfish.jersey.core</groupId>
+                                            <artifactId>jersey-client</artifactId>
+                                            <version>3.1.5</version>
+                                            <exclusions>
+                                              <exclusion>
+                                                <groupId>jakarta.inject</groupId>
+                                                <artifactId>jakarta.inject-api</artifactId>
+                                              </exclusion>
+                                            </exclusions>
+                                          </dependency>
+                                        </dependencies>
+                                    </project>
+                                    """
+                    )
             );
         }
 
@@ -1365,66 +1365,66 @@ class RemoveRedundantDependenciesTest implements RewriteTest {
             // the transitively-provided one and must be kept, even though websocket's effective-exclusion set is
             // emptied by mediation (annotations-api is pruned at the shared embed-core node first).
             rewriteRun(
-              spec -> spec.recipe(new RemoveRedundantDependencies(
-                "org.springframework.boot", "spring-boot-starter-web")),
-              //language=xml
-              pomXml(
-                """
-                  <project>
-                      <modelVersion>4.0.0</modelVersion>
-                      <groupId>com.sample</groupId>
-                      <artifactId>sample</artifactId>
-                      <version>1.0-SNAPSHOT</version>
-                      <parent>
-                        <groupId>org.springframework.boot</groupId>
-                        <artifactId>spring-boot-starter-parent</artifactId>
-                        <version>3.2.3</version>
-                        <relativePath/>
-                      </parent>
-                      <dependencies>
-                        <dependency>
-                          <groupId>org.springframework.boot</groupId>
-                          <artifactId>spring-boot-starter-web</artifactId>
-                        </dependency>
-                        <dependency>
-                          <groupId>org.apache.tomcat.embed</groupId>
-                          <artifactId>tomcat-embed-websocket</artifactId>
-                        </dependency>
-                      </dependencies>
-                  </project>
-                  """
-              )
+                    spec -> spec.recipe(new RemoveRedundantDependencies(
+                            "org.springframework.boot", "spring-boot-starter-web")),
+                    //language=xml
+                    pomXml(
+                            """
+                                    <project>
+                                        <modelVersion>4.0.0</modelVersion>
+                                        <groupId>com.sample</groupId>
+                                        <artifactId>sample</artifactId>
+                                        <version>1.0-SNAPSHOT</version>
+                                        <parent>
+                                          <groupId>org.springframework.boot</groupId>
+                                          <artifactId>spring-boot-starter-parent</artifactId>
+                                          <version>3.2.3</version>
+                                          <relativePath/>
+                                        </parent>
+                                        <dependencies>
+                                          <dependency>
+                                            <groupId>org.springframework.boot</groupId>
+                                            <artifactId>spring-boot-starter-web</artifactId>
+                                          </dependency>
+                                          <dependency>
+                                            <groupId>org.apache.tomcat.embed</groupId>
+                                            <artifactId>tomcat-embed-websocket</artifactId>
+                                          </dependency>
+                                        </dependencies>
+                                    </project>
+                                    """
+                    )
             );
         }
 
         @Test
         void doNotRemoveGradleDependencyDeclaringVersionConstraint() {
             rewriteRun(
-              spec -> spec.beforeRecipe(withToolingApi())
-                .recipe(new RemoveRedundantDependencies(
-                  "com.fasterxml.jackson.core", "jackson-databind")),
-              mavenProject("my-app",
-                //language=groovy
-                buildGradle(
-                  """
-                    plugins {
-                        id 'java-library'
-                    }
-                    repositories {
-                        mavenCentral()
-                    }
-                    dependencies {
-                        implementation 'com.fasterxml.jackson.core:jackson-databind:2.17.0'
-                        implementation('com.fasterxml.jackson.core:jackson-core') {
-                            version {
-                                prefer '2.17.0'
-                                strictly '[2.17.0,2.18.0)'
-                            }
-                        }
-                    }
-                    """
-                )
-              )
+                    spec -> spec.beforeRecipe(withToolingApi())
+                            .recipe(new RemoveRedundantDependencies(
+                                    "com.fasterxml.jackson.core", "jackson-databind")),
+                    mavenProject("my-app",
+                            //language=groovy
+                            buildGradle(
+                                    """
+                                            plugins {
+                                                id 'java-library'
+                                            }
+                                            repositories {
+                                                mavenCentral()
+                                            }
+                                            dependencies {
+                                                implementation 'com.fasterxml.jackson.core:jackson-databind:2.17.0'
+                                                implementation('com.fasterxml.jackson.core:jackson-core') {
+                                                    version {
+                                                        prefer '2.17.0'
+                                                        strictly '[2.17.0,2.18.0)'
+                                                    }
+                                                }
+                                            }
+                                            """
+                            )
+                    )
             );
         }
 
@@ -1432,26 +1432,26 @@ class RemoveRedundantDependenciesTest implements RewriteTest {
         @Test
         void keepsCompileGradleDependencyTheProviderOnlyBringsAtRuntime() {
             rewriteRun(
-              spec -> spec.beforeRecipe(withToolingApi())
-                .recipe(new RemoveRedundantDependencies(
-                  "org.springframework.boot", "spring-boot-starter-web")),
-              mavenProject("my-app",
-                //language=groovy
-                buildGradle(
-                  """
-                    plugins {
-                        id 'java-library'
-                    }
-                    repositories {
-                        mavenCentral()
-                    }
-                    dependencies {
-                        implementation 'org.springframework.boot:spring-boot-starter-web:2.0.3.RELEASE'
-                        implementation 'org.yaml:snakeyaml:1.19'
-                    }
-                    """
-                )
-              )
+                    spec -> spec.beforeRecipe(withToolingApi())
+                            .recipe(new RemoveRedundantDependencies(
+                                    "org.springframework.boot", "spring-boot-starter-web")),
+                    mavenProject("my-app",
+                            //language=groovy
+                            buildGradle(
+                                    """
+                                            plugins {
+                                                id 'java-library'
+                                            }
+                                            repositories {
+                                                mavenCentral()
+                                            }
+                                            dependencies {
+                                                implementation 'org.springframework.boot:spring-boot-starter-web:2.0.3.RELEASE'
+                                                implementation 'org.yaml:snakeyaml:1.19'
+                                            }
+                                            """
+                            )
+                    )
             );
         }
 
@@ -1459,28 +1459,28 @@ class RemoveRedundantDependenciesTest implements RewriteTest {
         @Test
         void keepsGradleDependencyTheProviderExcludes() {
             rewriteRun(
-              spec -> spec.beforeRecipe(withToolingApi())
-                .recipe(new RemoveRedundantDependencies(
-                  "com.fasterxml.jackson.core", "jackson-databind")),
-              mavenProject("my-app",
-                //language=groovy
-                buildGradle(
-                  """
-                    plugins {
-                        id 'java-library'
-                    }
-                    repositories {
-                        mavenCentral()
-                    }
-                    dependencies {
-                        implementation 'com.fasterxml.jackson.core:jackson-core:2.11.0'
-                        implementation('com.fasterxml.jackson.core:jackson-databind:2.11.0') {
-                            exclude group: 'com.fasterxml.jackson.core', module: 'jackson-core'
-                        }
-                    }
-                    """
-                )
-              )
+                    spec -> spec.beforeRecipe(withToolingApi())
+                            .recipe(new RemoveRedundantDependencies(
+                                    "com.fasterxml.jackson.core", "jackson-databind")),
+                    mavenProject("my-app",
+                            //language=groovy
+                            buildGradle(
+                                    """
+                                            plugins {
+                                                id 'java-library'
+                                            }
+                                            repositories {
+                                                mavenCentral()
+                                            }
+                                            dependencies {
+                                                implementation 'com.fasterxml.jackson.core:jackson-core:2.11.0'
+                                                implementation('com.fasterxml.jackson.core:jackson-databind:2.11.0') {
+                                                    exclude group: 'com.fasterxml.jackson.core', module: 'jackson-core'
+                                                }
+                                            }
+                                            """
+                            )
+                    )
             );
         }
 
@@ -1488,26 +1488,26 @@ class RemoveRedundantDependenciesTest implements RewriteTest {
         @Test
         void keepsGradleDependencyDeclaredHigherThanTheProviderAsks() {
             rewriteRun(
-              spec -> spec.beforeRecipe(withToolingApi())
-                .recipe(new RemoveRedundantDependencies(
-                  "org.springframework.boot", "spring-boot-starter-web")),
-              mavenProject("my-app",
-                //language=groovy
-                buildGradle(
-                  """
-                    plugins {
-                        id 'java-library'
-                    }
-                    repositories {
-                        mavenCentral()
-                    }
-                    dependencies {
-                        implementation 'org.springframework.boot:spring-boot-starter-web:2.0.3.RELEASE'
-                        implementation 'org.springframework:spring-web:5.0.9.RELEASE'
-                    }
-                    """
-                )
-              )
+                    spec -> spec.beforeRecipe(withToolingApi())
+                            .recipe(new RemoveRedundantDependencies(
+                                    "org.springframework.boot", "spring-boot-starter-web")),
+                    mavenProject("my-app",
+                            //language=groovy
+                            buildGradle(
+                                    """
+                                            plugins {
+                                                id 'java-library'
+                                            }
+                                            repositories {
+                                                mavenCentral()
+                                            }
+                                            dependencies {
+                                                implementation 'org.springframework.boot:spring-boot-starter-web:2.0.3.RELEASE'
+                                                implementation 'org.springframework:spring-web:5.0.9.RELEASE'
+                                            }
+                                            """
+                            )
+                    )
             );
         }
 
@@ -1515,56 +1515,56 @@ class RemoveRedundantDependenciesTest implements RewriteTest {
         @Test
         void keepsGradleDependencyWhenTheProviderIsOnlyATestDependency() {
             rewriteRun(
-              spec -> spec.beforeRecipe(withToolingApi())
-                .recipe(new RemoveRedundantDependencies(
-                  "org.springframework.boot", "spring-boot-starter-web")),
-              mavenProject("my-app",
-                //language=groovy
-                buildGradle(
-                  """
-                    plugins {
-                        id 'java-library'
-                    }
-                    repositories {
-                        mavenCentral()
-                    }
-                    dependencies {
-                        testImplementation 'org.springframework.boot:spring-boot-starter-web:2.7.18'
-                        implementation 'org.springframework:spring-web:5.3.31'
-                    }
-                    """
-                )
-              )
+                    spec -> spec.beforeRecipe(withToolingApi())
+                            .recipe(new RemoveRedundantDependencies(
+                                    "org.springframework.boot", "spring-boot-starter-web")),
+                    mavenProject("my-app",
+                            //language=groovy
+                            buildGradle(
+                                    """
+                                            plugins {
+                                                id 'java-library'
+                                            }
+                                            repositories {
+                                                mavenCentral()
+                                            }
+                                            dependencies {
+                                                testImplementation 'org.springframework.boot:spring-boot-starter-web:2.7.18'
+                                                implementation 'org.springframework:spring-web:5.3.31'
+                                            }
+                                            """
+                            )
+                    )
             );
         }
 
         @Test
         void matchAllWildcardsKeepDependenciesNobodyElseProvides() {
             rewriteRun(
-              spec -> spec.recipe(new RemoveRedundantDependencies("*", "*")),
-              //language=xml
-              pomXml(
-                """
-                  <project>
-                    <modelVersion>4.0.0</modelVersion>
-                    <groupId>com.mycompany.app</groupId>
-                    <artifactId>my-app</artifactId>
-                    <version>1</version>
-                    <dependencies>
-                      <dependency>
-                        <groupId>com.fasterxml.jackson.core</groupId>
-                        <artifactId>jackson-databind</artifactId>
-                        <version>2.17.0</version>
-                      </dependency>
-                      <dependency>
-                        <groupId>org.apache.commons</groupId>
-                        <artifactId>commons-lang3</artifactId>
-                        <version>3.14.0</version>
-                      </dependency>
-                    </dependencies>
-                  </project>
-                  """
-              )
+                    spec -> spec.recipe(new RemoveRedundantDependencies("*", "*")),
+                    //language=xml
+                    pomXml(
+                            """
+                                    <project>
+                                      <modelVersion>4.0.0</modelVersion>
+                                      <groupId>com.mycompany.app</groupId>
+                                      <artifactId>my-app</artifactId>
+                                      <version>1</version>
+                                      <dependencies>
+                                        <dependency>
+                                          <groupId>com.fasterxml.jackson.core</groupId>
+                                          <artifactId>jackson-databind</artifactId>
+                                          <version>2.17.0</version>
+                                        </dependency>
+                                        <dependency>
+                                          <groupId>org.apache.commons</groupId>
+                                          <artifactId>commons-lang3</artifactId>
+                                          <version>3.14.0</version>
+                                        </dependency>
+                                      </dependencies>
+                                    </project>
+                                    """
+                    )
             );
         }
 
@@ -1572,31 +1572,31 @@ class RemoveRedundantDependenciesTest implements RewriteTest {
         @Test
         void keepsDependencyThatIsOptionalInProvider() {
             rewriteRun(
-              spec -> spec.recipe(new RemoveRedundantDependencies(
-                "org.apache.commons", "commons-compress")),
-              //language=xml
-              pomXml(
-                """
-                  <project>
-                    <modelVersion>4.0.0</modelVersion>
-                    <groupId>com.mycompany.app</groupId>
-                    <artifactId>my-app</artifactId>
-                    <version>1</version>
-                    <dependencies>
-                      <dependency>
-                        <groupId>org.apache.commons</groupId>
-                        <artifactId>commons-compress</artifactId>
-                        <version>1.26.0</version>
-                      </dependency>
-                      <dependency>
-                        <groupId>org.tukaani</groupId>
-                        <artifactId>xz</artifactId>
-                        <version>1.9</version>
-                      </dependency>
-                    </dependencies>
-                  </project>
-                  """
-              )
+                    spec -> spec.recipe(new RemoveRedundantDependencies(
+                            "org.apache.commons", "commons-compress")),
+                    //language=xml
+                    pomXml(
+                            """
+                                    <project>
+                                      <modelVersion>4.0.0</modelVersion>
+                                      <groupId>com.mycompany.app</groupId>
+                                      <artifactId>my-app</artifactId>
+                                      <version>1</version>
+                                      <dependencies>
+                                        <dependency>
+                                          <groupId>org.apache.commons</groupId>
+                                          <artifactId>commons-compress</artifactId>
+                                          <version>1.26.0</version>
+                                        </dependency>
+                                        <dependency>
+                                          <groupId>org.tukaani</groupId>
+                                          <artifactId>xz</artifactId>
+                                          <version>1.9</version>
+                                        </dependency>
+                                      </dependencies>
+                                    </project>
+                                    """
+                    )
             );
         }
 
@@ -1606,50 +1606,50 @@ class RemoveRedundantDependenciesTest implements RewriteTest {
         @Test
         void keepsDependencyWhenSiblingWithExclusionsWouldMediateToALowerVersion() {
             rewriteRun(
-              spec -> spec.recipe(new RemoveRedundantDependencies(
-                "org.springframework.boot", "spring-boot-starter-web")),
-              //language=xml
-              pomXml(
-                """
-                  <project>
-                    <modelVersion>4.0.0</modelVersion>
-                    <groupId>com.mycompany.app</groupId>
-                    <artifactId>my-app</artifactId>
-                    <version>1</version>
-                    <dependencies>
-                      <dependency>
-                        <groupId>org.apache.struts</groupId>
-                        <artifactId>struts2-spring-plugin</artifactId>
-                        <version>2.5.20</version>
-                        <exclusions>
-                          <exclusion>
-                            <groupId>org.springframework</groupId>
-                            <artifactId>spring-core</artifactId>
-                          </exclusion>
-                          <exclusion>
-                            <groupId>org.springframework</groupId>
-                            <artifactId>spring-beans</artifactId>
-                          </exclusion>
-                          <exclusion>
-                            <groupId>org.springframework</groupId>
-                            <artifactId>spring-context</artifactId>
-                          </exclusion>
-                        </exclusions>
-                      </dependency>
-                      <dependency>
-                        <groupId>org.springframework.boot</groupId>
-                        <artifactId>spring-boot-starter-web</artifactId>
-                        <version>2.1.7.RELEASE</version>
-                      </dependency>
-                      <dependency>
-                        <groupId>org.springframework</groupId>
-                        <artifactId>spring-web</artifactId>
-                        <version>5.1.9.RELEASE</version>
-                      </dependency>
-                    </dependencies>
-                  </project>
-                  """
-              )
+                    spec -> spec.recipe(new RemoveRedundantDependencies(
+                            "org.springframework.boot", "spring-boot-starter-web")),
+                    //language=xml
+                    pomXml(
+                            """
+                                    <project>
+                                      <modelVersion>4.0.0</modelVersion>
+                                      <groupId>com.mycompany.app</groupId>
+                                      <artifactId>my-app</artifactId>
+                                      <version>1</version>
+                                      <dependencies>
+                                        <dependency>
+                                          <groupId>org.apache.struts</groupId>
+                                          <artifactId>struts2-spring-plugin</artifactId>
+                                          <version>2.5.20</version>
+                                          <exclusions>
+                                            <exclusion>
+                                              <groupId>org.springframework</groupId>
+                                              <artifactId>spring-core</artifactId>
+                                            </exclusion>
+                                            <exclusion>
+                                              <groupId>org.springframework</groupId>
+                                              <artifactId>spring-beans</artifactId>
+                                            </exclusion>
+                                            <exclusion>
+                                              <groupId>org.springframework</groupId>
+                                              <artifactId>spring-context</artifactId>
+                                            </exclusion>
+                                          </exclusions>
+                                        </dependency>
+                                        <dependency>
+                                          <groupId>org.springframework.boot</groupId>
+                                          <artifactId>spring-boot-starter-web</artifactId>
+                                          <version>2.1.7.RELEASE</version>
+                                        </dependency>
+                                        <dependency>
+                                          <groupId>org.springframework</groupId>
+                                          <artifactId>spring-web</artifactId>
+                                          <version>5.1.9.RELEASE</version>
+                                        </dependency>
+                                      </dependencies>
+                                    </project>
+                                    """
+                    )
             );
         }
 
@@ -1658,31 +1658,31 @@ class RemoveRedundantDependenciesTest implements RewriteTest {
         @Test
         void keepsCompileDependencyWhenProviderOnlySuppliesItAtRuntime() {
             rewriteRun(
-              spec -> spec.recipe(new RemoveRedundantDependencies(
-                "org.springframework.boot", "spring-boot-starter-web")),
-              //language=xml
-              pomXml(
-                """
-                  <project>
-                    <modelVersion>4.0.0</modelVersion>
-                    <groupId>com.mycompany.app</groupId>
-                    <artifactId>my-app</artifactId>
-                    <version>1</version>
-                    <dependencies>
-                      <dependency>
-                        <groupId>org.springframework.boot</groupId>
-                        <artifactId>spring-boot-starter-web</artifactId>
-                        <version>2.0.3.RELEASE</version>
-                      </dependency>
-                      <dependency>
-                        <groupId>org.yaml</groupId>
-                        <artifactId>snakeyaml</artifactId>
-                        <version>1.19</version>
-                      </dependency>
-                    </dependencies>
-                  </project>
-                  """
-              )
+                    spec -> spec.recipe(new RemoveRedundantDependencies(
+                            "org.springframework.boot", "spring-boot-starter-web")),
+                    //language=xml
+                    pomXml(
+                            """
+                                    <project>
+                                      <modelVersion>4.0.0</modelVersion>
+                                      <groupId>com.mycompany.app</groupId>
+                                      <artifactId>my-app</artifactId>
+                                      <version>1</version>
+                                      <dependencies>
+                                        <dependency>
+                                          <groupId>org.springframework.boot</groupId>
+                                          <artifactId>spring-boot-starter-web</artifactId>
+                                          <version>2.0.3.RELEASE</version>
+                                        </dependency>
+                                        <dependency>
+                                          <groupId>org.yaml</groupId>
+                                          <artifactId>snakeyaml</artifactId>
+                                          <version>1.19</version>
+                                        </dependency>
+                                      </dependencies>
+                                    </project>
+                                    """
+                    )
             );
         }
 
@@ -1694,47 +1694,47 @@ class RemoveRedundantDependenciesTest implements RewriteTest {
         @Test
         void keepsDependencyThatTheProviderItselfExcludes() {
             rewriteRun(
-              spec -> spec.recipe(new RemoveRedundantDependencies(
-                "com.fasterxml.jackson.core", "jackson-databind")),
-              //language=xml
-              pomXml(
-                """
-                  <project>
-                    <modelVersion>4.0.0</modelVersion>
-                    <groupId>com.mycompany.app</groupId>
-                    <artifactId>my-app</artifactId>
-                    <version>1</version>
-                    <properties>
-                      <jackson.version>2.11.0</jackson.version>
-                    </properties>
-                    <dependencies>
-                      <dependency>
-                        <groupId>com.fasterxml.jackson.dataformat</groupId>
-                        <artifactId>jackson-dataformat-yaml</artifactId>
-                        <version>${jackson.version}</version>
-                      </dependency>
-                      <dependency>
-                        <groupId>com.fasterxml.jackson.core</groupId>
-                        <artifactId>jackson-core</artifactId>
-                        <version>${jackson.version}</version>
-                        <scope>compile</scope>
-                      </dependency>
-                      <dependency>
-                        <groupId>com.fasterxml.jackson.core</groupId>
-                        <artifactId>jackson-databind</artifactId>
-                        <version>${jackson.version}</version>
-                        <scope>compile</scope>
-                        <exclusions>
-                          <exclusion>
-                            <groupId>com.fasterxml.jackson.core</groupId>
-                            <artifactId>jackson-core</artifactId>
-                          </exclusion>
-                        </exclusions>
-                      </dependency>
-                    </dependencies>
-                  </project>
-                  """
-              )
+                    spec -> spec.recipe(new RemoveRedundantDependencies(
+                            "com.fasterxml.jackson.core", "jackson-databind")),
+                    //language=xml
+                    pomXml(
+                            """
+                                    <project>
+                                      <modelVersion>4.0.0</modelVersion>
+                                      <groupId>com.mycompany.app</groupId>
+                                      <artifactId>my-app</artifactId>
+                                      <version>1</version>
+                                      <properties>
+                                        <jackson.version>2.11.0</jackson.version>
+                                      </properties>
+                                      <dependencies>
+                                        <dependency>
+                                          <groupId>com.fasterxml.jackson.dataformat</groupId>
+                                          <artifactId>jackson-dataformat-yaml</artifactId>
+                                          <version>${jackson.version}</version>
+                                        </dependency>
+                                        <dependency>
+                                          <groupId>com.fasterxml.jackson.core</groupId>
+                                          <artifactId>jackson-core</artifactId>
+                                          <version>${jackson.version}</version>
+                                          <scope>compile</scope>
+                                        </dependency>
+                                        <dependency>
+                                          <groupId>com.fasterxml.jackson.core</groupId>
+                                          <artifactId>jackson-databind</artifactId>
+                                          <version>${jackson.version}</version>
+                                          <scope>compile</scope>
+                                          <exclusions>
+                                            <exclusion>
+                                              <groupId>com.fasterxml.jackson.core</groupId>
+                                              <artifactId>jackson-core</artifactId>
+                                            </exclusion>
+                                          </exclusions>
+                                        </dependency>
+                                      </dependencies>
+                                    </project>
+                                    """
+                    )
             );
         }
 
@@ -1742,32 +1742,32 @@ class RemoveRedundantDependenciesTest implements RewriteTest {
         @Test
         void keepsDependencyWithClassifier() {
             rewriteRun(
-              spec -> spec.recipe(new RemoveRedundantDependencies(
-                "com.fasterxml.jackson.core", "jackson-databind")),
-              //language=xml
-              pomXml(
-                """
-                  <project>
-                    <modelVersion>4.0.0</modelVersion>
-                    <groupId>com.mycompany.app</groupId>
-                    <artifactId>my-app</artifactId>
-                    <version>1</version>
-                    <dependencies>
-                      <dependency>
-                        <groupId>com.fasterxml.jackson.core</groupId>
-                        <artifactId>jackson-databind</artifactId>
-                        <version>2.17.0</version>
-                      </dependency>
-                      <dependency>
-                        <groupId>com.fasterxml.jackson.core</groupId>
-                        <artifactId>jackson-core</artifactId>
-                        <version>2.17.0</version>
-                        <classifier>sources</classifier>
-                      </dependency>
-                    </dependencies>
-                  </project>
-                  """
-              )
+                    spec -> spec.recipe(new RemoveRedundantDependencies(
+                            "com.fasterxml.jackson.core", "jackson-databind")),
+                    //language=xml
+                    pomXml(
+                            """
+                                    <project>
+                                      <modelVersion>4.0.0</modelVersion>
+                                      <groupId>com.mycompany.app</groupId>
+                                      <artifactId>my-app</artifactId>
+                                      <version>1</version>
+                                      <dependencies>
+                                        <dependency>
+                                          <groupId>com.fasterxml.jackson.core</groupId>
+                                          <artifactId>jackson-databind</artifactId>
+                                          <version>2.17.0</version>
+                                        </dependency>
+                                        <dependency>
+                                          <groupId>com.fasterxml.jackson.core</groupId>
+                                          <artifactId>jackson-core</artifactId>
+                                          <version>2.17.0</version>
+                                          <classifier>sources</classifier>
+                                        </dependency>
+                                      </dependencies>
+                                    </project>
+                                    """
+                    )
             );
         }
 
@@ -1775,38 +1775,38 @@ class RemoveRedundantDependenciesTest implements RewriteTest {
         @Test
         void keepsPlainDependencyDeclaredAlongsideTestJar() {
             rewriteRun(
-              spec -> spec.recipe(new RemoveRedundantDependencies(
-                "com.fasterxml.jackson.core", "jackson-databind")),
-              //language=xml
-              pomXml(
-                """
-                  <project>
-                    <modelVersion>4.0.0</modelVersion>
-                    <groupId>com.mycompany.app</groupId>
-                    <artifactId>my-app</artifactId>
-                    <version>1</version>
-                    <dependencies>
-                      <dependency>
-                        <groupId>com.fasterxml.jackson.core</groupId>
-                        <artifactId>jackson-databind</artifactId>
-                        <version>2.17.0</version>
-                      </dependency>
-                      <dependency>
-                        <groupId>com.fasterxml.jackson.core</groupId>
-                        <artifactId>jackson-core</artifactId>
-                        <version>2.17.0</version>
-                      </dependency>
-                      <dependency>
-                        <groupId>com.fasterxml.jackson.core</groupId>
-                        <artifactId>jackson-core</artifactId>
-                        <version>2.17.0</version>
-                        <type>test-jar</type>
-                        <scope>test</scope>
-                      </dependency>
-                    </dependencies>
-                  </project>
-                  """
-              )
+                    spec -> spec.recipe(new RemoveRedundantDependencies(
+                            "com.fasterxml.jackson.core", "jackson-databind")),
+                    //language=xml
+                    pomXml(
+                            """
+                                    <project>
+                                      <modelVersion>4.0.0</modelVersion>
+                                      <groupId>com.mycompany.app</groupId>
+                                      <artifactId>my-app</artifactId>
+                                      <version>1</version>
+                                      <dependencies>
+                                        <dependency>
+                                          <groupId>com.fasterxml.jackson.core</groupId>
+                                          <artifactId>jackson-databind</artifactId>
+                                          <version>2.17.0</version>
+                                        </dependency>
+                                        <dependency>
+                                          <groupId>com.fasterxml.jackson.core</groupId>
+                                          <artifactId>jackson-core</artifactId>
+                                          <version>2.17.0</version>
+                                        </dependency>
+                                        <dependency>
+                                          <groupId>com.fasterxml.jackson.core</groupId>
+                                          <artifactId>jackson-core</artifactId>
+                                          <version>2.17.0</version>
+                                          <type>test-jar</type>
+                                          <scope>test</scope>
+                                        </dependency>
+                                      </dependencies>
+                                    </project>
+                                    """
+                    )
             );
         }
 
@@ -1815,42 +1815,42 @@ class RemoveRedundantDependenciesTest implements RewriteTest {
         @Test
         void keepsDependencyWhenABomManagesALowerVersion() {
             rewriteRun(
-              spec -> spec.recipe(new RemoveRedundantDependencies(
-                "org.springframework.boot", "spring-boot-starter-web")),
-              //language=xml
-              pomXml(
-                """
-                  <project>
-                    <modelVersion>4.0.0</modelVersion>
-                    <groupId>com.mycompany.app</groupId>
-                    <artifactId>my-app</artifactId>
-                    <version>1</version>
-                    <dependencyManagement>
-                      <dependencies>
-                        <dependency>
-                          <groupId>org.springframework</groupId>
-                          <artifactId>spring-framework-bom</artifactId>
-                          <version>5.0.8.RELEASE</version>
-                          <type>pom</type>
-                          <scope>import</scope>
-                        </dependency>
-                      </dependencies>
-                    </dependencyManagement>
-                    <dependencies>
-                      <dependency>
-                        <groupId>org.springframework.boot</groupId>
-                        <artifactId>spring-boot-starter-web</artifactId>
-                        <version>2.1.7.RELEASE</version>
-                      </dependency>
-                      <dependency>
-                        <groupId>org.springframework</groupId>
-                        <artifactId>spring-web</artifactId>
-                        <version>5.1.9.RELEASE</version>
-                      </dependency>
-                    </dependencies>
-                  </project>
-                  """
-              )
+                    spec -> spec.recipe(new RemoveRedundantDependencies(
+                            "org.springframework.boot", "spring-boot-starter-web")),
+                    //language=xml
+                    pomXml(
+                            """
+                                    <project>
+                                      <modelVersion>4.0.0</modelVersion>
+                                      <groupId>com.mycompany.app</groupId>
+                                      <artifactId>my-app</artifactId>
+                                      <version>1</version>
+                                      <dependencyManagement>
+                                        <dependencies>
+                                          <dependency>
+                                            <groupId>org.springframework</groupId>
+                                            <artifactId>spring-framework-bom</artifactId>
+                                            <version>5.0.8.RELEASE</version>
+                                            <type>pom</type>
+                                            <scope>import</scope>
+                                          </dependency>
+                                        </dependencies>
+                                      </dependencyManagement>
+                                      <dependencies>
+                                        <dependency>
+                                          <groupId>org.springframework.boot</groupId>
+                                          <artifactId>spring-boot-starter-web</artifactId>
+                                          <version>2.1.7.RELEASE</version>
+                                        </dependency>
+                                        <dependency>
+                                          <groupId>org.springframework</groupId>
+                                          <artifactId>spring-web</artifactId>
+                                          <version>5.1.9.RELEASE</version>
+                                        </dependency>
+                                      </dependencies>
+                                    </project>
+                                    """
+                    )
             );
         }
     }

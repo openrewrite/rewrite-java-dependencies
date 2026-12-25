@@ -36,149 +36,149 @@ class UpgradeDependencyVersionTest implements RewriteTest {
     @Test
     void upgradeGuavaInGradleProject() {
         rewriteRun(
-          spec -> spec.beforeRecipe(withToolingApi())
-            .recipe(new UpgradeDependencyVersion("com.google.guava", "guava", "30.x", "-jre", null, null)),
-          buildGradle(
-            //language=groovy
-            """
-              plugins {
-                id 'java-library'
-              }
+                spec -> spec.beforeRecipe(withToolingApi())
+                        .recipe(new UpgradeDependencyVersion("com.google.guava", "guava", "30.x", "-jre", null, null)),
+                buildGradle(
+                        //language=groovy
+                        """
+                                plugins {
+                                  id 'java-library'
+                                }
 
-              repositories {
-                mavenCentral()
-              }
+                                repositories {
+                                  mavenCentral()
+                                }
 
-              dependencies {
-                compileOnly 'com.google.guava:guava:29.0-jre'
-                runtimeOnly ('com.google.guava:guava:29.0-jre')
-              }
-              """,
-            //language=groovy
-            """
-              plugins {
-                id 'java-library'
-              }
+                                dependencies {
+                                  compileOnly 'com.google.guava:guava:29.0-jre'
+                                  runtimeOnly ('com.google.guava:guava:29.0-jre')
+                                }
+                                """,
+                        //language=groovy
+                        """
+                                plugins {
+                                  id 'java-library'
+                                }
 
-              repositories {
-                mavenCentral()
-              }
+                                repositories {
+                                  mavenCentral()
+                                }
 
-              dependencies {
-                compileOnly 'com.google.guava:guava:30.1.1-jre'
-                runtimeOnly ('com.google.guava:guava:30.1.1-jre')
-              }
-              """,
-            spec -> spec.afterRecipe(after -> {
-                var maybeGp = after.getMarkers().findFirst(GradleProject.class);
-                assertThat(maybeGp).isPresent();
-                GradleProject gp = maybeGp.get();
-                GradleDependencyConfiguration compileClasspath = gp.getConfiguration("compileClasspath");
-                assertThat(compileClasspath).isNotNull();
-                assertThat(
-                  compileClasspath.getRequested().stream()
-                    .filter(dep -> "com.google.guava".equals(dep.getGroupId()) && "guava".equals(dep.getArtifactId()) && "30.1.1-jre".equals(dep.getVersion()))
-                    .findAny())
-                  .as("GradleProject requested dependencies should have been updated with the new version of guava")
-                  .isPresent();
-                assertThat(
-                  compileClasspath.getResolved().stream()
-                    .filter(dep -> "com.google.guava".equals(dep.getGroupId()) && "guava".equals(dep.getArtifactId()) && "30.1.1-jre".equals(dep.getVersion()))
-                    .findAny())
-                  .as("GradleProject resolved dependencies should have been updated with the new version of guava")
-                  .isPresent();
-            })
-          )
+                                dependencies {
+                                  compileOnly 'com.google.guava:guava:30.1.1-jre'
+                                  runtimeOnly ('com.google.guava:guava:30.1.1-jre')
+                                }
+                                """,
+                        spec -> spec.afterRecipe(after -> {
+                            var maybeGp = after.getMarkers().findFirst(GradleProject.class);
+                            assertThat(maybeGp).isPresent();
+                            GradleProject gp = maybeGp.get();
+                            GradleDependencyConfiguration compileClasspath = gp.getConfiguration("compileClasspath");
+                            assertThat(compileClasspath).isNotNull();
+                            assertThat(
+                                    compileClasspath.getRequested().stream()
+                                            .filter(dep -> "com.google.guava".equals(dep.getGroupId()) && "guava".equals(dep.getArtifactId()) && "30.1.1-jre".equals(dep.getVersion()))
+                                            .findAny())
+                                    .as("GradleProject requested dependencies should have been updated with the new version of guava")
+                                    .isPresent();
+                            assertThat(
+                                    compileClasspath.getResolved().stream()
+                                            .filter(dep -> "com.google.guava".equals(dep.getGroupId()) && "guava".equals(dep.getArtifactId()) && "30.1.1-jre".equals(dep.getVersion()))
+                                            .findAny())
+                                    .as("GradleProject resolved dependencies should have been updated with the new version of guava")
+                                    .isPresent();
+                        })
+                )
         );
     }
 
     @Test
     void upgradeGuavaInGradleKotlinDslProject() {
         rewriteRun(
-          spec -> spec.beforeRecipe(withToolingApi())
-            .recipe(new UpgradeDependencyVersion("com.google.guava", "guava", "30.x", "-jre", null, null)),
-          //language=kotlin
-          buildGradleKts(
-            """
-              plugins {
-                  `java-library`
-              }
+                spec -> spec.beforeRecipe(withToolingApi())
+                        .recipe(new UpgradeDependencyVersion("com.google.guava", "guava", "30.x", "-jre", null, null)),
+                //language=kotlin
+                buildGradleKts(
+                        """
+                                plugins {
+                                    `java-library`
+                                }
 
-              repositories {
-                  mavenCentral()
-              }
+                                repositories {
+                                    mavenCentral()
+                                }
 
-              dependencies {
-                  implementation("com.google.guava:guava:29.0-jre")
-              }
-              """,
-            """
-              plugins {
-                  `java-library`
-              }
+                                dependencies {
+                                    implementation("com.google.guava:guava:29.0-jre")
+                                }
+                                """,
+                        """
+                                plugins {
+                                    `java-library`
+                                }
 
-              repositories {
-                  mavenCentral()
-              }
+                                repositories {
+                                    mavenCentral()
+                                }
 
-              dependencies {
-                  implementation("com.google.guava:guava:30.1.1-jre")
-              }
-              """
-          )
+                                dependencies {
+                                    implementation("com.google.guava:guava:30.1.1-jre")
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void updateManagedDependencyVersion() {
         rewriteRun(
-          spec -> spec.recipe(new UpgradeDependencyVersion("org.junit.jupiter", "junit-jupiter-api", "5.7.2", null,
-            null, null)),
-          //language=xml
-          pomXml(
-            """
-              <project>
-                  <groupId>com.mycompany.app</groupId>
-                  <artifactId>my-app</artifactId>
-                  <version>1</version>
-                  <dependencyManagement>
-                      <dependencies>
-                          <dependency>
-                              <groupId>org.junit.jupiter</groupId>
-                              <artifactId>junit-jupiter-api</artifactId>
-                              <version>5.6.2</version>
-                              <scope>test</scope>
-                          </dependency>
-                      </dependencies>
-                  </dependencyManagement>
-              </project>
-              """,
-            """
-              <project>
-                  <groupId>com.mycompany.app</groupId>
-                  <artifactId>my-app</artifactId>
-                  <version>1</version>
-                  <dependencyManagement>
-                      <dependencies>
-                          <dependency>
-                              <groupId>org.junit.jupiter</groupId>
-                              <artifactId>junit-jupiter-api</artifactId>
-                              <version>5.7.2</version>
-                              <scope>test</scope>
-                          </dependency>
-                      </dependencies>
-                  </dependencyManagement>
-              </project>
-              """
-          )
+                spec -> spec.recipe(new UpgradeDependencyVersion("org.junit.jupiter", "junit-jupiter-api", "5.7.2", null,
+                        null, null)),
+                //language=xml
+                pomXml(
+                        """
+                                <project>
+                                    <groupId>com.mycompany.app</groupId>
+                                    <artifactId>my-app</artifactId>
+                                    <version>1</version>
+                                    <dependencyManagement>
+                                        <dependencies>
+                                            <dependency>
+                                                <groupId>org.junit.jupiter</groupId>
+                                                <artifactId>junit-jupiter-api</artifactId>
+                                                <version>5.6.2</version>
+                                                <scope>test</scope>
+                                            </dependency>
+                                        </dependencies>
+                                    </dependencyManagement>
+                                </project>
+                                """,
+                        """
+                                <project>
+                                    <groupId>com.mycompany.app</groupId>
+                                    <artifactId>my-app</artifactId>
+                                    <version>1</version>
+                                    <dependencyManagement>
+                                        <dependencies>
+                                            <dependency>
+                                                <groupId>org.junit.jupiter</groupId>
+                                                <artifactId>junit-jupiter-api</artifactId>
+                                                <version>5.7.2</version>
+                                                <scope>test</scope>
+                                            </dependency>
+                                        </dependencies>
+                                    </dependencyManagement>
+                                </project>
+                                """
+                )
         );
     }
 
     @Test
     void declaresMavenMetadataFailuresDataTable() {
         assertThat(new UpgradeDependencyVersion("com.google.guava", "guava", "30.x", "-jre", null, null).getDataTableDescriptors())
-          .extracting(DataTableDescriptor::getName)
-          .contains(MavenMetadataFailures.class.getName());
+                .extracting(DataTableDescriptor::getName)
+                .contains(MavenMetadataFailures.class.getName());
     }
 
     @Test

@@ -39,9 +39,9 @@ class ModuleHasDependencyTest implements RewriteTest {
     private static final String GROUP_ID = "org.springframework";
     private static final String ARTIFACT_ID = "spring-beans";
 
-    private static final String POSITIVE_SUB = "(Module has dependency: %1$s:%2$s)~~";
-    private static final String NEGATIVE_SUB = "(Module does not have dependency: %1$s:%2$s)~~";
-    private static final String NEGATIVE_VACUOUS_SUB = "(No module, so vacuously does not have dependency: %1$s:%2$s)~~";
+    private static final String POSITIVE_SUB = "(This module depends on `%1$s:%2$s`.)~~";
+    private static final String NEGATIVE_SUB = "(This module does not depend on `%1$s:%2$s`.)~~";
+    private static final String NEGATIVE_VACUOUS_SUB = "(This file isn't part of a module, so it has no dependency on `%1$s:%2$s`.)~~";
     private static final String JAVA_MARKER_BASE = "/*~~%s>*/";
     private static final String JAVA_MARKER_POSITIVE = JAVA_MARKER_BASE.formatted(POSITIVE_SUB.formatted(GROUP_ID, ARTIFACT_ID));
     private static final String JAVA_MARKER_NEGATIVE = JAVA_MARKER_BASE.formatted(NEGATIVE_SUB.formatted(GROUP_ID, ARTIFACT_ID));
@@ -602,7 +602,7 @@ class ModuleHasDependencyTest implements RewriteTest {
                     </project>
                     """,
                   """
-                    <!--~~(Module has dependency: jakarta.data:*:%s)~~>--><project>
+                    <!--~~(This module depends on `jakarta.data:*:%s`.)~~>--><project>
                       <groupId>com.example</groupId>
                       <artifactId>foo</artifactId>
                       <version>1.0.0</version>
@@ -652,7 +652,7 @@ class ModuleHasDependencyTest implements RewriteTest {
                     }
                     """,
                   """
-                    /*~~(Module has dependency: jakarta.data:*:%s)~~>*/plugins {
+                    /*~~(This module depends on `jakarta.data:*:%s`.)~~>*/plugins {
                         id 'java-library'
                     }
                     repositories {
@@ -673,7 +673,7 @@ class ModuleHasDependencyTest implements RewriteTest {
             var groupId = "org.jetbrains.kotlin";
             var artifactId = "kotlin-stdlib";
             var versionRange = "[0,2.3)";
-            var negativeSub = "(Module does not have dependency: %s:%s:%s)~~".formatted(groupId, artifactId, versionRange);
+            var negativeSub = "(This module does not depend on `%s:%s:%s`.)~~".formatted(groupId, artifactId, versionRange);
             var mavenMarker = "<!--~~%s>-->".formatted(negativeSub);
             var javaMarker = "/*~~%s>*/".formatted(negativeSub);
             rewriteRun(

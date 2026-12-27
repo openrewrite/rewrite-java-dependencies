@@ -20,9 +20,14 @@ import lombok.RequiredArgsConstructor;
 import lombok.Value;
 import org.jspecify.annotations.Nullable;
 import org.openrewrite.*;
+import org.openrewrite.gradle.IsBuildGradle;
+import org.openrewrite.gradle.internal.DependencyDeclarations;
 import org.openrewrite.gradle.internal.SharedDeclarations;
+import org.openrewrite.gradle.trait.GradleMultiDependency;
+import org.openrewrite.java.JavaIsoVisitor;
 import org.openrewrite.java.marker.JavaProject;
 import org.openrewrite.java.search.UsesType;
+import org.openrewrite.java.tree.J;
 import org.openrewrite.maven.MavenExecutionContextView;
 import org.openrewrite.maven.tree.Dependency;
 import org.openrewrite.maven.tree.MavenResolutionResult;
@@ -31,6 +36,7 @@ import org.openrewrite.maven.tree.Scope;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import static org.openrewrite.internal.StringUtils.matchesGlob;
 
@@ -144,6 +150,9 @@ public class RemoveDependency extends ScanningRecipe<RemoveDependency.Accumulato
                     if (mrr != null && anyDescendantPreservesDependency(mrr, acc)) {
                         return tree;
                     }
+                    if (configuresProjectInUse((SourceFile) tree, acc)) {
+                        return tree;
+                    }
                 }
                 SourceFile sf = (SourceFile) tree;
                 if (gradleRemoveDep.isAcceptable(sf, ctx)) {
@@ -190,5 +199,28 @@ public class RemoveDependency extends ScanningRecipe<RemoveDependency.Accumulato
             }
         }
         return false;
+    }
+
+    /**
+     * Keep this Gradle script if it declares the dependency for other projects, in a block like `subprojects {}`,
+     * and any project uses the `unlessUsing` type. That project may get the dependency from the block.
+     */
+    private boolean configuresProjectInUse(SourceFile sourceFile, Accumulator acc) {
+        if (!IsBuildGradle.matches(sourceFile.getSourcePath()) || !acc.projectToInUse.containsValue(true)) {
+            return false;
+        }
+        GradleMultiDependency.Matcher matcher = GradleMultiDependency.matcher()
+                .configuration(configuration)
+                .groupId(groupId)
+                .artifactId(artifactId);
+        return new JavaIsoVisitor<AtomicBoolean>() {
+            @Override
+            public J.MethodInvocation visitMethodInvocation(J.MethodInvocation method, AtomicBoolean found) {
+                if (DependencyDeclarations.block(getCursor()) != null) {
+                    matcher.get(getCursor()).ifPresent(declared -> declared.forEach(dependency -> found.set(true)));
+                }
+                return super.visitMethodInvocation(method, found);
+            }
+        }.reduce(sourceFile, new AtomicBoolean()).get();
     }
 }

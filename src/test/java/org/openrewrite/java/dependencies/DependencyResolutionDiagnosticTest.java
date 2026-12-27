@@ -58,7 +58,7 @@ class DependencyResolutionDiagnosticTest implements RewriteTest {
               }
               """,
             """
-              /*~~(build.gradle is a Gradle build file, but it is missing a GradleProject marker.)~~>*/plugins {
+              /*~~(This Gradle build file has no `GradleProject` marker.)~~>*/plugins {
                   id("java")
               }
               """

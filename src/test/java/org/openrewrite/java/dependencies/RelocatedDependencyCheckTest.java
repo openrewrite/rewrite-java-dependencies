@@ -105,12 +105,12 @@ class RelocatedDependencyCheckTest implements RewriteTest {
                     <artifactId>rewrite-example</artifactId>
                     <version>1.0-SNAPSHOT</version>
                     <dependencies>
-                      <!--~~(Relocated to org.apache.commons:commons-lang3)~~>--><dependency>
+                      <!--~~(This artifact moved to `org.apache.commons:commons-lang3`.)~~>--><dependency>
                         <groupId>commons-lang</groupId>
                         <artifactId>commons-lang</artifactId>
                         <version>2.6</version>
                       </dependency>
-                      <!--~~(Relocated to org.apache.groovy:groovy)~~>--><dependency>
+                      <!--~~(This artifact moved to `org.apache.groovy:groovy`.)~~>--><dependency>
                         <groupId>org.codehaus.groovy</groupId>
                         <artifactId>groovy</artifactId>
                         <version>2.5.6</version>
@@ -320,7 +320,7 @@ class RelocatedDependencyCheckTest implements RewriteTest {
                     <artifactId>rewrite-example</artifactId>
                     <version>1.0-SNAPSHOT</version>
                     <dependencies>
-                      <!--~~(Relocated to com.amazon.ion:ion-java as per "From version 1.4.0 onward, Amazon Ion for Java moved to the new group id and Java package name "com.amazon.ion". The legacy "software.amazon.ion" group id is deprecated. See https://amazon-ion.github.io/ion-docs/news/2020/01/15/software.amazon.ion-deprecated.html")~~>--><dependency>
+                      <!--~~(This artifact moved to `com.amazon.ion:ion-java`. The migration notes say "From version 1.4.0 onward, Amazon Ion for Java moved to the new group id and Java package name "com.amazon.ion". The legacy "software.amazon.ion" group id is deprecated. See https://amazon-ion.github.io/ion-docs/news/2020/01/15/software.amazon.ion-deprecated.html".)~~>--><dependency>
                         <groupId>software.amazon.ion</groupId>
                         <artifactId>ion-java</artifactId>
                         <version>1.5.1</version>
@@ -360,7 +360,7 @@ class RelocatedDependencyCheckTest implements RewriteTest {
                     <artifactId>rewrite-example</artifactId>
                     <version>1.0-SNAPSHOT</version>
                     <dependencies>
-                      <!--~~(Relocated to org.apache.commons:commons-lang3)~~>--><dependency>
+                      <!--~~(This artifact moved to `org.apache.commons:commons-lang3`.)~~>--><dependency>
                         <groupId>commons-lang</groupId>
                         <artifactId>commons-lang</artifactId>
                         <version>2.6</version>
@@ -412,7 +412,7 @@ class RelocatedDependencyCheckTest implements RewriteTest {
                     <artifactId>rewrite-example</artifactId>
                     <version>1.0-SNAPSHOT</version>
                     <dependencies>
-                      <!--~~(Relocated to com.mysql:mysql-connector-j)~~>--><dependency>
+                      <!--~~(This artifact moved to `com.mysql:mysql-connector-j`.)~~>--><dependency>
                         <groupId>mysql</groupId>
                         <artifactId>mysql-connector-java</artifactId>
                         <version>8.0.31</version>
@@ -422,7 +422,7 @@ class RelocatedDependencyCheckTest implements RewriteTest {
                       <profile>
                         <id>legacy</id>
                         <dependencies>
-                          <!--~~(Relocated to com.mysql:mysql-connector-j)~~>--><dependency>
+                          <!--~~(This artifact moved to `com.mysql:mysql-connector-j`.)~~>--><dependency>
                             <groupId>mysql</groupId>
                             <artifactId>mysql-connector-java</artifactId>
                             <version>5.1.49</version>
@@ -464,7 +464,7 @@ class RelocatedDependencyCheckTest implements RewriteTest {
                     <artifactId>rewrite-example</artifactId>
                     <version>1.0-SNAPSHOT</version>
                     <dependencies>
-                      <!--~~(Relocated to net.datafaker:datafaker as per "This library is a modern fork of java-faker, built on Java 8, with up to date libraries and several newly added Fake Generators. See https://github.com/datafaker-net/datafaker/")~~>--><dependency>
+                      <!--~~(This artifact was succeeded by `net.datafaker:datafaker`. The migration notes say "This library is a modern fork of java-faker, built on Java 8, with up to date libraries and several newly added Fake Generators. See https://github.com/datafaker-net/datafaker/".)~~>--><dependency>
                         <groupId>com.github.javafaker</groupId>
                         <artifactId>javafaker</artifactId>
                         <version>1.0.0</version>
@@ -503,7 +503,7 @@ class RelocatedDependencyCheckTest implements RewriteTest {
                     <artifactId>rewrite-example</artifactId>
                     <version>1.0-SNAPSHOT</version>
                     <dependencies>
-                      <!--~~(Relocated to javax.servlet:javax.servlet-api, then to jakarta.servlet:jakarta.servlet-api as per "Java EE new home is Jakarta EE, see https://wiki.eclipse.org/Jakarta_EE_Maven_Coordinates")~~>--><dependency>
+                      <!--~~(This artifact moved to `javax.servlet:javax.servlet-api`, then moved to `jakarta.servlet:jakarta.servlet-api`. The migration notes say "Java EE new home is Jakarta EE, see https://wiki.eclipse.org/Jakarta_EE_Maven_Coordinates".)~~>--><dependency>
                         <groupId>javax.servlet</groupId>
                         <artifactId>servlet-api</artifactId>
                         <version>2.5</version>
@@ -545,7 +545,7 @@ class RelocatedDependencyCheckTest implements RewriteTest {
                     <artifactId>rewrite-example</artifactId>
                     <version>1.0-SNAPSHOT</version>
                     <dependencies>
-                      <!--~~(Relocated to javax.servlet:javax.servlet-api, then to jakarta.servlet:jakarta.servlet-api as per "Java EE new home is Jakarta EE, see https://wiki.eclipse.org/Jakarta_EE_Maven_Coordinates")~~>--><dependency>
+                      <!--~~(This artifact moved to `javax.servlet:javax.servlet-api`, then moved to `jakarta.servlet:jakarta.servlet-api`. The migration notes say "Java EE new home is Jakarta EE, see https://wiki.eclipse.org/Jakarta_EE_Maven_Coordinates".)~~>--><dependency>
                         <groupId>javax.servlet</groupId>
                         <artifactId>servlet-api</artifactId>
                         <version>2.4</version>
@@ -619,7 +619,7 @@ class RelocatedDependencyCheckTest implements RewriteTest {
                       <commons-lang.groupId>commons-lang</commons-lang.groupId>
                     </properties>
                     <dependencies>
-                      <!--~~(Relocated to org.apache.commons:commons-lang3)~~>--><dependency>
+                      <!--~~(This artifact moved to `org.apache.commons:commons-lang3`.)~~>--><dependency>
                         <groupId>${commons-lang.groupId}</groupId>
                         <artifactId>commons-lang</artifactId>
                         <version>2.6</version>
@@ -661,7 +661,7 @@ class RelocatedDependencyCheckTest implements RewriteTest {
                       <version>1.0-SNAPSHOT</version>
                       <build>
                         <plugins>
-                          <!--~~(Relocated to org.sonarsource.scanner.maven:sonar-maven-plugin)~~>--><plugin>
+                          <!--~~(This artifact moved to `org.sonarsource.scanner.maven:sonar-maven-plugin`.)~~>--><plugin>
                             <groupId>org.codehaus.mojo</groupId>
                             <artifactId>sonar-maven-plugin</artifactId>
                             <version>3.0.2</version>
@@ -786,7 +786,7 @@ class RelocatedDependencyCheckTest implements RewriteTest {
                             <artifactId>org.openrewrite.maven</artifactId>
                             <version>5.20.0</version>
                             <dependencies>
-                              <!--~~(Relocated to org.apache.commons:commons-lang3)~~>--><dependency>
+                              <!--~~(This artifact moved to `org.apache.commons:commons-lang3`.)~~>--><dependency>
                                 <groupId>commons-lang</groupId>
                                 <artifactId>commons-lang</artifactId>
                                 <version>2.6</version>
@@ -821,7 +821,7 @@ class RelocatedDependencyCheckTest implements RewriteTest {
                 """
                   <project>
                     <modelVersion>4.0.0</modelVersion>
-                    <!--~~(Relocated to com.google.truth:truth-parent)~~>--><parent>
+                    <!--~~(This artifact moved to `com.google.truth:truth-parent`.)~~>--><parent>
                       <groupId>org.truth0</groupId>
                       <artifactId>truth-parent</artifactId>
                       <version>0.23</version>
@@ -871,10 +871,10 @@ class RelocatedDependencyCheckTest implements RewriteTest {
                   }
                   def groovyVersion = "2.5.6"
                   dependencies {
-                      /*~~(Relocated to org.apache.commons:commons-lang3)~~>*/implementation "commons-lang:commons-lang:2.6"
-                      /*~~(Relocated to org.apache.commons:commons-lang3)~~>*/implementation group: "commons-lang", name: "commons-lang", version: "2.6"
-                      /*~~(Relocated to org.apache.groovy:groovy-all)~~>*/implementation "org.codehaus.groovy:groovy-all:${groovyVersion}"
-                      /*~~(Relocated to org.apache.groovy:groovy-bom)~~>*/implementation platform("org.codehaus.groovy:groovy-bom:3.0.25")
+                      /*~~(This artifact moved to `org.apache.commons:commons-lang3`.)~~>*/implementation "commons-lang:commons-lang:2.6"
+                      /*~~(This artifact moved to `org.apache.commons:commons-lang3`.)~~>*/implementation group: "commons-lang", name: "commons-lang", version: "2.6"
+                      /*~~(This artifact moved to `org.apache.groovy:groovy-all`.)~~>*/implementation "org.codehaus.groovy:groovy-all:${groovyVersion}"
+                      /*~~(This artifact moved to `org.apache.groovy:groovy-bom`.)~~>*/implementation platform("org.codehaus.groovy:groovy-bom:3.0.25")
                   }
                   """
               )
@@ -906,7 +906,7 @@ class RelocatedDependencyCheckTest implements RewriteTest {
                       mavenCentral()
                   }
                   dependencies {
-                      /*~~(Relocated to org.apache.commons:commons-lang3)~~>*/implementation("commons-lang:commons-lang:2.6")
+                      /*~~(This artifact moved to `org.apache.commons:commons-lang3`.)~~>*/implementation("commons-lang:commons-lang:2.6")
                   }
                   """
               )
@@ -981,7 +981,7 @@ class RelocatedDependencyCheckTest implements RewriteTest {
                   commons-lang = "2.6"
 
                   [libraries]
-                  ~~(Relocated to org.apache.commons:commons-lang3)~~>commons-lang = { module = "commons-lang:commons-lang", version.ref = "commons-lang" }
+                  ~~(This artifact moved to `org.apache.commons:commons-lang3`.)~~>commons-lang = { module = "commons-lang:commons-lang", version.ref = "commons-lang" }
                   """,
                 spec -> spec.path("gradle/libs.versions.toml")
               )

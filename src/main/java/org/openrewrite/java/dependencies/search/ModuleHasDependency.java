@@ -160,16 +160,16 @@ public class ModuleHasDependency extends ScanningRecipe<Set<JavaProject>> {
                 Optional<JavaProject> maybeJp = tree.getMarkers().findFirst(JavaProject.class);
                 if (!maybeJp.isPresent()) {
                     if (shouldInvert) {
-                        return SearchResult.found(tree, "No module, so vacuously does not have dependency: " + dependencyGav);
+                        return SearchResult.found(tree, "This file isn't part of a module, so it has no dependency on `" + dependencyGav + "`.");
                     }
                     return tree;
                 }
                 JavaProject jp = maybeJp.get();
                 if (shouldInvert && !acc.contains(jp)) {
-                    return SearchResult.found(tree, "Module does not have dependency: " + dependencyGav);
+                    return SearchResult.found(tree, "This module does not depend on `" + dependencyGav + "`.");
                 }
                 if (!shouldInvert && acc.contains(jp)) {
-                    return SearchResult.found(tree, "Module has dependency: " + dependencyGav);
+                    return SearchResult.found(tree, "This module depends on `" + dependencyGav + "`.");
                 }
                 return tree;
             }

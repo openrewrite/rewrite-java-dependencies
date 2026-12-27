@@ -112,7 +112,7 @@ public class RepositoryHasDependency extends ScanningRecipe<AtomicBoolean> {
                     if (tree == null) {
                         return null;
                     }
-                    return SearchResult.found(tree, "Repository has dependency: " + groupIdPattern + ":" + artifactIdPattern + (version == null ? "" : ":" + version));
+                    return SearchResult.found(tree, "This repository depends on `" + groupIdPattern + ":" + artifactIdPattern + (version == null ? "" : ":" + version) + "`.");
                 }
             };
         }

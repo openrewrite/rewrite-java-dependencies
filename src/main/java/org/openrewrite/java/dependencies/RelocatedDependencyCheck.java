@@ -281,10 +281,16 @@ public class RelocatedDependencyCheck extends ScanningRecipe<RelocatedDependency
     }
 
     private static String relocatedMessage(List<Hop> chain, @Nullable String context) {
+        // An unofficial row names a successor or a fork, not the same artifact under new coordinates
         String message = chain.stream()
-                .map(hop -> hop.getTo().getGroupId() + ":" + hop.getTo().getArtifactId())
-                .collect(joining(", then to ", "Relocated to ", ""));
-        return context == null ? message : message + " as per \"" + context + "\"";
+                .map(hop -> (hop.getRelocation().isOfficial() ? "moved to `" : "was succeeded by `") +
+                        hop.getTo().getGroupId() + ":" + hop.getTo().getArtifactId() + "`")
+                .collect(joining(", then ", "This artifact ", "."));
+        if (context == null) {
+            return message;
+        }
+        String note = context.endsWith(".") ? context.substring(0, context.length() - 1) : context;
+        return message + " The migration notes say \"" + note + "\".";
     }
 
     @Value

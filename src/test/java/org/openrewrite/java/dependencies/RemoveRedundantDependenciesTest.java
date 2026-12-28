@@ -1761,6 +1761,87 @@ class RemoveRedundantDependenciesTest implements RewriteTest {
             );
         }
 
+        // Here slf4j-simple raises slf4j-api to 2.0.16, but consumers would get the 2.0.12 logback-classic asks for
+        @Test
+        void keepsApiGradleDependencyWhenOnlyAnImplementationDependencyRaisesItsVersion() {
+            rewriteRun(
+              spec -> spec.beforeRecipe(withToolingApi())
+                .recipe(new RemoveRedundantDependencies("*", "*")),
+              mavenProject("my-app",
+                //language=groovy
+                buildGradle(
+                  """
+                    plugins {
+                        id 'java-library'
+                    }
+                    repositories {
+                        mavenCentral()
+                    }
+                    dependencies {
+                        api 'ch.qos.logback:logback-classic:1.5.0'
+                        api 'org.slf4j:slf4j-api:2.0.13'
+                        implementation 'org.slf4j:slf4j-simple:2.0.16'
+                    }
+                    """
+                )
+              )
+            );
+        }
+
+        // Only the `implementation` declaration asks for the older slf4j-api that logback-classic brings
+        @Test
+        void keepsGradleDependencyDeclaredWithAnOlderVersionInAnotherConfiguration() {
+            rewriteRun(
+              spec -> spec.beforeRecipe(withToolingApi())
+                .recipe(new RemoveRedundantDependencies("*", "*")),
+              mavenProject("my-app",
+                //language=groovy
+                buildGradle(
+                  """
+                    plugins {
+                        id 'java-library'
+                    }
+                    repositories {
+                        mavenCentral()
+                    }
+                    dependencies {
+                        api 'ch.qos.logback:logback-classic:1.5.0'
+                        api 'org.slf4j:slf4j-api:2.0.13'
+                        implementation 'org.slf4j:slf4j-api:2.0.12'
+                    }
+                    """
+                )
+              )
+            );
+        }
+
+        // Consumers get jackson-databind 2.16.0, which asks for an older jackson-core
+        @Test
+        void keepsApiGradleDependencyWhenItsProviderIsExportedInAnOlderVersion() {
+            rewriteRun(
+              spec -> spec.beforeRecipe(withToolingApi())
+                .recipe(new RemoveRedundantDependencies("*", "*")),
+              mavenProject("my-app",
+                //language=groovy
+                buildGradle(
+                  """
+                    plugins {
+                        id 'java-library'
+                    }
+                    repositories {
+                        mavenCentral()
+                    }
+                    dependencies {
+                        api 'com.fasterxml.jackson.core:jackson-databind:2.16.0'
+                        implementation 'com.fasterxml.jackson.core:jackson-databind:2.17.0'
+                        api 'com.fasterxml.jackson.core:jackson-core:2.17.0'
+                    }
+                    """
+                )
+              )
+            );
+        }
+
         // Gradle also writes an exclusive lower bound as `]`
         @Test
         void keepsGradleDependencyDeclaringRangeWithExclusiveLowerBound() {

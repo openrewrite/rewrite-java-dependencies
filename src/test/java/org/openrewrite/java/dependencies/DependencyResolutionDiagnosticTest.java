@@ -106,11 +106,11 @@ class DependencyResolutionDiagnosticTest implements RewriteTest {
           spec -> spec.beforeRecipe(withToolingApi())
             .dataTable(RepositoryAccessibilityReport.Row.class, rows -> {
                 assertThat(rows)
-                  .hasSize(2)
+                  .hasSizeBetween(2, 3)
                   .contains(
                     new RepositoryAccessibilityReport.Row("https://nonexistent.moderne.io/maven2", "java.net.UnknownHostException", "nonexistent.moderne.io", null, "", ""));
-                // The plugin portal, which Gradle adds
-                assertThat(remote(rows)).singleElement().satisfies(DependencyResolutionDiagnosticTest::reachable);
+                // The plugin portal, which Gradle adds, and the mirror that goes ahead of it where one is set
+                assertThat(remote(rows)).hasSizeBetween(1, 2).allSatisfy(DependencyResolutionDiagnosticTest::reachable);
             }),
           //language=groovy
           buildGradle(

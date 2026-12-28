@@ -37,9 +37,6 @@ import static java.util.Collections.*;
 @Value
 public class RemoveRedundantDependencies extends ScanningRecipe<RemoveRedundantDependencies.Accumulator> {
 
-    private static final List<String> TEST_SUITE_DECLARATIONS =
-            Arrays.asList("implementation", "compileOnly", "runtimeOnly", "annotationProcessor");
-
     @Option(displayName = "Group ID",
             description = "The first part of a dependency coordinate `com.google.guava:guava:VERSION` of the parent dependency. This can be a glob expression.",
             example = "com.fasterxml.jackson.core")
@@ -351,6 +348,7 @@ public class RemoveRedundantDependencies extends ScanningRecipe<RemoveRedundantD
                     requested.addAll(conf.getRequested());
                 }
                 Set<GroupArtifact> keep = declaredAsVariant(requested);
+                // In an LST from before rewrite 8.129 a resolved dependency can lack the dynamic version it was declared with
                 for (Dependency dependency : requested) {
                     if (isDynamic(dependency.getVersion())) {
                         keep.add(new GroupArtifact(dependency.getGroupId(), dependency.getArtifactId()));
@@ -401,30 +399,16 @@ public class RemoveRedundantDependencies extends ScanningRecipe<RemoveRedundantD
                 for (Map.Entry<GroupArtifact, Boolean> e : redundantEverywhere.entrySet()) {
                     if (e.getValue()) {
                         // Only from the configurations that declare it, so the buildscript classpath is left alone
-                        for (String declaration : declarationNames(e.getKey(), gradle)) {
-                            result = new RemoveDependency(
-                                    e.getKey().getGroupId(), e.getKey().getArtifactId(), null, declaration, null)
-                                    .getVisitor().visit(result, ctx);
-                        }
-                    }
-                }
-                return result;
-            }
-
-            private Set<String> declarationNames(GroupArtifact ga, GradleProject gradle) {
-                Set<String> names = new LinkedHashSet<>();
-                for (GradleDependencyConfiguration conf : gradle.getConfigurations()) {
-                    if (declaredIn(conf).contains(ga)) {
-                        names.add(conf.getName());
-                        // A test suite's own `dependencies` block writes `integrationTestImplementation` as `implementation`
-                        for (String name : TEST_SUITE_DECLARATIONS) {
-                            if (conf.getName().endsWith(StringUtils.capitalize(name))) {
-                                names.add(name);
+                        for (GradleDependencyConfiguration conf : gradle.getConfigurations()) {
+                            if (declaredIn(conf).contains(e.getKey())) {
+                                result = new RemoveDependency(
+                                        e.getKey().getGroupId(), e.getKey().getArtifactId(), null, conf.getName(), null)
+                                        .getVisitor().visit(result, ctx);
                             }
                         }
                     }
                 }
-                return names;
+                return result;
             }
 
             private Set<GroupArtifact> declaredIn(GradleDependencyConfiguration conf) {

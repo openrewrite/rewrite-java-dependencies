@@ -17,6 +17,8 @@ package org.openrewrite.java.dependencies;
 
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.Issue;
 import org.openrewrite.gradle.marker.GradleProject;
@@ -27,6 +29,7 @@ import org.openrewrite.test.RewriteTest;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.openrewrite.gradle.Assertions.buildGradle;
 import static org.openrewrite.gradle.Assertions.buildGradleKts;
+import static org.openrewrite.gradle.Assertions.settingsGradle;
 import static org.openrewrite.gradle.toolingapi.Assertions.withToolingApi;
 import static org.openrewrite.java.Assertions.*;
 import static org.openrewrite.maven.Assertions.pomXml;
@@ -388,6 +391,160 @@ class RemoveDependencyTest implements RewriteTest {
         );
     }
 
+    @Test
+    void removeGradleDependencyFromSubprojectsBlockIfNotInUse() {
+        rewriteRun(
+          spec -> spec.beforeRecipe(withToolingApi())
+            .recipe(new RemoveDependency("org.aspectj", "aspectjrt", "org.aspectj.lang.annotation.*", null, null)),
+          mavenProject("root",
+            settingsGradle(
+              """
+                rootProject.name = 'root'
+                include 'child'
+                """
+            ),
+            //language=groovy
+            buildGradle(
+              """
+                subprojects {
+                    apply plugin: 'java-library'
+
+                    repositories {
+                        mavenCentral()
+                    }
+
+                    dependencies {
+                        implementation "org.aspectj:aspectjrt:1.9.22.1"
+                    }
+                }
+                """,
+              """
+                subprojects {
+                    apply plugin: 'java-library'
+
+                    repositories {
+                        mavenCentral()
+                    }
+
+                    dependencies {
+                    }
+                }
+                """
+            ),
+            mavenProject("child",
+              buildGradle(""),
+              srcMainJava(
+                //language=java
+                java(
+                  """
+                    class MyLoggingInterceptor {
+                    }
+                    """
+                )
+              )
+            )
+          )
+        );
+    }
+
+    @Test
+    void removeGradleDependencyOfRootProjectIfOnlySubprojectUsesIt() {
+        rewriteRun(
+          spec -> spec.beforeRecipe(withToolingApi())
+            .parser(JavaParser.fromJavaVersion().dependsOn(
+              //language=java
+              """
+                package org.aspectj.lang.annotation;
+
+                public @interface Aspect {
+                }
+                """
+            ))
+            .recipe(new RemoveDependency("org.aspectj", "aspectjrt", "org.aspectj.lang.annotation.*", null, null)),
+          mavenProject("root",
+            settingsGradle(
+              """
+                rootProject.name = 'root'
+                include 'child'
+                """
+            ),
+            //language=groovy
+            buildGradle(
+              """
+                plugins {
+                    id 'java-library'
+                }
+
+                repositories {
+                    mavenCentral()
+                }
+
+                dependencies {
+                    implementation "org.aspectj:aspectjrt:1.9.22.1"
+                }
+
+                subprojects {
+                    apply plugin: 'java-library'
+
+                    repositories {
+                        mavenCentral()
+                    }
+
+                    dependencies {
+                        implementation "commons-lang:commons-lang:2.6"
+                    }
+                }
+                """,
+              """
+                plugins {
+                    id 'java-library'
+                }
+
+                repositories {
+                    mavenCentral()
+                }
+
+                dependencies {
+                }
+
+                subprojects {
+                    apply plugin: 'java-library'
+
+                    repositories {
+                        mavenCentral()
+                    }
+
+                    dependencies {
+                        implementation "commons-lang:commons-lang:2.6"
+                    }
+                }
+                """
+            ),
+            mavenProject("child",
+              //language=groovy
+              buildGradle(
+                """
+                  dependencies {
+                      implementation "org.aspectj:aspectjrt:1.9.22.1"
+                  }
+                  """
+              ),
+              srcMainJava(
+                //language=java
+                java(
+                  """
+                    import org.aspectj.lang.annotation.Aspect;
+                    @Aspect
+                    class MyLoggingInterceptor {
+                    }
+                    """
+                )
+              )
+            )
+          )
+        );
+    }
+
     @Nested
     class NoChange {
         @Issue("https://github.com/openrewrite/rewrite-java-dependencies/issues/11")
@@ -736,6 +893,122 @@ class RemoveDependencyTest implements RewriteTest {
                         implementation "org.aspectj:aspectjrt:1.9.22.1"
                     }
                     """
+                )
+              )
+            );
+        }
+
+        @Issue("https://github.com/openrewrite/rewrite-java-dependencies/issues/211")
+        @ParameterizedTest
+        @ValueSource(strings = {"subprojects", "allprojects", "project(':child')"})
+        void doNotRemoveGradleDependencyDeclaredForSubprojectInUse(String block) {
+            rewriteRun(
+              spec -> spec.beforeRecipe(withToolingApi())
+                .parser(JavaParser.fromJavaVersion().dependsOn(
+                  //language=java
+                  """
+                    package org.aspectj.lang.annotation;
+
+                    public @interface Aspect {
+                    }
+                    """
+                ))
+                .recipe(new RemoveDependency("org.aspectj", "aspectjrt", "org.aspectj.lang.annotation.*", null, null)),
+              mavenProject("root",
+                settingsGradle(
+                  """
+                    rootProject.name = 'root'
+                    include 'child'
+                    """
+                ),
+                buildGradle(
+                  """
+                    %s {
+                        apply plugin: 'java-library'
+
+                        repositories {
+                            mavenCentral()
+                        }
+
+                        dependencies {
+                            implementation "org.aspectj:aspectjrt:1.9.22.1"
+                        }
+                    }
+                    """.formatted(block)
+                ),
+                mavenProject("child",
+                  buildGradle(""),
+                  srcMainJava(
+                    //language=java
+                    java(
+                      """
+                        import org.aspectj.lang.annotation.Aspect;
+                        @Aspect
+                        class MyLoggingInterceptor {
+                        }
+                        """
+                    )
+                  )
+                )
+              )
+            );
+        }
+
+        @Issue("https://github.com/openrewrite/rewrite-java-dependencies/issues/211")
+        @ParameterizedTest
+        @ValueSource(strings = {"subprojects", "project(\":child\")"})
+        void doNotRemoveGradleKotlinDslDependencyDeclaredForSubprojectInUse(String block) {
+            rewriteRun(
+              spec -> spec.beforeRecipe(withToolingApi())
+                .parser(JavaParser.fromJavaVersion().dependsOn(
+                  //language=java
+                  """
+                    package org.aspectj.lang.annotation;
+
+                    public @interface Aspect {
+                    }
+                    """
+                ))
+                .recipe(new RemoveDependency("org.aspectj", "aspectjrt", "org.aspectj.lang.annotation.*", null, null)),
+              mavenProject("root",
+                settingsGradle(
+                  """
+                    rootProject.name = 'root'
+                    include 'child'
+                    """
+                ),
+                buildGradleKts(
+                  """
+                    plugins {
+                        `java-library`
+                    }
+
+                    %s {
+                        apply(plugin = "java-library")
+
+                        repositories {
+                            mavenCentral()
+                        }
+
+                        dependencies {
+                            implementation("org.aspectj:aspectjrt:1.9.22.1")
+                        }
+                    }
+                    """.formatted(block)
+                ),
+                mavenProject("child",
+                  buildGradle(""),
+                  srcMainJava(
+                    //language=java
+                    java(
+                      """
+                        import org.aspectj.lang.annotation.Aspect;
+                        @Aspect
+                        class MyLoggingInterceptor {
+                        }
+                        """
+                    )
+                  )
                 )
               )
             );

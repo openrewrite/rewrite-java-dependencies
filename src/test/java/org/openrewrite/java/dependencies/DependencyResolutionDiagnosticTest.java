@@ -217,6 +217,45 @@ class DependencyResolutionDiagnosticTest implements RewriteTest {
     }
 
     @Test
+    void repositoriesOnSameUnreachableHost() {
+        rewriteRun(
+          spec -> {
+              MavenExecutionContextView ctx = MavenExecutionContextView.view(new InMemoryExecutionContext());
+              ctx.setMavenSettings(settingsMirroringOnlyCentral(ctx));
+              spec
+                .executionContext(ctx)
+                .dataTable(RepositoryAccessibilityReport.Row.class, rows ->
+                  // The second repository isn't probed again, as its host already failed, but reports the same cause
+                  assertThat(rows).contains(
+                    new RepositoryAccessibilityReport.Row("https://nonexistent.moderne.io/maven2", "java.net.UnknownHostException", "nonexistent.moderne.io", null, "", ""),
+                    new RepositoryAccessibilityReport.Row("https://nonexistent.moderne.io/other", "java.net.UnknownHostException", "nonexistent.moderne.io", null, "", "")
+                  ));
+          },
+          //language=xml
+          pomXml(
+            """
+              <project>
+                  <groupId>com.example</groupId>
+                  <artifactId>test</artifactId>
+                  <version>0.1.0</version>
+
+                  <repositories>
+                      <repository>
+                          <id>nonexistent</id>
+                          <url>https://nonexistent.moderne.io/maven2</url>
+                      </repository>
+                      <repository>
+                          <id>other</id>
+                          <url>https://nonexistent.moderne.io/other</url>
+                      </repository>
+                  </repositories>
+              </project>
+              """
+          )
+        );
+    }
+
+    @Test
     void dependencyNotFound() {
         rewriteRun(
           spec -> spec.recipe(new DependencyResolutionDiagnostic("org.nonexistent", "nonexistent", "0"))

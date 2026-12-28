@@ -399,10 +399,14 @@ public class RemoveRedundantDependencies extends ScanningRecipe<RemoveRedundantD
 
                 for (Map.Entry<GroupArtifact, Boolean> e : redundantEverywhere.entrySet()) {
                     if (e.getValue()) {
-                        // Don't specify configuration - Gradle's resolved config names differ from declaration names
-                        result = new RemoveDependency(
-                                e.getKey().getGroupId(), e.getKey().getArtifactId(), null, null, null)
-                                .getVisitor().visit(result, ctx);
+                        // Only from the configurations that declare it, so the buildscript classpath is left alone
+                        for (GradleDependencyConfiguration conf : gradle.getConfigurations()) {
+                            if (conf.findRequestedDependency(e.getKey().getGroupId(), e.getKey().getArtifactId()) != null) {
+                                result = new RemoveDependency(
+                                        e.getKey().getGroupId(), e.getKey().getArtifactId(), null, conf.getName(), null)
+                                        .getVisitor().visit(result, ctx);
+                            }
+                        }
                     }
                 }
                 return result;

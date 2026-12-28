@@ -388,6 +388,109 @@ class RemoveRedundantDependenciesTest implements RewriteTest {
     }
 
     @Test
+    void removeRedundantGradleDependencyFromTestSuite() {
+        rewriteRun(
+          spec -> spec.beforeRecipe(withToolingApi())
+            .recipe(new RemoveRedundantDependencies(
+              "com.fasterxml.jackson.core", "jackson-databind")),
+          mavenProject("my-app",
+            //language=groovy
+            buildGradle(
+              """
+                plugins {
+                    id 'java-library'
+                }
+                repositories {
+                    mavenCentral()
+                }
+                testing {
+                    suites {
+                        integrationTest(JvmTestSuite) {
+                            dependencies {
+                                implementation 'com.fasterxml.jackson.core:jackson-databind:2.17.0'
+                                implementation 'com.fasterxml.jackson.core:jackson-core:2.17.0'
+                            }
+                        }
+                    }
+                }
+                """,
+              """
+                plugins {
+                    id 'java-library'
+                }
+                repositories {
+                    mavenCentral()
+                }
+                testing {
+                    suites {
+                        integrationTest(JvmTestSuite) {
+                            dependencies {
+                                implementation 'com.fasterxml.jackson.core:jackson-databind:2.17.0'
+                            }
+                        }
+                    }
+                }
+                """
+            )
+          )
+        );
+    }
+
+    // The buildscript classpath is a separate classpath, which the provider does not supply
+    @Test
+    void keepsBuildscriptClasspathWhenRemovingRedundantGradleDependency() {
+        rewriteRun(
+          spec -> spec.beforeRecipe(withToolingApi())
+            .recipe(new RemoveRedundantDependencies(
+              "com.fasterxml.jackson.core", "jackson-databind")),
+          mavenProject("my-app",
+            //language=groovy
+            buildGradle(
+              """
+                buildscript {
+                    repositories {
+                        mavenCentral()
+                    }
+                    dependencies {
+                        classpath 'com.fasterxml.jackson.core:jackson-core:2.17.0'
+                    }
+                }
+                plugins {
+                    id 'java-library'
+                }
+                repositories {
+                    mavenCentral()
+                }
+                dependencies {
+                    implementation 'com.fasterxml.jackson.core:jackson-databind:2.17.0'
+                    implementation 'com.fasterxml.jackson.core:jackson-core:2.17.0'
+                }
+                """,
+              """
+                buildscript {
+                    repositories {
+                        mavenCentral()
+                    }
+                    dependencies {
+                        classpath 'com.fasterxml.jackson.core:jackson-core:2.17.0'
+                    }
+                }
+                plugins {
+                    id 'java-library'
+                }
+                repositories {
+                    mavenCentral()
+                }
+                dependencies {
+                    implementation 'com.fasterxml.jackson.core:jackson-databind:2.17.0'
+                }
+                """
+            )
+          )
+        );
+    }
+
+    @Test
     void removeRedundantGradleKotlinDslDependency() {
         rewriteRun(
           spec -> spec.beforeRecipe(withToolingApi())

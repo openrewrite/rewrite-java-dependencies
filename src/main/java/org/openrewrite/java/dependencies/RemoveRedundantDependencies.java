@@ -401,7 +401,7 @@ public class RemoveRedundantDependencies extends ScanningRecipe<RemoveRedundantD
                     if (e.getValue()) {
                         // Only from the configurations that declare it, so the buildscript classpath is left alone
                         for (GradleDependencyConfiguration conf : gradle.getConfigurations()) {
-                            if (declaredIn(conf).contains(e.getKey())) {
+                            if (conf.findRequestedDependency(e.getKey().getGroupId(), e.getKey().getArtifactId()) != null) {
                                 result = new RemoveDependency(
                                         e.getKey().getGroupId(), e.getKey().getArtifactId(), null, conf.getName(), null)
                                         .getVisitor().visit(result, ctx);

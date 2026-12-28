@@ -349,6 +349,44 @@ class RemoveRedundantDependenciesTest implements RewriteTest {
         );
     }
 
+    // Consumers still get jackson-core through the exported jackson-databind
+    @Test
+    void removeApiGradleDependencyTheExportedProviderBrings() {
+        rewriteRun(
+          spec -> spec.beforeRecipe(withToolingApi())
+            .recipe(new RemoveRedundantDependencies(
+              "com.fasterxml.jackson.core", "jackson-databind")),
+          mavenProject("my-app",
+            //language=groovy
+            buildGradle(
+              """
+                plugins {
+                    id 'java-library'
+                }
+                repositories {
+                    mavenCentral()
+                }
+                dependencies {
+                    api 'com.fasterxml.jackson.core:jackson-databind:2.17.0'
+                    api 'com.fasterxml.jackson.core:jackson-core:2.17.0'
+                }
+                """,
+              """
+                plugins {
+                    id 'java-library'
+                }
+                repositories {
+                    mavenCentral()
+                }
+                dependencies {
+                    api 'com.fasterxml.jackson.core:jackson-databind:2.17.0'
+                }
+                """
+            )
+          )
+        );
+    }
+
     @Test
     void removeRedundantGradleKotlinDslDependency() {
         rewriteRun(
@@ -1534,6 +1572,229 @@ class RemoveRedundantDependenciesTest implements RewriteTest {
                     }
                     """
                 )
+              )
+            );
+        }
+
+        // An `api` declaration is exported to consumers, while the `implementation` provider is not
+        @Test
+        void keepsApiGradleDependencyWhenTheProviderIsOnlyAnImplementationDependency() {
+            rewriteRun(
+              spec -> spec.beforeRecipe(withToolingApi())
+                .recipe(new RemoveRedundantDependencies(
+                  "com.fasterxml.jackson.core", "jackson-databind")),
+              mavenProject("my-app",
+                //language=groovy
+                buildGradle(
+                  """
+                    plugins {
+                        id 'java-library'
+                    }
+                    repositories {
+                        mavenCentral()
+                    }
+                    dependencies {
+                        api 'com.fasterxml.jackson.core:jackson-core:2.17.0'
+                        implementation 'com.fasterxml.jackson.core:jackson-databind:2.17.0'
+                    }
+                    """
+                )
+              )
+            );
+        }
+
+        // A dynamic version selects a newer jackson-core than databind 2.17.0 asks for, so removing it would downgrade
+        @Test
+        void keepsGradleDependencyDeclaringDynamicVersion() {
+            rewriteRun(
+              spec -> spec.beforeRecipe(withToolingApi())
+                .recipe(new RemoveRedundantDependencies(
+                  "com.fasterxml.jackson.core", "jackson-databind")),
+              mavenProject("my-app",
+                //language=groovy
+                buildGradle(
+                  """
+                    plugins {
+                        id 'java-library'
+                    }
+                    repositories {
+                        mavenCentral()
+                    }
+                    dependencies {
+                        implementation 'com.fasterxml.jackson.core:jackson-databind:2.17.0'
+                        implementation 'com.fasterxml.jackson.core:jackson-core:latest.release'
+                    }
+                    """
+                )
+              )
+            );
+        }
+
+        // The exported jackson-databind asks for an older jackson-core, and consumers never see jackson-dataformat-yaml
+        @Test
+        void keepsApiGradleDependencyWhenTheExportedProviderBringsAnOlderVersion() {
+            rewriteRun(
+              spec -> spec.beforeRecipe(withToolingApi())
+                .recipe(new RemoveRedundantDependencies(
+                  "com.fasterxml.jackson*", "*")),
+              mavenProject("my-app",
+                //language=groovy
+                buildGradle(
+                  """
+                    plugins {
+                        id 'java-library'
+                    }
+                    repositories {
+                        mavenCentral()
+                    }
+                    dependencies {
+                        api 'com.fasterxml.jackson.core:jackson-databind:2.16.0'
+                        api 'com.fasterxml.jackson.core:jackson-core:2.17.0'
+                        implementation 'com.fasterxml.jackson.dataformat:jackson-dataformat-yaml:2.17.0'
+                    }
+                    """
+                )
+              )
+            );
+        }
+
+        // Here slf4j-simple raises slf4j-api to 2.0.16, but consumers would get the 2.0.12 logback-classic asks for
+        @Test
+        void keepsApiGradleDependencyWhenOnlyAnImplementationDependencyRaisesItsVersion() {
+            rewriteRun(
+              spec -> spec.beforeRecipe(withToolingApi())
+                .recipe(new RemoveRedundantDependencies("*", "*")),
+              mavenProject("my-app",
+                //language=groovy
+                buildGradle(
+                  """
+                    plugins {
+                        id 'java-library'
+                    }
+                    repositories {
+                        mavenCentral()
+                    }
+                    dependencies {
+                        api 'ch.qos.logback:logback-classic:1.5.0'
+                        api 'org.slf4j:slf4j-api:2.0.13'
+                        implementation 'org.slf4j:slf4j-simple:2.0.16'
+                    }
+                    """
+                )
+              )
+            );
+        }
+
+        // Only the `implementation` declaration asks for the older slf4j-api that logback-classic brings
+        @Test
+        void keepsGradleDependencyDeclaredWithAnOlderVersionInAnotherConfiguration() {
+            rewriteRun(
+              spec -> spec.beforeRecipe(withToolingApi())
+                .recipe(new RemoveRedundantDependencies("*", "*")),
+              mavenProject("my-app",
+                //language=groovy
+                buildGradle(
+                  """
+                    plugins {
+                        id 'java-library'
+                    }
+                    repositories {
+                        mavenCentral()
+                    }
+                    dependencies {
+                        api 'ch.qos.logback:logback-classic:1.5.0'
+                        api 'org.slf4j:slf4j-api:2.0.13'
+                        implementation 'org.slf4j:slf4j-api:2.0.12'
+                    }
+                    """
+                )
+              )
+            );
+        }
+
+        // Consumers get jackson-databind 2.16.0, which asks for an older jackson-core
+        @Test
+        void keepsApiGradleDependencyWhenItsProviderIsExportedInAnOlderVersion() {
+            rewriteRun(
+              spec -> spec.beforeRecipe(withToolingApi())
+                .recipe(new RemoveRedundantDependencies("*", "*")),
+              mavenProject("my-app",
+                //language=groovy
+                buildGradle(
+                  """
+                    plugins {
+                        id 'java-library'
+                    }
+                    repositories {
+                        mavenCentral()
+                    }
+                    dependencies {
+                        api 'com.fasterxml.jackson.core:jackson-databind:2.16.0'
+                        implementation 'com.fasterxml.jackson.core:jackson-databind:2.17.0'
+                        api 'com.fasterxml.jackson.core:jackson-core:2.17.0'
+                    }
+                    """
+                )
+              )
+            );
+        }
+
+        // Gradle also writes an exclusive lower bound as `]`
+        @Test
+        void keepsGradleDependencyDeclaringRangeWithExclusiveLowerBound() {
+            rewriteRun(
+              spec -> spec.beforeRecipe(withToolingApi())
+                .recipe(new RemoveRedundantDependencies(
+                  "com.fasterxml.jackson.core", "jackson-databind")),
+              mavenProject("my-app",
+                //language=groovy
+                buildGradle(
+                  """
+                    plugins {
+                        id 'java-library'
+                    }
+                    repositories {
+                        mavenCentral()
+                    }
+                    dependencies {
+                        implementation 'com.fasterxml.jackson.core:jackson-databind:2.17.0'
+                        implementation 'com.fasterxml.jackson.core:jackson-core:]2.17.0,2.18.0]'
+                    }
+                    """
+                )
+              )
+            );
+        }
+
+        // An optional provider is not passed on to consumers, while the declaration it would replace is
+        @Test
+        void keepsDependencyWhenTheProviderIsOptional() {
+            rewriteRun(
+              spec -> spec.recipe(new RemoveRedundantDependencies(
+                "com.fasterxml.jackson.core", "jackson-databind")),
+              //language=xml
+              pomXml(
+                """
+                  <project>
+                    <modelVersion>4.0.0</modelVersion>
+                    <groupId>com.mycompany.app</groupId>
+                    <artifactId>my-app</artifactId>
+                    <version>1</version>
+                    <dependencies>
+                      <dependency>
+                        <groupId>com.fasterxml.jackson.core</groupId>
+                        <artifactId>jackson-databind</artifactId>
+                        <version>2.17.0</version>
+                        <optional>true</optional>
+                      </dependency>
+                      <dependency>
+                        <groupId>com.fasterxml.jackson.core</groupId>
+                        <artifactId>jackson-core</artifactId>
+                        <version>2.17.0</version>
+                      </dependency>
+                    </dependencies>
+                  </project>
+                  """
               )
             );
         }

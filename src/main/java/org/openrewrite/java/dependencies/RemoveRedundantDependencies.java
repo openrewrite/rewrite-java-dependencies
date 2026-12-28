@@ -133,7 +133,9 @@ public class RemoveRedundantDependencies extends ScanningRecipe<RemoveRedundantD
                     Set<String> processed = new HashSet<>();
                     for (List<ResolvedDependency> deps : maven.getDependencies().values()) {
                         for (ResolvedDependency dep : deps) {
+                            // An optional provider is not passed on to consumers, while the declaration it would replace is
                             if (dep.isDirect() &&
+                                    !"true".equals(dep.getRequested().getOptional()) &&
                                     StringUtils.matchesGlob(dep.getGroupId(), groupId) &&
                                     StringUtils.matchesGlob(dep.getArtifactId(), artifactId) &&
                                     processed.add(dep.getGroupId() + ":" + dep.getArtifactId())) {
@@ -295,10 +297,13 @@ public class RemoveRedundantDependencies extends ScanningRecipe<RemoveRedundantD
     }
 
     private static boolean constrainsResolution(ResolvedDependency dep) {
-        String requestedVersion = dep.getRequested().getVersion();
-        return requestedVersion != null &&
-                (requestedVersion.startsWith("[") || requestedVersion.startsWith("(") ||
-                        requestedVersion.endsWith("+") || requestedVersion.startsWith("latest."));
+        return isDynamic(dep.getRequested().getVersion());
+    }
+
+    private static boolean isDynamic(@Nullable String version) {
+        return version != null &&
+                (version.startsWith("[") || version.startsWith("(") || version.startsWith("]") ||
+                        version.endsWith("+") || version.startsWith("latest."));
     }
 
     private static List<MavenRepository> withMavenCentral(List<MavenRepository> repositories) {
@@ -342,7 +347,13 @@ public class RemoveRedundantDependencies extends ScanningRecipe<RemoveRedundantD
                 for (GradleDependencyConfiguration conf : gradle.getConfigurations()) {
                     requested.addAll(conf.getRequested());
                 }
-                Set<GroupArtifact> variants = declaredAsVariant(requested);
+                Set<GroupArtifact> keep = declaredAsVariant(requested);
+                // In an LST from before rewrite 8.129 a resolved dependency can lack the dynamic version it was declared with
+                for (Dependency dependency : requested) {
+                    if (isDynamic(dependency.getVersion())) {
+                        keep.add(new GroupArtifact(dependency.getGroupId(), dependency.getArtifactId()));
+                    }
+                }
 
                 // Decide from the trees Gradle itself resolved, which already reflect exclusions, variants and
                 // runtime-only dependencies. RemoveDependency drops the declaration from every configuration, so it
@@ -357,16 +368,34 @@ public class RemoveRedundantDependencies extends ScanningRecipe<RemoveRedundantD
                     List<ResolvedDependency> directs = conf.getDirectResolved();
                     List<ResolvedDependency> providers = new ArrayList<>();
                     for (ResolvedDependency d : directs) {
-                        if (StringUtils.matchesGlob(d.getGroupId(), groupId) && StringUtils.matchesGlob(d.getArtifactId(), artifactId)) {
+                        if (isProvider(d)) {
                             providers.add(d);
                         }
                     }
                     for (ResolvedDependency dep : directs) {
                         GroupArtifact ga = new GroupArtifact(dep.getGroupId(), dep.getArtifactId());
-                        boolean redundant = isRedundantInGradle(dep, providers, variants, pomTransitives);
+                        boolean redundant = isRedundantInGradle(dep, providers, keep, pomTransitives);
                         redundantEverywhere.merge(ga, redundant, Boolean::logicalAnd);
                     }
                 }
+
+                // What a project exports to its consumers, such as through `api`, is never resolved here. A provider
+                // that is not exported alongside it does not stand in for it, so consumers would lose it.
+                for (GradleDependencyConfiguration conf : gradle.getConfigurations()) {
+                    if (conf.isCanBeResolved() || !conf.isCanBeConsumed()) {
+                        continue;
+                    }
+                    Set<GroupArtifact> exported = new HashSet<>(declaredIn(conf));
+                    for (GradleDependencyConfiguration extended : conf.allExtendsFrom()) {
+                        exported.addAll(declaredIn(extended));
+                    }
+                    boolean runtimeView = isRuntimeView(conf);
+                    for (GroupArtifact ga : exported) {
+                        redundantEverywhere.computeIfPresent(ga, (k, redundant) ->
+                                redundant && isExportedByAnotherProvider(ga, exported, runtimeView, gradle, keep, pomTransitives));
+                    }
+                }
+
                 for (Map.Entry<GroupArtifact, Boolean> e : redundantEverywhere.entrySet()) {
                     if (e.getValue()) {
                         // Don't specify configuration - Gradle's resolved config names differ from declaration names
@@ -378,12 +407,68 @@ public class RemoveRedundantDependencies extends ScanningRecipe<RemoveRedundantD
                 return result;
             }
 
+            private Set<GroupArtifact> declaredIn(GradleDependencyConfiguration conf) {
+                Set<GroupArtifact> declared = new HashSet<>();
+                for (Dependency dependency : conf.getRequested()) {
+                    if (dependency.getGroupId() != null) {
+                        declared.add(new GroupArtifact(dependency.getGroupId(), dependency.getArtifactId()));
+                    }
+                }
+                return declared;
+            }
+
+            private boolean isRuntimeView(GradleDependencyConfiguration conf) {
+                String usage = conf.getAttributes().get("org.gradle.usage");
+                if (usage != null) {
+                    return usage.contains("runtime");
+                }
+                // Such as the legacy `default` configuration, which carries the runtime classpath
+                String name = conf.getName().toLowerCase();
+                return !name.contains("api") && !name.contains("compile");
+            }
+
+            // Judged on the classpath a consumer of that export resolves, compile for `api` and runtime for `implementation`
+            private boolean isExportedByAnotherProvider(GroupArtifact ga, Set<GroupArtifact> exported, boolean runtimeView,
+                                                        GradleProject gradle, Set<GroupArtifact> keep,
+                                                        Set<TransitiveDependency> pomTransitives) {
+                for (GradleDependencyConfiguration conf : gradle.getConfigurations()) {
+                    if (!conf.isCanBeResolved() || isRuntimeView(conf) != runtimeView) {
+                        continue;
+                    }
+                    ResolvedDependency declared = null;
+                    List<ResolvedDependency> exportedProviders = new ArrayList<>();
+                    for (ResolvedDependency direct : conf.getDirectResolved()) {
+                        GroupArtifact directGa = new GroupArtifact(direct.getGroupId(), direct.getArtifactId());
+                        if (directGa.equals(ga)) {
+                            declared = direct;
+                        } else if (exported.contains(directGa) && isProvider(direct) && resolvesAsDeclared(direct)) {
+                            exportedProviders.add(direct);
+                        }
+                    }
+                    if (declared != null && isRedundantInGradle(declared, exportedProviders, keep, pomTransitives)) {
+                        return true;
+                    }
+                }
+                return false;
+            }
+
+            // A dependency that is not exported can raise a provider's version here, but not for consumers
+            private boolean resolvesAsDeclared(ResolvedDependency provider) {
+                String declared = provider.getRequested().getVersion();
+                return declared == null || declared.equals(provider.getVersion()) || isDynamic(declared);
+            }
+
+            private boolean isProvider(ResolvedDependency dep) {
+                return StringUtils.matchesGlob(dep.getGroupId(), groupId) &&
+                        StringUtils.matchesGlob(dep.getArtifactId(), artifactId);
+            }
+
             private boolean isRedundantInGradle(ResolvedDependency dep, List<ResolvedDependency> providers,
-                                                Set<GroupArtifact> variants, Set<TransitiveDependency> pomTransitives) {
+                                                Set<GroupArtifact> keep, Set<TransitiveDependency> pomTransitives) {
                 // The declaration's own exclusions don't matter: Gradle only excludes a module when every path to it
                 // does, so while the provider also brings this dependency, those exclusions already have no effect
                 if (constrainsResolution(dep) ||
-                        variants.contains(new GroupArtifact(dep.getGroupId(), dep.getArtifactId()))) {
+                        keep.contains(new GroupArtifact(dep.getGroupId(), dep.getArtifactId()))) {
                     return false;
                 }
                 for (ResolvedDependency provider : providers) {

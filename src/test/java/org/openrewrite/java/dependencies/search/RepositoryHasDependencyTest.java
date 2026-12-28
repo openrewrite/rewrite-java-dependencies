@@ -103,7 +103,7 @@ class RepositoryHasDependencyTest implements RewriteTest {
         rewriteRun(
           spec -> spec.recipe(new RepositoryHasDependency("org.primefaces", "primefaces", null, "[14,16)")),
           mavenProject("project-maven",
-            pomXml(primeFacesPom(version), "<!--~~(Repository has dependency: org.primefaces:primefaces:[14,16))~~>-->" + primeFacesPom(version))
+            pomXml(primeFacesPom(version), "<!--~~(This repository depends on `org.primefaces:primefaces:[14,16)`.)~~>-->" + primeFacesPom(version))
           )
         );
     }

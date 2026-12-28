@@ -40,6 +40,7 @@ import static java.util.Collections.emptyList;
 import static java.util.Comparator.comparing;
 import static java.util.Comparator.naturalOrder;
 import static java.util.Objects.requireNonNull;
+import static java.util.stream.Collectors.joining;
 
 @EqualsAndHashCode(callSuper = false)
 @Value
@@ -188,7 +189,8 @@ public class FindMinimumDependencyVersion extends ScanningRecipe<Map<GroupArtifa
                     }
                 }
                 if (!minimums.isEmpty()) {
-                    return SearchResult.found(t, String.join("\n", minimums));
+                    return SearchResult.found(t, minimums.size() == 1 ? minimums.iterator().next() :
+                            minimums.stream().map(gav -> "- " + gav).collect(joining("\n")));
                 }
                 return t;
             }

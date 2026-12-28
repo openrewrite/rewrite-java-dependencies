@@ -278,18 +278,20 @@ public class DependencyResolutionDiagnostic extends ScanningRecipe<DependencyRes
                 if (s.getSourcePath().endsWith("build.gradle") && !s.getMarkers().findFirst(GradleProject.class).isPresent()) {
                     if (s.getMarkers().getMarkers().stream().anyMatch(marker -> "org.openrewrite.gradle.marker.GradleProject".equals(marker.getClass().getName()))) {
                         s = Markup.error(s, new IllegalStateException(
-                                s.getSourcePath() + " has a GradleProject marker, but it is loaded by a different classloader than the recipe."));
+                                "The `GradleProject` marker of this file was loaded by a different classloader than the recipe, " +
+                                        "so the recipe can't read it."));
                     } else {
                         s = Markup.warn(s, new IllegalStateException(
-                                s.getSourcePath() + " is a Gradle build file, but it is missing a GradleProject marker."));
+                                "This Gradle build file has no `GradleProject` marker."));
                     }
                 } else if (s.getSourcePath().endsWith("pom.xml") && !s.getMarkers().findFirst(MavenResolutionResult.class).isPresent()) {
                     if (s.getMarkers().getMarkers().stream().anyMatch(marker -> "org.openrewrite.maven.tree.MavenResolutionResult".equals(marker.getClass().getName()))) {
                         s = Markup.error(s, new IllegalStateException(
-                                s.getSourcePath() + " has a MavenResolutionResult marker, but it is loaded by a different classloader than the recipe."));
+                                "The `MavenResolutionResult` marker of this file was loaded by a different classloader than the recipe, " +
+                                        "so the recipe can't read it."));
                     } else {
                         s = Markup.warn(s, new IllegalStateException(
-                                s.getSourcePath() + " is a Maven pom, but it is missing a MavenResolutionResult marker."));
+                                "This Maven POM has no `MavenResolutionResult` marker."));
                     }
                 }
                 if (gv.isAcceptable(s, ctx)) {

@@ -63,7 +63,8 @@ class DependencyInsightTest implements RewriteTest {
                 <version>1.0.0</version>
 
                 <dependencies>
-                  <!--~~(org.springframework:spring-core:5.2.6.RELEASE,org.springframework:spring-jcl:5.2.6.RELEASE)~~>--><dependency>
+                  <!--~~(- **`org.springframework:spring-core:5.2.6.RELEASE`**
+                - **`org.springframework:spring-jcl:5.2.6.RELEASE`**)~~>--><dependency>
                     <groupId>org.springframework</groupId>
                     <artifactId>spring-core</artifactId>
                     <version>5.2.6.RELEASE</version>
@@ -100,7 +101,8 @@ class DependencyInsightTest implements RewriteTest {
                   mavenCentral()
               }
               dependencies {
-                  /*~~(org.springframework:spring-core:5.2.6.RELEASE,org.springframework:spring-jcl:5.2.6.RELEASE)~~>*/implementation 'org.springframework:spring-core:5.2.6.RELEASE'
+                  /*~~(- **`org.springframework:spring-core:5.2.6.RELEASE`**
+                - **`org.springframework:spring-jcl:5.2.6.RELEASE`**)~~>*/implementation 'org.springframework:spring-core:5.2.6.RELEASE'
               }
               """
           )
